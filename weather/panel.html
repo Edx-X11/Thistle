@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Part of EDX Live Weather, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE. The sidebar panel for Thistle. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weather</title><link rel="stylesheet" href="panel.css">
+<p id="hello"></p>
+<main hidden><p id="place"></p><div id="now"><span id="temp"></span><div><p id="desc"></p><p id="hilo"></p></div></div>
+<dl><div><dt>Feels like</dt><dd id="feels"></dd></div><div><dt>Humidity</dt><dd id="hum"></dd></div><div><dt>Wind</dt><dd id="wind"></dd></div></dl>
+<ul id="days"></ul></main>
+<p id="msg" role="status">Loading the weather&hellip;</p>
+<nav id="places" aria-label="Places"></nav>
+<div id="row"><button id="refresh">Refresh</button><button id="units"></button><button id="edit" aria-expanded="false">Make it yours</button></div>
+<section id="mine" hidden>
+<label>Your name, for the greeting<input id="who" maxlength="30" autocomplete="off"></label>
+<button id="here">Use where I am now</button><small>Asks your device, once you allow it. Rounded to about a kilometre before Open-Meteo sees it.</small>
+<form id="find"><label>Or find a town<input id="town" maxlength="80" autocomplete="off" placeholder="Alexandria, Glasgow&hellip;"></label><button>Search</button></form><ul id="found"></ul>
+<ul id="saved" aria-label="Saved places"></ul></section>
+<footer><span id="upd"></span> <a id="credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer"></a></footer>
+<script src="panel.js"></script></html>

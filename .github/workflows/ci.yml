@@ -1,0 +1,62 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Scripts, Patch, Vault, feeds and weather
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright ws && npx playwright install --with-deps chromium
+      - name: RBIScript matches rbis
+        run: node tests/conformance.mjs
+      - name: Pages in a real browser
+        env: { SHOTS: shots }
+        run: node tests/browser.mjs
+      - name: Pages for iOS
+        run: python3 tools/ios_pages.py && node tests/ios_pages.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: shots }
+  rbis:
+    name: The expected answers still come from rbis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          curl -fsSL -o rbis.jar https://github.com/Edx-X11/RBIScript/releases/latest/download/rbis.jar
+          for f in tests/conformance/*.rbis; do java -jar rbis.jar "$f" | diff - "${f%.rbis}.out" && echo "ok   $f"; done
+  firefox:
+    name: Thistle fits this Firefox
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/thistle.py fetch && python3 tools/thistle.py apply
+  android:
+    name: Android builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14' }
+      - run: gradle -p android assembleDebug
+  ios:
+    name: iOS builds
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          brew install xcodegen
+          python3 tools/ios_pages.py
+          cd ios && THISTLE_VERSION="$(cat ../VERSION)" xcodegen
+          xcodebuild -project Thistle.xcodeproj -scheme Thistle -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

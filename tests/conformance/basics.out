@@ -1,0 +1,22 @@
+2 null null
+5 sec 1.5 sec 200 ms 5.5 sec 72 bpm 1.5 min
+[1, 2.5, "x", null, :sym, true] {a: 1, "b c": 2} (1, 2) 1..5
+4
+P { x: 1, name: "hi" } hi
+-3 2 3.5 1024 1E+20 0.30000000000000004 1E-7
+a2b{} raw {x} x1
+[1, 2, 3] [3, 2, 1] [1, 2] el
+[2, 6] {1: 2, 2: 4}
+NameError 'nope' isn't defined.
+NameError List has no member 'zork'.
+TypeError Can't read .x of null.
+NameError Table has no member 'b'.
+Can't change 'z': it's a let.
+TypeError 'q' should be int, but got String ("x").
+TypeError a() takes 1 argument but got 2.
+TypeError a() needs a value for 'x'.
+{"a":[1,2.0,null],"b":"x"} {q: [1, 2.5, true]}
+Up(ip: "1") N.Down true
+[10, 6] 5
+3.141592653589793 2 1.0
+3.14 5 ABCABC

@@ -1,0 +1,32 @@
+value: zero!
+finally 0
+other: Error plain text
+finally 1
+got 5
+finally 2
+quota: 3 over quota by 3
+working
+defer 2
+defer 1
+after work: disk gone
+MathError
+IndexError Position 5 is outside the list (it has 2 items).
+total 16
+k 0
+6
+fallback 0 2 3 x 2
+3
+cleanup
+1
+2432902008176640000
+MathError
+true false false true
+Hero 125 [0, "hp", "heal"]
+3 5 false null
+a 1
+b 2
+0 p
+1 q
+3
+7
+10 20

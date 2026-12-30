@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+def version = rootProject.file('../VERSION').text.trim()
+def parts = version.tokenize('.')*.toInteger()
+def bundled = layout.buildDirectory.dir('thistle-assets')
+
+// the same extensions as the desktop browser
+def extensions = tasks.register('extensions', Sync) {
+    from(rootProject.file('../extension')) { into 'thistle' }
+    from(rootProject.file('../weather')) { into 'weather' }
+    into bundled
+}
+
+android {
+    namespace 'xyz.etworks.thistle'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'xyz.etworks.thistle'
+        minSdk 26
+        targetSdk 36
+        versionCode parts[0] * 10000 + parts[1] * 100 + (parts.size() > 2 ? parts[2] : 0)
+        versionName version
+        
+    }
+    splits { abi { enable true; reset(); include 'arm64-v8a', 'x86_64'; universalApk false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir bundled
+    signingConfigs {
+        release {
+            def store = System.getenv('ANDROID_KEYSTORE')
+            if (store) { storeFile file(store); storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD'); keyAlias System.getenv('ANDROID_KEY_ALIAS'); keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD') }
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig System.getenv('ANDROID_KEYSTORE') ? signingConfigs.release : signingConfigs.debug } }
+    packaging { jniLibs { useLegacyPackaging true } }
+}
+tasks.configureEach { if (it.name.startsWith('merge') && it.name.endsWith('Assets') || it.name.toLowerCase().contains('lint')) dependsOn extensions }
+
+dependencies { implementation 'org.mozilla.geckoview:geckoview:[162.0,)' }  // the newest release: security fixes come with every build

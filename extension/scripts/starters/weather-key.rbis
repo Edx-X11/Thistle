@@ -1,0 +1,10 @@
+// @name         Weather on a key
+// @description  Alt+W shows the weather from EDX Live Weather on any page.
+// @match        *://*/*
+// @net          edx-x11.github.io
+
+page.key("alt+w") {
+    let r = http.get("https://edx-x11.github.io/E_DX-s-weather-script/weather.json")
+    let lines = r.json().cities.take(3).map(c => "{c.name}: {c.temp_c.round()}°, {c.desc.lower()}")
+    page.toast(lines.join("  ·  "))
+}

@@ -1,0 +1,72 @@
+/* Keeps page scripts, runs them on the pages they match, and does what the page can't: saved values and http. (MIT) */
+'use strict';
+const FILES = ['shared/parser.js', 'shared/interp.js', 'shared/meta.js', 'shared/page-api.js', 'shared/bridge.js'].map(file => ({ file }));
+let registered = [], chain = Promise.resolve();
+const logs = [];
+
+const load = async () => (await browser.storage.local.get({ scripts: [] })).scripts;
+const pub = s => ({ id: s.id, name: s.name, match: s.match, exclude: s.exclude, net: s.net, run: s.run, code: s.code });
+
+/** One registration per run time, holding only the enabled scripts. No scripts: nothing is added to any page. */
+function register() {
+  chain = chain.then(async () => {
+    const on = (await load()).filter(s => s.enabled);
+    for (const r of registered) r.unregister();
+    registered = [];
+    for (const run of ['start', 'end']) {
+      const list = on.filter(s => s.run === run).map(pub); if (!list.length) continue;
+      const code = `ThistlePage.boot(${JSON.stringify(list).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}, ThistleBridge);`;
+      registered.push(await browser.contentScripts.register({ matches: [...new Set(list.flatMap(s => s.match))], js: [...FILES, { code }], runAt: run === 'start' ? 'document_start' : 'document_end' }));
+    }
+  }).catch(e => console.error('Thistle: registering scripts', e));
+  return chain;
+}
+
+async function http(m, s) {
+  const u = new URL(m.url);
+  if (!ThistleMeta.netAllowed(s.net, u)) return { error: `This script may not talk to ${u.hostname}.` };
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
+  try {
+    // no cookies, and a redirect to a site the script didn't list is an error
+    const r = await fetch(u.href, { method: m.method, headers: m.headers, body: m.body ?? undefined, credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal });
+    if (!ThistleMeta.netAllowed(s.net, new URL(r.url))) return { error: `${u.hostname} sent this script on to ${new URL(r.url).hostname}, which it may not talk to.` };
+    const text = await r.text(); if (text.length > 2e7) return { error: 'That answer is too big (over 20 MB).' };
+    return { status: r.status, text, headers: Object.fromEntries(r.headers) };
+  } catch (e) { return { error: e.name === 'AbortError' ? `${u.hostname} took too long to answer.` : `Can't reach ${u.hostname}: ${e.message}` }; } finally { clearTimeout(t); }
+}
+
+browser.runtime.onMessage.addListener(async (m, from) => {
+  const inPage = !from.url || !from.url.startsWith(browser.runtime.getURL(''));
+  const scripts = await load();
+  if (['http', 'store.get', 'store.set', 'store.keys', 'log'].includes(m.op)) {
+    const s = scripts.find(x => x.id === m.script && x.enabled); if (!s) throw new Error('That script is off.');
+    const pre = `v:${s.id}:`;
+    switch (m.op) {
+      case 'http': return http(m, s);
+      case 'store.get': return (await browser.storage.local.get(pre + m.key))[pre + m.key] ?? null;
+      case 'store.set': if (m.value === null) await browser.storage.local.remove(pre + m.key); else await browser.storage.local.set({ [pre + m.key]: String(m.value) }); return true;
+      case 'store.keys': return Object.keys(await browser.storage.local.get(null)).filter(k => k.startsWith(pre)).map(k => k.slice(pre.length));
+      case 'log': logs.push({ at: Date.now(), name: s.name, level: m.level, text: m.text, url: m.url }); if (logs.length > 500) logs.shift(); return true;
+    }
+  }
+  if (inPage) throw new Error('Not from a web page.'); // the rest is for Thistle's own pages
+  if (Object.hasOwn(Vault.ops, m.op)) return Vault.ops[m.op](m);
+  if (Object.hasOwn(Desk.ops, m.op)) return Desk.ops[m.op](m);
+  switch (m.op) {
+    case 'scripts': return scripts;
+    case 'logs': return logs;
+    case 'clear-logs': logs.length = 0; return true;
+    case 'save': {
+      const meta = ThistleMeta.parse(m.code), errors = [...meta.errors];
+      try { RBIS.parse(m.code); } catch (e) { errors.push(`Line ${e.line}: ${e.message}` + (e.hint ? ` ${e.hint}` : '')); }
+      const old = scripts.find(s => s.id === m.id), s = { ...(old || { id: crypto.randomUUID(), enabled: false }), ...meta, code: m.code, errors, saved: Date.now() };
+      if (errors.length) s.enabled = false;
+      if (old) scripts[scripts.indexOf(old)] = s; else scripts.push(s);
+      await browser.storage.local.set({ scripts }); await register(); return s;
+    }
+    case 'enable': { const s = scripts.find(x => x.id === m.id); if (!s || (m.on && s.errors.length)) return s; s.enabled = !!m.on; await browser.storage.local.set({ scripts }); await register(); return s; }
+    case 'delete': { await browser.storage.local.set({ scripts: scripts.filter(s => s.id !== m.id) }); await browser.storage.local.remove(Object.keys(await browser.storage.local.get(null)).filter(k => k.startsWith(`v:${m.id}:`))); await register(); return true; }
+  }
+  throw new Error('Unknown request.');
+});
+register();

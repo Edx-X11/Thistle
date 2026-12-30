@@ -1,0 +1,5 @@
+// Runs every script in tests/conformance and compares it with what the real rbis printed (.out).
+import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
+const r = createRequire(import.meta.url), dir = path.join(import.meta.dirname, 'conformance'); r('../extension/shared/parser.js'); r('../extension/shared/interp.js'); let bad = 0;
+for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.rbis'))) { let out = ''; const I = new RBIS.Interp({ print: s => { out += s; } }); try { await I.run(fs.readFileSync(path.join(dir, f), 'utf8')); await I.whenIdle(); } catch (e) { out += String(I.wrap(e)); } const want = fs.readFileSync(path.join(dir, f.replace('.rbis', '.out')), 'utf8'), same = out === want; if (!same) bad++; console.log(same ? 'ok  ' : 'FAIL', f); if (!same) { const a = want.split('\n'), b = out.split('\n'), i = a.findIndex((x, i) => x !== b[i]); console.log(`     line ${i + 1}\n     rbis:    ${a[i]}\n     Thistle: ${b[i]}`); } }
+process.exit(bad ? 1 : 0);

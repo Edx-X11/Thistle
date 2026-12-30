@@ -1,0 +1,42 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const ext = typeof browser !== 'undefined';
+const store = ext ? { get: async k => (await browser.storage.local.get(k))[k], set: (k, v) => browser.storage.local.set({ [k]: v }) } : { get: async k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: async (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+let subs = [], seen = new Set(), pick = null, mine; const cache = new Map();
+async function grab(url) {
+  let r; if (ext) { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000); try { const x = await fetch(url, { credentials: 'omit', cache: 'no-cache', signal: c.signal }); r = { ok: x.ok, status: x.status, url: x.url, text: decode(await x.arrayBuffer(), x.headers.get('content-type')) }; } catch { throw new Error(`Can't reach ${new URL(url).hostname}.`); } finally { clearTimeout(t); } }
+  else { r = await webkit.messageHandlers.thistle.postMessage({ op: 'fetch', url }); if (r.error) throw new Error(r.error); r.ok = r.status < 400; }
+  if (!r.ok) throw new Error(`${new URL(url).hostname} answered with error ${r.status}.`); if (r.text.length > 1e7) throw new Error('That feed is too big.'); return r;
+}
+function decode(buf, type) { const head = new TextDecoder('latin1').decode(buf.slice(0, 200)), cs = /charset=["']?([\w-]+)/i.exec(type || '')?.[1] || /encoding=["']([\w-]+)/i.exec(head)?.[1] || 'utf-8'; try { return new TextDecoder(cs).decode(buf); } catch { return new TextDecoder().decode(buf); } }
+async function find(input) {
+  let u = input.trim(); if (!/^https?:\/\//i.test(u)) u = 'https://' + u; u = Feeds.abs(u); if (!u) throw new Error("That isn't an address."); const r = await grab(u);
+  try { return { url: u, feed: Feeds.parse(r.text, r.url) }; } catch (e) { const f = Feeds.discover(r.text, r.url); if (!f.length) throw new Error("There's no feed at that address, and the page doesn't name one."); const y = await grab(f[0]); return { url: f[0], feed: Feeds.parse(y.text, y.url) }; }
+}
+async function add(input) { const { url, feed } = await find(input); if (subs.some(s => s.url === url)) throw new Error('You already follow that one.'); subs.push({ url, title: feed.title.slice(0, 200) }); cache.set(url, feed); await store.set('feeds.subs', subs); return subs[subs.length - 1]; }
+async function refresh() { $('msg').textContent = subs.length ? 'Checking\u2026' : ''; const q = subs.slice(); await Promise.all(Array.from({ length: 6 }, async () => { for (let s; (s = q.shift());) { try { const r = await grab(s.url); cache.set(s.url, Feeds.parse(r.text, r.url)); s.error = null; } catch (e) { s.error = e.message; } draw(); } })); $('msg').textContent = ''; }
+const key = (s, i) => s.url + ' ' + i.id;
+function draw() {
+  const btn = (s, label, n) => { const b = document.createElement('button'); b.textContent = label; if (n) { const c = document.createElement('b'); c.textContent = n; b.append(c); } b.setAttribute('aria-current', pick === s); b.onclick = () => { pick = s; draw(); }; return b; }, fresh = s => (cache.get(s.url)?.items || []).filter(i => !seen.has(key(s, i))).length;
+  $('subs').replaceChildren(...(subs.length ? [btn(null, 'Everything', subs.reduce((n, s) => n + fresh(s), 0))] : []), ...subs.map(s => { const d = document.createElement('div'), b = btn(s, s.title, fresh(s)), x = document.createElement('button'); if (s.error) { b.classList.add('bad'); b.title = s.error; } x.className = 'x'; x.textContent = 'Remove'; x.setAttribute('aria-label', `Remove ${s.title}`); x.onclick = async () => { if (!confirm(`Stop following ${s.title}?`)) return; subs = subs.filter(y => y !== s); if (pick === s) pick = null; await store.set('feeds.subs', subs); draw(); }; d.append(b, ...(pick === s ? [x] : [])); return d; }));
+  const list = (pick ? [pick] : subs).flatMap(s => (cache.get(s.url)?.items || []).map(i => ({ s, i }))).sort((a, b) => (b.i.at || 0) - (a.i.at || 0)).slice(0, 150);
+  $('items').replaceChildren(...(list.length ? list.map(({ s, i }) => card(s, i)) : [Object.assign(document.createElement('p'), { textContent: pick?.error || (subs.length ? 'Nothing here yet.' : 'Add a site you like and its new posts turn up here, newest first.') })]));
+}
+function card(s, i) {
+  const a = document.createElement('article'), h = document.createElement('h3'), m = document.createElement('small'); if (seen.has(key(s, i))) a.className = 'seen'; const read = () => { seen.add(key(s, i)); if (seen.size > 8000) seen = new Set([...seen].slice(-6000)); store.set('feeds.seen', [...seen]); a.className = 'seen'; };
+  if (i.url) { const l = document.createElement('a'); l.href = i.url; l.textContent = i.title; l.target = '_blank'; l.rel = 'noopener noreferrer'; l.onclick = read; l.onauxclick = read; h.append(l); } else h.textContent = i.title;
+  m.textContent = s.title + (i.at ? '  \u00b7  ' + new Date(i.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : ''); a.append(h, m);
+  if (i.text && i.text !== i.title) { const p = document.createElement('p'), short = i.text.length > 280 ? i.text.slice(0, 260).replace(/\s+\S*$/, '') + '\u2026' : i.text; p.textContent = short; a.append(p); if (short !== i.text) { const b = document.createElement('button'); b.textContent = 'Read it here'; b.onclick = () => { p.textContent = i.text; b.remove(); read(); }; a.append(b); } } return a;
+}
+const down = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$('add').onsubmit = async e => { e.preventDefault(); if (!$('url').value.trim()) return; $('msg').textContent = 'Looking\u2026'; try { pick = await add($('url').value); $('url').value = ''; $('msg').textContent = ''; draw(); } catch (x) { $('msg').textContent = x.message; } };
+$('refresh').onclick = refresh; $('export').onclick = () => down('thistle-feeds.opml', Feeds.opml(subs), 'text/x-opml'); $('import').onclick = () => $('file').click();
+$('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const us = Feeds.fromOpml(await f.text()).filter(u => !subs.some(s => s.url === u)); subs.push(...us.map(url => ({ url, title: new URL(url).hostname }))); await refresh(); for (const s of subs) if (us.includes(s.url) && cache.has(s.url)) s.title = cache.get(s.url).title.slice(0, 200); await store.set('feeds.subs', subs.map(({ url, title }) => ({ url, title }))); draw(); $('msg').textContent = `Added ${us.length}.`; } catch (x) { $('msg').textContent = x.message; } };
+// my feed
+const keep = () => store.set('feeds.mine', mine);
+function posts() { $('posts').replaceChildren(...mine.posts.map(p => { const a = document.createElement('article'), h = document.createElement('h3'), m = document.createElement('small'), t = document.createElement('p'), b = document.createElement('button'); h.textContent = p.title; m.textContent = new Date(p.at).toLocaleString(); t.textContent = p.text; b.textContent = 'Delete'; b.onclick = () => { if (confirm(`Delete "${p.title}"?`)) { mine.posts = mine.posts.filter(x => x !== p); keep(); posts(); } }; a.append(h, m, t, b); return a; })); }
+for (const [id, k] of [['ftitle', 'title'], ['flink', 'link'], ['fself', 'self']]) $(id).oninput = () => { mine[k] = $(id).value; keep(); };
+$('post').onsubmit = e => { e.preventDefault(); mine.posts.unshift({ id: 'urn:uuid:' + crypto.randomUUID(), title: $('ptitle').value.trim(), link: Feeds.abs($('plink').value), text: $('ptext').value.trim(), at: Date.now() }); keep(); $('post').reset(); posts(); };
+$('save').onclick = () => { if (!mine.title.trim() || !Feeds.abs(mine.link)) { $('fmsg').textContent = 'Give the feed a title and your site\u2019s address first.'; return; } $('fmsg').textContent = ''; down('feed.xml', Feeds.write(mine), 'application/rss+xml'); };
+const tab = w => { $('read').hidden = w; $('write').hidden = !w; $('tread').setAttribute('aria-selected', !w); $('twrite').setAttribute('aria-selected', w); }; $('tread').onclick = () => tab(false); $('twrite').onclick = () => tab(true);
+(async () => { subs = await store.get('feeds.subs') || []; seen = new Set(await store.get('feeds.seen') || []); mine = await store.get('feeds.mine') || { title: '', link: '', self: '', posts: [] }; $('ftitle').value = mine.title; $('flink').value = mine.link; $('fself').value = mine.self; posts(); draw(); refresh(); })();

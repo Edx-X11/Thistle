@@ -1,0 +1,22 @@
+# Releasing
+
+Change the number in `VERSION` on `main`. The Release workflow builds everything and publishes what succeeded. To try the builds without releasing, open **Actions**, **Release**, **Run workflow**.
+
+## Firefox updates
+
+**Firefox security update** runs every morning. For it to open pull requests, turn on **Settings, Actions, General, Allow GitHub Actions to create and approve pull requests**. Merge them promptly: they fix security holes. When Mozilla ends the 153 line, moving to the next one means changing `thistle.json` and fixing anything `apply` complains about.
+
+## Android signing key
+
+Without one, each APK is signed with a throwaway key and can't update the last. Make one, keep it safe, and add it as repository secrets:
+
+```sh
+keytool -genkeypair -v -keystore thistle.jks -alias thistle -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 thistle.jks
+```
+
+Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`.
+
+## Windows and macOS
+
+The builds aren't signed with paid certificates, so both systems warn before opening them the first time.

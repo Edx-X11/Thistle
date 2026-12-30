@@ -1,0 +1,24 @@
+name: Firefox security update
+# Looks every morning for a newer Firefox in Thistle's line. When there is one it opens a pull request; merging that
+# builds and releases it.
+on:
+  schedule: [{ cron: '17 6 * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          python3 tools/thistle.py update | tee what.txt
+          git diff --quiet && exit 0
+          tag=$(python3 -c "import json;print(json.load(open('thistle.json'))['firefox']['tag'])"); b="firefox/$tag"
+          git ls-remote --exit-code origin "refs/heads/$b" && exit 0
+          python3 tools/thistle.py fetch && python3 tools/thistle.py apply
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$b" && git add thistle.json VERSION && git commit -m "Firefox security update: $(cat what.txt)" && git push origin "$b"
+          gh pr create --title "Firefox security update: $tag" --body "Mozilla released $tag. Thistle's changes fit it. Merging this builds and releases Thistle $(cat VERSION)."

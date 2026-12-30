@@ -1,0 +1,18 @@
+// @name         Easy reader
+// @description  Alt+R sets any article in a calm, narrow column. Alt+R again puts it back.
+// @match        *://*/*
+
+var on = null
+
+page.key("alt+r") {
+    if on {
+        on.stop()
+        on = null
+    } else {
+        on = page.css({
+            "article, main": {max_width: "68ch !important", margin: "0 auto !important", font: "19px/1.7 Georgia, serif !important"},
+            "aside, nav, footer, iframe": {display: "none !important"}
+        })
+        page.toast("Easy reader is on. Alt+R to go back.")
+    }
+}

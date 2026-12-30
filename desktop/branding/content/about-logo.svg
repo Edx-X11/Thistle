@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Thistle: a thistle head on its bulb, in the same style as the RB-Files and RBI Crate icons. E_DX Rose colours. (MIT) -->
+  <title>Thistle</title>
+  <rect x="8" y="8" width="240" height="240" rx="28" fill="#160c12"/>
+  <rect x="10" y="10" width="236" height="236" rx="26" fill="none" stroke="#4a2735" stroke-width="4"/>
+  <path d="M128 200 V226" stroke="#8fd6a5" stroke-width="12" stroke-linecap="round"/>
+  <path d="M128 222 Q92 222 74 196 Q106 192 128 222 Q150 192 182 196 Q164 222 128 222Z" fill="#8fd6a5"/>
+  <path d="M78 122 L52 40 L86 78 L94 30 L112 74 L128 24 L144 74 L162 30 L170 78 L204 40 L178 122Z" fill="#e7a3ad" stroke="#e7a3ad" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M100 112 L92 72 M128 112 V62 M156 112 L164 72" stroke="#c46b78" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M76 124 H180 Q190 196 128 204 Q66 196 76 124Z" fill="#24131b" stroke="#e7a3ad" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M94 144 l14 14 14 -14 14 14 14 -14 14 14 M104 172 l12 12 12 -12 12 12 12 -12" fill="none" stroke="#c46b78" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

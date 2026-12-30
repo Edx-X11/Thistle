@@ -1,0 +1,15 @@
+// @name         Clean links
+// @description  Takes the tracking codes off every link before you click or copy it.
+// @match        *://*/*
+
+let junk = '[?&](utm_\w+|fbclid|gclid|igshid|mc_eid|si|ref_src)=[^&#]*'
+
+page.each("a[href]") { |link|
+    let old = link.href
+    if old and old.matches(junk) {
+        var tidy = old.regex_replace(junk, "")
+        // if the first ? went with the junk, the next & takes its place
+        if !tidy.contains("?") and tidy.contains("&") { tidy = tidy.replace_first("&", "?") }
+        link.href = tidy
+    }
+}

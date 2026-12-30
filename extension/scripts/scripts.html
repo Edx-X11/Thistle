@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page scripts</title>
+<link rel="stylesheet" href="../shared/ui.css"><link rel="stylesheet" href="scripts.css">
+<header><h1>Page scripts</h1><button id="new" class="main">New script</button><button id="import">Import .rbis</button><input id="file" type="file" accept=".rbis,text/plain" hidden></header>
+<main>
+<nav id="list" aria-label="Your scripts"></nav>
+<section id="edit" hidden>
+  <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Script"></textarea>
+  <div id="errors" role="status"></div>
+  <div id="needs"></div>
+  <div class="row"><button id="save" class="main">Save</button><button id="toggle">Turn on</button><button id="export">Export</button><button id="delete">Delete</button></div>
+</section>
+<section id="empty"><h2>Change any site with a few lines of RBIScript</h2><p>Hide the noise, add a shortcut, restyle a page. A script only runs on the pages it names, and starts switched off so you can read it first.</p><h2>Start from one of these</h2><div id="starters"></div></section>
+<section id="console"><div class="row"><h2>Output</h2><button id="refresh">Refresh</button><button id="clear">Clear</button></div><div id="logs"></div></section>
+</main><script src="scripts.js"></script></html>

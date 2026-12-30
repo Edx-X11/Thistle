@@ -1,0 +1,13 @@
+// @name         Copy as a quote
+// @description  Select some text and press Alt+Q to copy it with the page's name and address.
+// @match        *://*/*
+
+page.key("alt+q") {
+    let text = page.selection.trim()
+    if text.is_empty() {
+        page.toast("Select some text first.")
+        return
+    }
+    clipboard.copy("\u201c{text}\u201d\n{page.title}, {page.url}")
+    page.toast("Copied with its source.")
+}

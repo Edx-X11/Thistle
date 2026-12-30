@@ -1,0 +1,50 @@
+<p align="center"><img src="docs/thistle.png" alt="Thistle icon" width="96"></p>
+
+<h1 align="center">Thistle</h1>
+
+<p align="center">A browser built on Firefox, themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a>.<br>
+Script any page in <a href="https://script.etworks.xyz/">RBIScript</a>, chat browser to browser, and keep your feeds, passwords and weather in one place.</p>
+
+<p align="center"><img src="docs/patch-chat.png" alt="The Patch: a chat room" height="330"> <img src="docs/weather.png" alt="The weather panel" height="330"> <img src="docs/vault.png" alt="The Vault" height="330"></p>
+
+## What's in it
+
+- **Page scripts in RBIScript.** Restyle a site, hide its clutter or add a shortcut in a few lines. Six starters are included. Scripts start switched off, only run on the pages they name, and only talk to sites they list. [How to write one](wiki/Page-Scripts.md)
+- **The Patch.** IRC-style rooms straight between browsers, with no chat server. Messages are signed, and rooms with a password are encrypted end to end. Accounts lock with a password and an authenticator app. [How it works, and its limits](wiki/The-Patch.md)
+- **Feeds.** Follow RSS, Atom and JSON feeds, bring them in or out as OPML, and write a feed of your own.
+- **The Vault.** Logins under AES-256-GCM with a PBKDF2-HMAC-SHA256 key. Imports from Chrome, Edge, Brave, Opera, Firefox, Safari, Bitwarden and others. [Details](wiki/The-Vault.md)
+- **[EDX Live Weather](https://github.com/Edx-X11/E_DX-s-weather-script)** in the toolbar and sidebar, for where you really are or any town you name.
+- **Workspaces, vertical tabs, split view, and idle tabs that rest** to free memory (desktop).
+- **Private by default.** Mozilla's telemetry, studies and sponsored content are off, tracking protection is on, HTTPS comes first, and uBlock Origin installs itself (desktop).
+
+## Where it runs
+
+| System | What it is | Engine |
+|---|---|---|
+| Windows, macOS (Apple silicon), Linux | The Firefox fork | Gecko, Firefox 153 ESR |
+| FreeBSD | The same fork, built on request | Gecko |
+| Android 8+ | Its own app with the same extensions | GeckoView, newest release |
+| iPhone and iPad, iOS 17+ | Its own app with the same pages and scripts | WebKit |
+
+Downloads, once built, are on the [releases page](https://github.com/Edx-X11/Thistle/releases). The iOS build is unsigned: Apple needs a developer account before it can go on the App Store or most devices.
+
+## Build it
+
+```sh
+python3 tools/thistle.py fetch         # Firefox's source, about 5 GB
+python3 tools/thistle.py apply         # makes it Thistle
+cd firefox && python3 mach bootstrap --application-choice browser && cd ..
+python3 tools/thistle.py build linux   # or windows, macos, freebsd
+```
+
+Allow 40 GB of disk, 16 GB of memory and a few hours. For the apps and tests, see [Building](wiki/Building.md).
+
+## Keeping it safe
+
+A Firefox fork is only as safe as its last update. A workflow looks for new Firefox security releases every morning and opens a pull request; merging it builds and releases Thistle. On desktop, Thistle tells you when there's a newer version.
+
+## Licence
+
+Thistle is under the [MPL 2.0](LICENSE), like Firefox. The files marked MIT may also be used under MIT. EDX Live Weather, in `weather/`, is under the GPL 3.0. Weather data by [Open-Meteo](https://open-meteo.com/).
+
+Thistle isn't made or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation. Made by [Maddie/Matta (E_DX)](https://maddie.etworks.xyz/) for RBIndustries.

@@ -1,0 +1,10 @@
+ios/Pages/
+ios/*.xcodeproj/
+ios/Thistle/Info.plist
+android/.gradle/
+android/build/
+android/app/build/
+firefox/
+__pycache__/
+*.pyc
+node_modules/

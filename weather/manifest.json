@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "EDX Live Weather",
+  "version": "1.1.2",
+  "description": "Live weather in your toolbar: current weather, a 3-day forecast, 6 places and My location. The same board as the VRChat world. Open source, no tracking.",
+  "homepage_url": "https://github.com/Edx-X11/E_DX-s-weather-script",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "EDX Live Weather",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "permissions": [
+    "alarms",
+    "geolocation",
+    "storage"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://edx-weather.m-simpson-unix.workers.dev https://edx-x11.github.io https://api.open-meteo.com https://geocoding-api.open-meteo.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "weather@thistle.etworks.xyz",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ],
+        "optional": [
+          "locationInfo"
+        ]
+      }
+    }
+  },
+  "sidebar_action": {
+    "default_title": "EDX Live Weather",
+    "default_panel": "panel.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    },
+    "open_at_install": false
+  }
+}

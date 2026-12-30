@@ -1,0 +1,58 @@
+{
+  "manifest_version": 2,
+  "name": "E_DX Rose Dawn",
+  "version": "0.1.0",
+  "description": "The light version of E_DX Rose: soft blush backgrounds, deep plum text and rose accents, made for daytime.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dawn@thistle.etworks.xyz"
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#efe2e5",
+      "frame_inactive": "#efe2e5",
+      "tab_background_text": "#3a2430",
+      "tab_selected": "#fbf4f5",
+      "tab_text": "#22121a",
+      "tab_line": "#9e475c",
+      "tab_loading": "#9e475c",
+      "toolbar": "#fbf4f5",
+      "toolbar_text": "#3a2430",
+      "toolbar_field": "#f5e9ec",
+      "toolbar_field_text": "#3a2430",
+      "toolbar_field_border": "#dcc0c7",
+      "toolbar_field_focus": "#f5e9ec",
+      "toolbar_field_border_focus": "#9e475c",
+      "toolbar_field_highlight": "#933f53",
+      "toolbar_field_highlight_text": "#ffffff",
+      "toolbar_top_separator": "#efe2e5",
+      "toolbar_bottom_separator": "#dcc0c7",
+      "toolbar_vertical_separator": "#dcc0c7",
+      "popup": "#f5e9ec",
+      "popup_text": "#3a2430",
+      "popup_border": "#dcc0c7",
+      "popup_highlight": "#ecd9de",
+      "popup_highlight_text": "#22121a",
+      "sidebar": "#f5e9ec",
+      "sidebar_text": "#3a2430",
+      "sidebar_border": "#dcc0c7",
+      "sidebar_highlight": "#ecd9de",
+      "sidebar_highlight_text": "#22121a",
+      "icons": "#5c4452",
+      "icons_attention": "#9e475c",
+      "ntp_background": "#fbf4f5",
+      "ntp_text": "#3a2430",
+      "button_background_hover": "#ecd9de",
+      "button_background_active": "#dcc0c7"
+    },
+    "properties": {
+      "color_scheme": "light",
+      "content_color_scheme": "auto"
+    }
+  },
+  "icons": {
+    "32": "icon.svg"
+  },
+  "author": "Maddie/Matta (E_DX)"
+}

@@ -1,0 +1,3 @@
+. "$topsrcdir/thistle/common"
+ac_add_options --target=aarch64-apple-darwin
+ac_add_options --with-macos-sdk=$(xcrun --show-sdk-path)

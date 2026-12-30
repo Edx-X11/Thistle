@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feeds</title>
+<link rel="stylesheet" href="../shared/ui.css"><link rel="stylesheet" href="feeds.css">
+<header><h1>Feeds</h1><div role="tablist"><button id="tread" role="tab" aria-selected="true">Read</button><button id="twrite" role="tab" aria-selected="false">My feed</button></div></header>
+<main id="read"><aside><form id="add"><input id="url" placeholder="Site or feed address" aria-label="Site or feed address" autocapitalize="off" autocomplete="off"><button class="main">Add</button></form><p id="msg" role="status"></p><nav id="subs" aria-label="Your feeds"></nav>
+<div class="row"><button id="refresh">Refresh</button><button id="import">Import OPML</button><button id="export">Export OPML</button><input id="file" type="file" accept=".opml,.xml" hidden></div></aside><section id="items" aria-label="Posts"></section></main>
+<main id="write" hidden><section><h2>Your own feed</h2><p>Write posts here, then save the feed file and upload it to your site. People subscribe to the address where you put it.</p>
+<div class="two"><label>Feed title<input id="ftitle" maxlength="200"></label><label>Your site<input id="flink" type="url" placeholder="https://etworks.xyz/"></label></div><label>Where the file will live<input id="fself" type="url" placeholder="https://etworks.xyz/feed.xml"></label>
+<form id="post"><h2>New post</h2><label>Title<input id="ptitle" maxlength="300" required></label><label>Link, if it has one<input id="plink" type="url"></label><label>Text<textarea id="ptext" rows="6"></textarea></label><button class="main">Add post</button></form></section>
+<section><div class="row"><h2>Posts</h2><button id="save" class="main">Save feed.xml</button></div><p id="fmsg" role="status"></p><div id="posts"></div></section></main>
+<script src="parse.js"></script><script src="feeds.js"></script></html>

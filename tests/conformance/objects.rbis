@@ -1,0 +1,47 @@
+struct Point { x: Int, y: Int = 0 }
+let p = Point { x: 1 }
+print(p, p == Point { x: 1, y: 0 }, Point(3, 4))
+class Animal {
+    let name: String
+    var energy = 10
+    init(String name) { self.name = name }
+    fn speak() => "{name} makes a sound"
+    fn tire(int by = 1) { energy -= by; return self }
+    static fn make() => Animal("Made")
+}
+class Dog : Animal {
+    fn speak() => "{name} says woof"
+}
+let d = Dog("Rex")
+print(d.speak(), d.tire().tire(3).energy, Animal.make().name, d is Animal, d is Dog, Animal("x") is Dog)
+try { d.name = "z" } catch (e) { print(e.kind) }
+try { d.nope() } catch (e) { print(e.kind, e.message) }
+class Shown { var a = 1; fn to_string() => "<shown {a}>" }
+print(Shown(), "in text: {Shown()}")
+fn make_counter() { var n = 0; return () => { n += 1; return n } }
+let c = make_counter()
+c(); c()
+print(c())
+fn va(first, ...rest) => "{first} {rest}"
+print(va(1, 2, 3), va(...[4, 5]))
+fn named(a, b = 2, c = 3) => [a, b, c]
+print(named(1, c: 9), named(b: 5, a: 4))
+let compose = (f, g) => x => g(f(x))
+print(compose(_ + 1, _ * 2)(5))
+match p { Point q => print("point", q.x) }
+match "hello" { String s if s.len() > 3 => print("long", s), _ => print("short") }
+match [1, 2, 3] { [1, ..rest] => print(rest) }
+match 2.5 { 1..3 => print("in"), _ => print("out") }
+let nested = {list: [1, {deep: true}], tup: (1, "a")}
+print(nested, nested.list[1].deep, nested["tup"][1])
+print(json.stringify(nested))
+var log = []
+after 60.ms => log.push("second")
+after 10.ms => log.push("first")
+sleep(150.ms)
+print(log)
+fn slow(int x) { sleep(20.ms); return x * 2 }
+let [r1, r2] = await [spawn slow(4), spawn slow(5)]
+print(r1, r2)
+let tm = after 500.ms => print("never")
+tm.cancel()

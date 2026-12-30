@@ -1,0 +1,17 @@
+// @name         Sticky notes
+// @description  Alt+N keeps the selected text for this site. Alt+Shift+N shows what you kept.
+// @match        *://*/*
+
+page.key("alt+n") {
+    let text = page.selection.trim()
+    if text.is_empty() { page.toast("Select some text first."); return }
+    let notes = store.get(page.host, [])
+    notes.push(text)
+    store.set(page.host, notes)
+    page.toast("Kept. {notes.len()} for {page.host}.")
+}
+
+page.key("alt+shift+n") {
+    let notes = store.get(page.host, [])
+    page.toast(notes.is_empty() ? "Nothing kept for this site yet." : notes.join("\n"))
+}

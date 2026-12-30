@@ -1,0 +1,9 @@
+// @name         Calm YouTube
+// @description  Hides Shorts and the wall of suggestions beside a video.
+// @match        *://*.youtube.com/*
+
+let clutter = [
+    "ytd-reel-shelf-renderer", "ytd-rich-shelf-renderer[is-shorts]", "#related",
+    'a[title="Shorts"]', "ytd-merch-shelf-renderer"
+]
+page.css({[clutter.join(", ")]: {display: "none !important"}})

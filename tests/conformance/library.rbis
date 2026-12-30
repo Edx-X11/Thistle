@@ -1,0 +1,35 @@
+let xs = [5, 3, 8, 1, 9, 2]
+print(xs.sorted(), xs.sorted(desc: true), xs.sort_by(_ * -1), xs.max(), xs.min(), xs.sum(), xs.avg())
+print(xs.sorted((a, b) => b - a), sorted(xs, reverse: true))
+print(xs.filter(_ > 4).map(x => x * x), xs.reject(_ > 4), xs.reduce((a, b) => a + b), xs.reduce(100, (a, b) => a + b))
+print(xs.take(2), xs.skip(4), xs.chunk(4), xs.partition(_ % 2 == 0), xs.group_by(x => x % 2 == 0 ? "even" : "odd"))
+print(xs.any(_ > 8), xs.all(_ > 0), xs.none(_ > 100), xs.find(_ > 5), xs.find_index(_ == 8), xs.index_of(77), xs.count(_ > 2))
+print([1, [2, 3], 4].flatten(), [1, 1, 2].distinct(), [1, 2].zip(["a", "b"]), zip([1, 2], [3, 4]), enumerate(["x"], start: 1))
+print("a,b,c".split(","), "a b  c".split(), "a-b-c".split("-", 2), "one\ntwo\n".lines(), "x".pad_left(4, "0"), "x".pad_right(3) + "|", "hi".center(6) + "|")
+print("Hello World".lower().replace("o", "0").title(), "abc".reversed(), "héllo".len(), "hello".find("l"), "hello".index_of("z"), "banana".count("an"))
+print("  trim ".trim() + "|", "xxhixx".trim("x"), "abc".contains("b"), "abc".starts_with("ab"), "12".to_int() + 1, "1.5".to_float(), "12".is_digit(), "".is_empty())
+print("a1b22".find_all('\d+'), "k=v".find_all('(\w)=(\w)'), "a1".matches('\d'), "a1b2".regex_replace('\d', "#"), regex('(?<n>\d+)').match("ab12").n)
+print("%5d|%-5s|%05.1f|%x|%,d" % [42, "ab", 3.14159, 255, 1234567], format("%s!", "hey"), '{name} is'.format(name: "Bo"))
+print(3.7.floor(), 3.2.ceil(), 2.5.round(), 3.14159.round(2), 7.is_odd(), 255.hex(), 5.bin(), (-3).abs(), 9.sqrt(), 2.5.clamp(0, 2))
+let t = {b: 2, a: 1}
+print(t.keys(), t.values(), t.items(), t.get("z", 9), t.merge({c: 3}), t.map_values(_ * 10), t.filter((k, v) => v > 1), t.remove("b"), t)
+print((1..10).to_list().len(), (1..<4).to_list(), (1..5).reversed().to_list(), 3 in 1..5, 10.down_to(7).to_list(), range(0, 10, 3).to_list())
+3.times { |i| print("t", i) }
+[1, 2].each() { print("it", it) }
+[7, 8].each_with_index { |x, i| print(i, x) }
+print([3, 1, 2] |> sorted() |> map(_ + 1) |> join("-"))
+print(type_of(1), type_of(1.0), type_of("s"), type_of([1]), type_of({a: 1}), type_of(null), type_of(:a), type_of((1, 2)), type_of(1..2), type_of(5.sec), type_of(x => x))
+print(int("42"), float("2"), str(1.50), bool([]), int(3.9), "7" as Int, 65 as Float, 5 as String)
+print(5.min.sec, 1.5.hr.min, 90.sec > 1.min, 2.sec * 3, 10.sec / 4.sec, 1.gb.mb, 3<px> + 4<px>)
+try { 3<px> + 4<em> } catch (e) { print(e.message) }
+print(1 + 2.0, 7 // comment
+)
+print(9223372036854775807, 0xff, 0b101, 1_000_000, 5 & 3, 5 | 3, 5 ^ 3, 1 << 4, -16 >> 2, ~5)
+print(1.0 == 1, "1" == 1, [1, 2] == [1, 2], {a: 1} == {a: 1}, (1, 2) == (1, 2), null == false)
+print("""
+    multi {1 + 1}
+      line
+    """)
+print("esc \{x\} \u{1F411} tab\tend", 1 is Int, "a" is Int, [1] is List, null is not Int)
+print(1.0 / 3, 100.0, 1e3, 123456789.125, 0.00012, 1.5e300, 1e16, 2.0 ** 0.5)
+print([1.5, "q\"uote"] )

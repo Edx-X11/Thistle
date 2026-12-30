@@ -1,0 +1,60 @@
+{
+  "manifest_version": 2,
+  "name": "Thistle",
+  "version": "0.1.0",
+  "description": "RBIScript page scripts, feeds and the Patch, Thistle's peer-to-peer chat.",
+  "author": "Maddie/Matta (E_DX)",
+  "homepage_url": "https://github.com/Edx-X11/Thistle",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "thistle@etworks.xyz",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "icons/thistle.svg",
+    "96": "icons/thistle.svg"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "tabs",
+    "tabHide",
+    "sessions",
+    "privacy",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "shared/parser.js",
+      "shared/interp.js",
+      "shared/meta.js",
+      "desk.js",
+      "patch/account.js",
+      "vault/core.js",
+      "background.js"
+    ]
+  },
+  "content_security_policy": "script-src 'self'; object-src 'none'; img-src 'self' data:;",
+  "browser_action": {
+    "default_title": "Thistle",
+    "default_icon": "icons/thistle.svg",
+    "default_popup": "popup.html"
+  },
+  "sidebar_action": {
+    "default_title": "Patch chat",
+    "default_panel": "patch/patch.html",
+    "default_icon": "icons/thistle.svg",
+    "open_at_install": false
+  },
+  "options_ui": {
+    "page": "scripts/scripts.html",
+    "open_in_tab": true
+  }
+}

@@ -1,0 +1,66 @@
+fn risky(int n) {
+    if n == 0 { throw ValueError("zero!") }
+    if n == 1 { throw "plain text" }
+    return 10 / n
+}
+for n in [0, 1, 2] {
+    try { print("got", risky(n)) } catch (ValueError e) { print("value:", e.message) } catch (e) { print("other:", e.kind, e.message) } finally { print("finally", n) }
+}
+class QuotaError {
+    var message = ""
+    var used = 0
+    init(int used) { self.used = used; self.message = "over quota by {used}" }
+}
+try { throw QuotaError(3) } catch (QuotaError q) { print("quota:", q.used, q.message) }
+fn work() {
+    defer print("defer 1")
+    defer { print("defer 2") }
+    print("working")
+    throw IOError("disk gone")
+}
+try { work() } catch (IOError e) { print("after work:", e.message) }
+try { print(1 / 0) } catch (MathError e) { print(e.kind) }
+let err = assert_throws(() => [1, 2][5])
+print(err.kind, err.message)
+var total = 0
+for i in 1..10 {
+    continue if i % 2 == 0
+    total += i
+    break if i >= 7
+}
+print("total", total)
+var k = 0
+while true { k += 1; break unless k < 3 }
+loop {
+    k -= 1
+    if k == 0 { break }
+}
+print("k", k)
+let v = (json.parse("nope") or { 5 }) + 1
+print(v)
+print((null or { "fallback" }), 0 ?? 1, null ?? 2, 3 or 4, "" or "x", 1 and 2)
+fn outer() { for x in 1..5 { if x == 3 { return x } } }
+print(outer())
+fn wrap() { try { return 1 } finally { print("cleanup") } }
+print(wrap())
+fn rec(n) => n <= 1 ? 1 : n * rec(n - 1)
+print(rec(20))
+try { print(rec(25)) } catch (e) { print(e.kind) }
+print(0 <= 5 < 10, 1 < 2 > 3, not true, !false)
+var player = {
+    "Hero",
+    hp: 100,
+    heal: fn(self, amount: Int) {
+        self.hp += amount
+    }
+}
+player.heal(25)
+print(player[0], player.hp, player.keys())
+player.level = 3
+player["x y"] = [1]
+print(player.level, player.len(), player.has("nope"), player?.nope)
+for key, val in {a: 1, b: 2} { print(key, val) }
+for i, x in ["p", "q"] { print(i, x) }
+for [a, b] in [[1, 2], [3, 4]] { print(a + b) }
+let [p, q] = [10, 20]
+print(p, q)

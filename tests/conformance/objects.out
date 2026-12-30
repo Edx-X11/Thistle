@@ -1,0 +1,17 @@
+Point { x: 1, y: 0 } true Point { x: 3, y: 4 }
+Rex says woof 6 Made true true false
+TypeError
+NameError Dog has no member 'nope'.
+<shown 1> in text: <shown 1>
+3
+1 [2, 3] 4 [5]
+[1, 2, 9] [4, 5, 3]
+12
+point 1
+long hello
+[2, 3]
+in
+{list: [1, {deep: true}], tup: (1, "a")} true a
+{"list":[1,{"deep":true}],"tup":[1,"a"]}
+["first", "second"]
+8 10
