@@ -100,5 +100,5 @@ def _():
 
 @scene("study")
 def _():
-    fresh(); ids = [ask({"op": "mood-save", "code": c})["id"] for c in (mood("study"), '// @name Workshop\nmood.colors(bar: "#aeb4bd", tab: "#d5d9df", text: "#1d2228", accent: "#a8442a")\nmood.picture(:metal, on: :bar)\nmood.picture(:wood)\n')]
+    fresh(); ids = [ask({"op": "mood-save", "code": c})["id"] for c in (mood("study"), '// @name Workshop\nmood.colors(bar: "#aeb4bd", tab: "#d5d9df", text: "#1d2228", accent: "#a8442a")\nmood.picture(:metal, on: :bar)\nmood.picture(:wood)\n', '// @name Strip\nmood.colors(bar: "#101527")\nmood.picture(:city, on: :bar)\nmood.picture(:city)\n')]
     for i, k in enumerate(ids): to(own); ask({"op": "mood-use", "id": k}); newtab(); time.sleep(3); clean(); still(f"study{i}"); h = tab("https://en.wikipedia.org/wiki/Skeuomorph", 4); later(); clean(); time.sleep(1); still(f"study{i}b")
