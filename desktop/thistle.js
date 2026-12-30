@@ -5,6 +5,7 @@ pref("extensions.activeThemeID", "rose@thistle.etworks.xyz");
 pref("sidebar.revamp", true);
 pref("sidebar.verticalTabs", true);
 pref("browser.tabs.splitView.enabled", true);
+pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true); // a card with other companies' logos on it
 
 // Nothing about you is reported to anyone
 pref("datareporting.policy.dataSubmissionEnabled", false);
