@@ -25,7 +25,7 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
-          on = {"linux": "ubuntu-24.04", "windows": "ubuntu-24.04", "macos": "macos-15"}
+          on = {"linux": "ubuntu-24.04", "windows": "ubuntu-24.04", "macos": "macos-latest"}
           print("matrix=" + json.dumps({"include": [{"system": s, "os": on[s]} for s in os.environ["WANT"].split() if s in on]}))
           PY
   desktop:
@@ -57,7 +57,7 @@ jobs:
         if: matrix.system == 'windows'
         run: |
           set -o pipefail
-          sudo apt-get update -q && sudo apt-get install -qy msitools unzip
+          sudo apt-get update -q && sudo apt-get install -qy msitools unzip wine wine64
           python3 tools/windows_sdk.py | tee -a "$GITHUB_ENV"
       - name: Build
         run: |
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: thistle-android, path: out }
   ios:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - run: |
