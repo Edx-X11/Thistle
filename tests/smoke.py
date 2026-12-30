@@ -103,7 +103,7 @@ try:
     # each workspace's new tabs show that workspace's own mood
     m("WebDriver:SwitchToWindow", handle=own, focus=False); looks = {}
     for sp, look in (("main", "glen"), (n["id"], "sea")):
-        m("WebDriver:SwitchToWindow", handle=own, focus=False); k = ask({"op": "mood-save", "code": f"# @name T{look}\nmood.picture(:{look})\n"}); ask({"op": "space", "id": sp, "window": d["window"]}); time.sleep(1); ask({"op": "mood-use", "id": k["id"]}); looks[look] = tab(base + "home/home.html")
+        m("WebDriver:SwitchToWindow", handle=own, focus=False); k = ask({"op": "mood-save", "code": f"// @name T{look}\nmood.picture(:{look})\n"}); ask({"op": "space", "id": sp, "window": d["window"]}); time.sleep(1); ask({"op": "mood-use", "id": k["id"]}); looks[look] = tab(base + "home/home.html")
     time.sleep(1); got = []
     for look, h in looks.items(): m("WebDriver:SwitchToWindow", handle=h, focus=False); got.append(((ask({"op": "home"}) or {}).get("picture") or {}).get("kind")); m("WebDriver:CloseWindow"); m("WebDriver:SwitchToWindow", handle=own, focus=False); ask({"op": "mood-use", "id": ""})
     ok(got == list(looks), "each workspace's new tab has its own mood", got); lab = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return w.gIdentityHandler._identityIconLabel.getAttribute('value')"); ok("Extension" not in (lab or ""), "Thistle's own pages say Thistle", lab)
