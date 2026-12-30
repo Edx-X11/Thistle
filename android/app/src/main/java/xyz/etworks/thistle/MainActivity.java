@@ -133,7 +133,7 @@ public final class MainActivity extends Activity {
         field.setColor(getColor(R.color.panel)); field.setCornerRadius(dp(12));
         address.setBackground(field); address.setPadding(dp(14), dp(11), dp(14), dp(11));
         address.setOnEditorActionListener((v, a, e) -> { go(address.getText().toString()); return true; });
-        address.setOnFocusChangeListener((v, on) -> { if (now != null) address.setText(on ? now.url : shown(now)); });
+        address.setOnFocusChangeListener((v, on) -> { if (now != null) address.setText(on ? now.url : shown(now)); if (on) address.post(address::selectAll); });
         bar.addView(address, new LinearLayout.LayoutParams(0, -2, 1));
         count = button("1", "Tabs", v -> showTabs());
         bar.addView(count);
