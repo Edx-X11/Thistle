@@ -7,7 +7,7 @@ globalThis.MoodDraw = (() => {
     wood: { sky: '#8a5a34', low: '#5a3419', land: '#2e180b', light: '#ffdca6' }, leather: { sky: '#6a3a22', low: '#3f1f12', land: '#1f0e08', light: '#e8c08a' }, metal: { sky: '#b9bec6', low: '#7f8690', land: '#3a3f47', light: '#ffffff' }, desk: { sky: '#7d4e2c', low: '#4a2a14', land: '#1f3b30', light: '#ffe0ac' } };
   const KINDS = Object.keys(LOOK);
   function paint(c, w, h, kind, o = {}) {
-    const L = { ...LOOK[kind], ...Object.fromEntries(Object.entries(o).filter(([, v]) => v)) }, r = rng(Number(o.seed) || 7), u = Math.max(w, h) / 1600;
+    const L = { ...LOOK[kind], ...Object.fromEntries(Object.entries(o).filter(([, v]) => v)) }, r = rng(Number(o.seed) || 7), u = Math.max(w, h) / 1600 * (o.fine ? .5 : 1);
     const wash = (y0, y1, a, b) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }, dots = (n, top, size) => { c.fillStyle = L.light; for (let i = 0; i < n; i++) { c.globalAlpha = .25 + r() * .7; const s = (r() ** 3 * size + .6) * u; c.beginPath(); c.arc(r() * w, r() * top, s, 0, 7); c.fill(); } c.globalAlpha = 1; };
     const ridge = (y, rough, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, h); const p = Array.from({ length: 5 }, () => [r() * 6.3, 1 + r() * 4]); for (let x = 0; x <= w; x += 4) { let v = 0; p.forEach(([a, f], i) => { v += Math.sin(x / w * 6.3 * f * (i * .8 + 1) + a) / (i + 1); }); c.lineTo(x, y + v * rough); } c.lineTo(w, h); c.fill(); };
     const disc = (x, y, s, a) => { const g = c.createRadialGradient(x, y, s * .2, x, y, s * 5); g.addColorStop(0, L.light + '55'); g.addColorStop(1, L.light + '00'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalAlpha = a; c.fillStyle = L.light; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); c.globalAlpha = 1; };
@@ -38,11 +38,16 @@ globalThis.MoodDraw = (() => {
       for (let i = 0; i < bh / u * 2.2; i++) { c.globalAlpha = .04 + r() * .1; c.fillStyle = r() < .5 ? L.light : L.land; c.fillRect(x + (r() - .3) * bw, y + r() * bh, bw * (.2 + r() * .8), (.5 + r()) * u); } c.globalAlpha = 1; c.fillStyle = wash(y, y + bh, '#ffffff38', '#00000040'); c.fillRect(x, y, bw, bh); c.restore();
     };
     const lamp = () => { const g = c.createRadialGradient(w * .3, h * .05, 0, w * .3, h * .05, Math.max(w, h) * .95); g.addColorStop(0, L.light + '4d'); g.addColorStop(.35, L.light + '12'); g.addColorStop(1, '#000000a6'); c.fillStyle = g; c.fillRect(0, 0, w, h); };
-    if (kind === 'wood') { wood(0, 0, w, h, Math.min(h, 170 * u)); if (h > w * .3) lamp(); return; }
+    if (kind === 'wood') { wood(0, 0, w, h, Math.min(h, 170 * u)); if (h > w * .3 && !o.fine) lamp(); return; }
+    if (kind === 'leather' && o.fine) { // a hide with no edges, for around the tabs: one small tile whose grain wraps
+      const t = document.createElement('canvas'), n = t.width = t.height = 360, g = t.getContext('2d'); g.fillStyle = L.sky; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 5200; i++) { const px = r() * n, py = r() * n, s = 1.1 + r() * 2.1, a = r() * 3, k = .1 + r() * .16; for (const dx of [0, -n, n]) for (const dy of [0, -n, n]) { const x = px + dx, y = py + dy; if (x < -5 || y < -5 || x > n + 5 || y > n + 5) continue; g.globalAlpha = k; g.fillStyle = L.land; g.beginPath(); g.ellipse(x, y, s, s * .7, a, 0, 7); g.fill(); g.globalAlpha = k * .5; g.fillStyle = L.light; g.beginPath(); g.ellipse(x - s * .5, y - s * .5, s * .6, s * .4, a, 0, 7); g.fill(); } }
+      c.fillStyle = c.createPattern(t, 'repeat'); c.fillRect(0, 0, w, h); c.fillStyle = wash(0, h, '#ffffff14', '#00000040'); c.fillRect(0, 0, w, h); return;
+    }
     if (kind === 'leather') { if (h < w * .3) { leather(-40 * u, -40 * u, w + 80 * u, h + 80 * u, L.sky, L.land, 4 * u, 52 * u); } else { c.fillStyle = L.land; c.fillRect(0, 0, w, h); leather(0, 0, w, h, L.sky, L.land, 6 * u, 34 * u); lamp(); } return; }
     if (kind === 'metal') {
-      metal(0, 0, w, h); const big = h > w * .3, m = (big ? 46 : 22) * u, q = (big ? 15 : 9) * u;
-      for (const [x, y] of big ? [[m, m], [w - m, m], [m, h - m], [w - m, h - m]] : [[w - m, h / 2]]) { const g = c.createRadialGradient(x - q * .4, y - q * .4, 0, x, y, q); g.addColorStop(0, L.light); g.addColorStop(1, L.low); cast(6, 1, 3); c.fillStyle = g; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); flat(); c.save(); c.translate(x, y); c.rotate(r() * 3); c.fillStyle = L.land; c.fillRect(-q * .72, -q * .13, q * 1.44, q * .26); c.restore(); }
+      metal(0, 0, w, h); const big = h > w * .3 && !o.fine, m = (big ? 46 : 22) * u, q = (big ? 15 : 9) * u;
+      for (const [x, y] of big ? [[m, m], [w - m, m], [m, h - m], [w - m, h - m]] : []) { const g = c.createRadialGradient(x - q * .4, y - q * .4, 0, x, y, q); g.addColorStop(0, L.light); g.addColorStop(1, L.low); cast(6, 1, 3); c.fillStyle = g; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); flat(); c.save(); c.translate(x, y); c.rotate(r() * 3); c.fillStyle = L.land; c.fillRect(-q * .72, -q * .13, q * 1.44, q * .26); c.restore(); }
       if (big) lamp(); return;
     }
     if (kind === 'desk') {
