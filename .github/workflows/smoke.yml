@@ -29,7 +29,7 @@ jobs:
           PY
   try:
     needs: plan
-    if: ${{ needs.plan.outputs.matrix != '{"include": []}' }} # only what was built: a missing Mac shouldn't hold up the rest
+    if: contains(needs.plan.outputs.matrix, 'system') # only what was built, so a missing Mac doesn't hold up the rest
     name: try ${{ matrix.system }}
     strategy:
       fail-fast: false
