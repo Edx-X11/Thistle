@@ -2,7 +2,7 @@
 
 <h1 align="center">Thistle</h1>
 
-<p align="center">A browser built on Firefox, themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a>.<br>
+<p align="center">A browser of your own, themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a>.<br>
 Script any page in <a href="https://script.etworks.xyz/">RBIScript</a>, chat browser to browser, and keep your feeds, passwords and weather in one place.</p>
 
 <p align="center"><img src="docs/patch-chat.png" alt="The Patch: a chat room" height="330"> <img src="docs/weather.png" alt="The weather panel" height="330"> <img src="docs/vault.png" alt="The Vault" height="330"></p>
@@ -21,12 +21,21 @@ Script any page in <a href="https://script.etworks.xyz/">RBIScript</a>, chat bro
 
 | System | What it is | Engine |
 |---|---|---|
-| Windows, macOS (Apple silicon), Linux | The Firefox fork | Gecko, Firefox 153 ESR |
-| FreeBSD | The same fork, built on request | Gecko |
+| Windows 10+, macOS 10.15+, Linux | Thistle | Gecko |
+| Windows 7, 8 and 8.1, macOS 10.12 to 10.14, 32-bit Linux | [Thistle Legacy](#thistle-legacy) | An older Gecko |
+| FreeBSD | Thistle, built on request | Gecko |
 | Android 8+ | Its own app with the same extensions | GeckoView, newest release |
 | iPhone and iPad, iOS 17+ | Its own app with the same pages and scripts | WebKit |
 
 Downloads, once built, are on the [releases page](https://github.com/Edx-X11/Thistle/releases). The iOS build is unsigned: Apple needs a developer account before it can go on the App Store or most devices.
+
+## Thistle Legacy
+
+The same browser for computers that newer ones have left behind.
+
+**Thistle Legacy reaches end of life (EOL) in March 2027 and isn't supported after that.** It may still get a security update now and then, but don't count on it. If your computer can run a main build of Thistle, use that instead.
+
+Vertical tabs and split view need a newer engine, so Legacy doesn't have them. Its downloads have `legacy` in the name.
 
 ## Build it
 
@@ -37,11 +46,11 @@ cd firefox && python3 mach bootstrap --application-choice browser && cd ..
 python3 tools/thistle.py build linux   # or windows, macos, freebsd
 ```
 
-Allow 40 GB of disk, 16 GB of memory and a few hours. For the apps and tests, see [Building](wiki/Building.md).
+Add `--legacy` to each `thistle.py` command for Thistle Legacy. Allow 40 GB of disk, 16 GB of memory and a few hours. For the apps and tests, see [Building](wiki/Building.md).
 
 ## Keeping it safe
 
-A Firefox fork is only as safe as its last update. A workflow looks for new Firefox security releases every morning and opens a pull request; merging it builds and releases Thistle. On desktop, Thistle tells you when there's a newer version.
+Thistle is built on Firefox, and a browser is only as safe as its last update. A workflow looks for new Firefox security releases every morning and opens a pull request; merging it builds and releases Thistle. On desktop, Thistle tells you when there's a newer version.
 
 ## Licence
 

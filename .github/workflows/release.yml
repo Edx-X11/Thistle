@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       release: { description: Publish a release, type: boolean, default: false }
-      systems: { description: 'Desktop systems to build', type: string, default: 'linux windows macos legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }
+      systems: { description: 'Desktop systems to build', type: string, default: 'linux windows macos macos-x64 legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }
       freebsd: { description: Try the FreeBSD build as well, type: boolean, default: false }
 permissions:
   contents: read
@@ -31,11 +31,11 @@ jobs:
             [ "$at" = "$GITHUB_SHA" ] || { echo "$t is already used by $at: put a new number in VERSION"; exit 1; }
           else gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$t" -f sha="$GITHUB_SHA"; fi
       - id: p
-        env: { WANT: "${{ inputs.systems || 'linux windows macos legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }}" }
+        env: { WANT: "${{ inputs.systems || 'linux windows macos macos-x64 legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }}" }
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
-          on = {"linux": "ubuntu-24.04", "windows": "ubuntu-24.04", "macos": "macos-latest"}
+          on = {"linux": "ubuntu-24.04", "windows": "ubuntu-24.04", "macos": "macos-latest", "macos-x64": "macos-latest"}
           # Legacy builds with Firefox 115's own, older tools, all of them on Linux
           rust = {"legacy-windows": "x86_64-pc-windows-msvc", "legacy-windows-x86": "i686-pc-windows-msvc", "legacy-macos": "x86_64-apple-darwin", "legacy-linux-x86": "i686-unknown-linux-gnu"}
           def one(s):
@@ -68,6 +68,7 @@ jobs:
         run: |
           python3 mach --no-interactive bootstrap --application-choice browser
           if [ -n "${{ matrix.legacy }}" ]; then rustup toolchain install 1.69.0 --profile minimal -t ${{ matrix.target }} && rustup default 1.69.0; fi
+          [ "${{ matrix.system }}" != macos-x64 ] || rustup target add x86_64-apple-darwin
           [ "${{ matrix.system }}" != windows ] || rustup target add x86_64-pc-windows-msvc
       - name: Windows headers and libraries, from Microsoft
         if: startsWith(matrix.name, 'windows')
@@ -90,6 +91,7 @@ jobs:
             linux) cp $d/thistle-*.tar.* "out/thistle-$v-linux-x86_64.tar.$(ls $d/thistle-*.tar.* | head -1 | sed 's/.*\.tar\.//')" ;;
             windows) cp $d/thistle-*.installer.exe "out/thistle-$v-windows-x64-setup.exe"; cp $d/thistle-*.win64.zip "out/thistle-$v-windows-x64.zip" ;;
             macos) cp $d/thistle-*.dmg "out/thistle-$v-macos-arm64.dmg" ;;
+            macos-x64) cp $d/thistle-*.dmg "out/thistle-$v-macos-x64.dmg" ;;
             legacy-windows*) a=x64; w=win64; [ ${{ matrix.name }} = windows ] || { a=x86; w=win32; }
               cp $d/thistle-*.installer.exe "out/thistle-legacy-$v-windows-$a-setup.exe"; cp $d/thistle-*.$w.zip "out/thistle-legacy-$v-windows-$a.zip" ;;
             legacy-macos) cp $d/thistle-*.dmg "out/thistle-legacy-$v-macos-x64.dmg" ;;
@@ -101,7 +103,7 @@ jobs:
     needs: desktop
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/smoke.yml
-    with: { systems: "${{ inputs.systems || 'linux windows macos legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }}" }
+    with: { systems: "${{ inputs.systems || 'linux windows macos macos-x64 legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }}" }
     permissions: { contents: read, actions: read }
   freebsd:
     if: inputs.freebsd
@@ -118,7 +120,7 @@ jobs:
           prepare: pkg install -y python312 rust llvm19 rust-cbindgen node22 nasm yasm gmake pkgconf gtk3 dbus-glib libXt pulseaudio alsa-lib m4 zip unzip git bash
           run: |
             python3.12 tools/thistle.py build freebsd
-            mkdir -p out && cp firefox/obj-thistle/dist/thistle-*.tar.* out/
+            mkdir -p out && f=$(ls firefox/obj-thistle/dist/thistle-*.tar.*) && cp "$f" "out/thistle-$(cat VERSION)-freebsd-x86_64.tar.${f##*.tar.}"
       - uses: actions/upload-artifact@v4
         with: { name: thistle-freebsd, path: out }
   android:
@@ -162,5 +164,5 @@ jobs:
         run: |
           v="$(cat VERSION)"; cd files; ls -la; [ -n "$(ls)" ] || { echo "nothing built"; exit 1; }
           sha256sum * > SHA256SUMS
-          printf 'Built on Firefox %s.\n\nOnly the systems listed below built and passed their tests this time. Check a download against SHA256SUMS.\n' "$(python3 -c "import json;print(json.load(open('../thistle.json'))['firefox']['tag'].removeprefix('FIREFOX_').removesuffix('_RELEASE').replace('_','.'))")" > ../notes.md
+          python3 ../tools/release_notes.py "$v" . > ../notes.md
           gh release create "v$v" * --repo "$GITHUB_REPOSITORY" --verify-tag --title "Thistle $v" --notes-file ../notes.md

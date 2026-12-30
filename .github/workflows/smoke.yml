@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       run: { description: Number of the Release run that built it (in its address), type: string, required: true }
-      systems: { description: Systems to try, type: string, default: 'linux windows macos legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }
+      systems: { description: Systems to try, type: string, default: 'linux windows macos macos-x64 legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }
 permissions:
   contents: read
   actions: read
@@ -22,7 +22,7 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
-          on = {"linux": "ubuntu-24.04", "windows": "windows-latest", "macos": "macos-latest", "legacy-windows": "windows-latest", "legacy-windows-x86": "windows-latest", "legacy-macos": "macos-15-intel", "legacy-linux-x86": "ubuntu-24.04"}
+          on = {"linux": "ubuntu-24.04", "windows": "windows-latest", "macos": "macos-latest", "macos-x64": "macos-15-intel", "legacy-windows": "windows-latest", "legacy-windows-x86": "windows-latest", "legacy-macos": "macos-15-intel", "legacy-linux-x86": "ubuntu-24.04"}
           print("matrix=" + json.dumps({"include": [{"system": s, "os": on[s]} for s in os.environ["WANT"].split() if s in on]}))
           PY
   try:
@@ -50,7 +50,7 @@ jobs:
             legacy-linux-x86) sudo dpkg --add-architecture i386 && sudo apt-get update -q && sudo apt-get install -qy libgtk-3-0t64:i386 libdbus-glib-1-2:i386 libasound2t64:i386 libxt6t64:i386 libx11-xcb1:i386 libstdc++6:i386 fonts-dejavu
                    tar xf out/thistle-*.tar.* -C try; exe=try/thistle/thistle ;;
             *windows*) unzip -q out/thistle-*.zip -d try; exe=try/thistle/thistle.exe ;;
-            *macos) hdiutil attach out/thistle-*.dmg -nobrowse -mountpoint dmg; cp -R dmg/*.app try/; exe="$(ls -d try/*.app)/Contents/MacOS/thistle" ;;
+            *macos*) hdiutil attach out/thistle-*.dmg -nobrowse -mountpoint dmg; cp -R dmg/*.app try/; exe="$(ls -d try/*.app)/Contents/MacOS/thistle" ;;
           esac
           ls -la "$exe"; echo "EXE=$exe" >> "$GITHUB_ENV"
       - run: python tests/smoke.py "$EXE" shots

@@ -25,5 +25,5 @@ ask({ op: 'vault-here' }).then(l => {
     btn("Save this page's login", false, async () => { const g = await ask({ op: 'vault-grab' }).catch(() => null); $('filled').textContent = g ? `${g.updated ? 'Updated' : 'Saved'} ${g.name}.` : 'Type your password on the page first, then press this.'; }));
 });
 
-// Thistle Legacy runs on an older Firefox, so say what that means
-if (browser.runtime.getBrowserInfo) browser.runtime.getBrowserInfo().then(i => { if (parseInt(i.version) < 116) { $('legacy').hidden = false; $('legacy').textContent = 'Thistle Legacy, for older computers. Mozilla plans to stop fixing the engine it uses in March 2027. After that it gets riskier to go online with.'; } });
+// Thistle Legacy says how long it's looked after
+if (browser.runtime.getBrowserInfo) browser.runtime.getBrowserInfo().then(i => { if (parseInt(i.version) < 116) { $('legacy').hidden = false; $('legacy').textContent = new Date() < new Date(2027, 2, 1) ? 'Thistle Legacy. Not supported past March 2027, though it may still get a security update now and then. Use a main build if your computer can run one.' : 'Thistle Legacy has reached end of life. It may still get a security update now and then, but please use a main build if your computer can run one.'; } });

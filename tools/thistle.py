@@ -96,6 +96,12 @@ def extensions():
     swap("browser/extensions/moz.build", (last + "]", last + "".join(f'    "{n}",\n' for n in dirs) + "]"))
 
 def defaults():
+    # Windows' list of apps shows Thistle's version and not the engine's
+    f = FX / "browser/installer/windows/nsis/shared.nsh"; s = f.read_text(encoding="utf-8"); shown = VERSION + (" Legacy" if LEGACY else "")
+    for old, new in (('"DisplayVersion" "${AppVersion}"', f'"DisplayVersion" "{shown}"'), ('"Comments" "${BrandFullNameInternal} ${AppVersion}$3', f'"Comments" "${{BrandFullNameInternal}} {shown}$3')):
+        if s.count(old) != 1: sys.exit(f"shared.nsh: expected {old} once")
+        s = s.replace(old, new)
+    f.write_text(s, encoding="utf-8", newline="\n")
     f = FX / "browser/app/profile/firefox.js"; s = f.read_text(encoding="utf-8"); f.write_text(s + (ROOT / "desktop/thistle.js").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     d = FX / "browser/app/distribution"; d.mkdir(exist_ok=True); shutil.copy(ROOT / "desktop/policies.json", d / "policies.json")
     if LEGACY: q = FX / "browser/app/moz.build"; q.write_text(q.read_text(encoding="utf-8") + '\nFINAL_TARGET_FILES.distribution += ["distribution/policies.json"]\n', encoding="utf-8")
@@ -109,7 +115,7 @@ def apply():
     branding(); themes(); extensions(); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
 
 def build(system):
-    can = ("windows", "windows-x86", "macos", "linux-x86") if LEGACY else ("linux", "windows", "macos", "freebsd")
+    can = ("windows", "windows-x86", "macos", "linux-x86") if LEGACY else ("linux", "windows", "macos", "macos-x64", "freebsd")
     if system not in can: sys.exit("build what? " + ", ".join(can))
     if LEGACY: system = "legacy-" + system
     env = {**os.environ, "MOZCONFIG": str(FX / "thistle" / system), "MOZ_NOSPAM": "1"}; mach = [sys.executable, FX / "mach"]

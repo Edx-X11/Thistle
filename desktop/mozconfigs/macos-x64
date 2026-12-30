@@ -1,0 +1,5 @@
+. "$topsrcdir/thistle/common"
+ac_add_options --target=x86_64-apple-darwin
+ac_add_options --with-macos-sdk=$(xcrun --show-sdk-path)
+# Firefox only fetches its own toolchain by itself on nightly unless asked
+ac_add_options --enable-bootstrap
