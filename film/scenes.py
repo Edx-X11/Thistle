@@ -1,5 +1,5 @@
 mood = lambda n: (root / (f"extension/mood/starters/{n}.rbis" if (root / f"extension/mood/starters/{n}.rbis").exists() else f"moods/{n}.rbis")).read_text().replace("if mood.night {", "if true {")
-W1 = ask({"op": "desk"})["window"]; IDS = {n: ask({"op": "mood-save", "code": mood(n)})["id"] for n in ("rainy-tower", "neon", "firth-at-dawn", "snowed-in", "croft-morning", "campfire")}
+W1 = ask({"op": "desk"})["window"]; IDS = {n: ask({"op": "mood-save", "code": mood(n)})["id"] for n in ("rainy-tower", "neon", "firth-at-dawn", "snowed-in", "croft-morning", "campfire", "study")}
 newtab = lambda: m.js(WIN + "w.BrowserCommands ? w.BrowserCommands.openTab() : w.BrowserOpenTab();")
 use = lambda n: ask({"op": "mood-use", "id": IDS[n] if n else ""})
 def type_(s, ms=45):
@@ -14,7 +14,7 @@ def fresh(): only(own); to(own); use(""); clean()
 @scene("moods")
 def _():
     # a workspace each, with its own mood, tabs and a new tab open; then switch between them from the Thistle button
-    names = [("Home", "rainy-tower", "https://etworks.xyz/"), ("Marshintine", "firth-at-dawn", "https://script.etworks.xyz/"), ("VRChat", "neon", "https://terrain.etworks.xyz/"), ("Writing", "croft-morning", "https://maddie.etworks.xyz/"), ("Winter", "snowed-in", "https://edx-x11.github.io/Thistle/")]; sp = []
+    names = [("Home", "rainy-tower", "https://etworks.xyz/"), ("Marshintine", "firth-at-dawn", "https://script.etworks.xyz/"), ("VRChat", "neon", "https://terrain.etworks.xyz/"), ("Writing", "croft-morning", "https://maddie.etworks.xyz/"), ("Study", "study", "https://edx-x11.github.io/Thistle/")]; sp = []
     for i, (n, md, u) in enumerate(names):
         s = {"id": "main"} if not i else ask({"op": "space-add", "name": n}); sp.append(s["id"])
         if i: ask({"op": "space", "id": s["id"], "window": W1}); time.sleep(1.2)
@@ -100,5 +100,6 @@ def _():
 
 @scene("study")
 def _():
-    fresh(); ids = [ask({"op": "mood-save", "code": c})["id"] for c in (mood("study"), '// @name Workshop\nmood.colors(bar: "#aeb4bd", tab: "#d5d9df", text: "#1d2228", accent: "#a8442a")\nmood.picture(:metal, on: :bar)\nmood.picture(:wood)\n', '// @name Strip\nmood.colors(bar: "#101527")\nmood.picture(:city, on: :bar)\nmood.picture(:city)\n')]
-    for i, k in enumerate(ids): to(own); ask({"op": "mood-use", "id": k}); newtab(); time.sleep(3); clean(); still(f"study{i}"); h = tab("https://en.wikipedia.org/wiki/Skeuomorph", 4); later(); clean(); time.sleep(1); still(f"study{i}b")
+    fresh(); newtab(); time.sleep(3); clean(); move(1500, 900, .2)
+    with rec("study") as r:
+        time.sleep(1.2); r.mark("on"); m("WebDriver:SwitchToWindow", handle=own, focus=False); ask({"op": "mood-use", "id": IDS["study"]}); time.sleep(4); r.mark("page"); tab("https://en.wikipedia.org/wiki/Fountain_pen", 3.5); print("later", later()); sh("xdotool", "click", "5"); time.sleep(3)
