@@ -7,7 +7,7 @@ Script any page in <a href="https://script.etworks.xyz/">RBIScript</a>, chat bro
 
 <p align="center"><img src="docs/mood.png" alt="A new tab in the Rainy Tower mood" width="720"></p>
 
-<p align="center"><a href="https://edx-x11.github.io/Thistle/#get"><b>Download</b></a> · <a href="https://edx-x11.github.io/Thistle/">Website</a> · <a href="https://github.com/Edx-X11/Thistle/wiki">Guide</a> · <a href="https://edx-x11.github.io/Thistle/moods.html">Moods</a></p>
+<p align="center"><a href="https://edx-x11.github.io/Thistle/#get"><b>Download</b></a> · <a href="https://edx-x11.github.io/Thistle/">Website</a> · <a href="https://github.com/Edx-X11/Thistle/wiki">Guide</a> · <a href="https://edx-x11.github.io/Thistle/moods.html">Moods</a> · <a href="https://youtu.be/qrbiyO9s9ag">Video</a></p>
 
 <p align="center"><img src="docs/patch-code.png" alt="Code shared and run in a Patch chat room" height="330"> <img src="docs/weather.png" alt="The weather panel" height="330"> <img src="docs/time-machine.png" alt="The time machine" height="330"></p>
 
