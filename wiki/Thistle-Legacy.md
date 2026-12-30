@@ -15,7 +15,7 @@ The same browser, for computers that newer ones have left behind.
 
 ## What's different
 
-Vertical tabs and split view need the newer engine. Everything else is the same: page scripts, the Patch, feeds, the Vault, weather, workspaces and E_DX Rose.
+Vertical tabs and split view need the newer engine, and uBlock Origin stays at 1.77.4, its last version for this one (its filter lists still update). Everything else is the same: page scripts, the Patch, feeds, the Vault, weather, workspaces and E_DX Rose.
 
 ## Why March 2027
 

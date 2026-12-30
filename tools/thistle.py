@@ -126,7 +126,9 @@ def defaults():
         s = s.replace(old, new)
     f.write_text(s, encoding="utf-8", newline="\n")
     f = FX / "browser/app/profile/firefox.js"; s = f.read_text(encoding="utf-8"); f.write_text(s + (ROOT / "desktop/thistle.js").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
-    d = FX / "browser/app/distribution"; d.mkdir(exist_ok=True); shutil.copy(ROOT / "desktop/policies.json", d / "policies.json")
+    d = FX / "browser/app/distribution"; d.mkdir(exist_ok=True); p = (ROOT / "desktop/policies.json").read_text(encoding="utf-8")
+    if LEGACY: p = p.replace("https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi", C["legacy"]["ublock"])  # newer ones need Firefox 128
+    (d / "policies.json").write_text(p, encoding="utf-8")
     if LEGACY: q = FX / "browser/app/moz.build"; q.write_text(q.read_text(encoding="utf-8") + '\nFINAL_TARGET_FILES.distribution += ["distribution/policies.json"]\n', encoding="utf-8")
     else: swap("browser/app/distribution/moz.build", ('if CONFIG["BUILT_BY_MOZILLA"]:\n    FINAL_TARGET_FILES.distribution += [\n        "distribution.ini",\n    ]', 'FINAL_TARGET_FILES.distribution += ["policies.json"]'))
     tree(ROOT / "desktop/mozconfigs", FX / "thistle")
