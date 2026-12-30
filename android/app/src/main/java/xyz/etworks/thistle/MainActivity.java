@@ -263,6 +263,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showMenu(View at) {
+        picture(null); // the menu can lead to another tab, and this is the last look at this one
         PopupMenu m = new PopupMenu(this, at);
         item(m, "New tab", () -> open(Prefs.home(this)));
         if (now != null && now.forward) item(m, "Forward", () -> now.session.goForward());
@@ -384,7 +385,6 @@ public final class MainActivity extends Activity {
         });
         s.setProgressDelegate(new GeckoSession.ProgressDelegate() {
             @Override public void onProgressChange(GeckoSession x, int p) { if (t == now) progress.setProgress(p >= 100 ? 0 : p); }
-            @Override public void onPageStop(GeckoSession x, boolean ok) { view.postDelayed(() -> { if (t == now && grid == null && hasWindowFocus()) picture(null); }, 900); }
         });
         s.setContentDelegate(new GeckoSession.ContentDelegate() {
             @Override public void onTitleChange(GeckoSession x, String title) { if (t.asleep) return; t.title = title == null ? "" : title; if (t == now) refresh(); }
