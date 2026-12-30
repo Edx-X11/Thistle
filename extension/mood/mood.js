@@ -44,14 +44,16 @@ const Mood = (() => {
     return { colors: { frame: bar, frame_inactive: bar, tab_background_text: text, tab_selected: tab, tab_text: on, tab_line: accent, tab_loading: accent, toolbar: m.barImage ? bar + (['wood', 'leather', 'metal'].includes(m.bar && m.bar.kind) ? '30' : 'cc') : tab, toolbar_text: on, bookmark_text: on, icons: on, icons_attention: accent, toolbar_field: field, toolbar_field_text: ft, toolbar_field_border: MoodDraw.mix(field, accent, .35), toolbar_field_focus: field, toolbar_field_text_focus: ft, toolbar_field_border_focus: accent, toolbar_field_highlight: accent, toolbar_field_highlight_text: readable(bar, accent), popup: tab, popup_text: on, popup_border: MoodDraw.mix(tab, accent, .35), popup_highlight: accent, popup_highlight_text: readable(bar, accent), sidebar: bar, sidebar_text: text, sidebar_border: MoodDraw.mix(bar, accent, .3), sidebar_highlight: accent, sidebar_highlight_text: readable(bar, accent), ntp_background: c.page || bar, ntp_text: readable(c.text || text, c.page || bar), button_background_hover: MoodDraw.mix(tab, accent, .25), button_background_active: MoodDraw.mix(tab, accent, .4) },
       ...(m.barImage ? { images: { additional_backgrounds: [m.barImage] } } : {}), properties: { color_scheme: lum(tab) > .18 ? 'light' : 'dark', content_color_scheme: 'auto', ...(m.barImage ? { additional_backgrounds_alignment: ['right top'], additional_backgrounds_tiling: ['no-repeat'] } : {}) } };
   }
-  const file = async (kind, id) => get(`mood.${kind}.${id}`, null), image = async (p, w, h) => !p ? null : p.id ? file('pic', p.id) : MoodDraw.url(p.kind, p, w, h);
+  const file = async (kind, id) => get(`mood.${kind}.${id}`, null), image = async (p, w, h, type) => !p ? null : p.id ? file('pic', p.id) : MoodDraw.url(p.kind, p, w, h, type);
+  /** Themes only take PNG and JPEG, and the toolbar is a thin strip: a band from the middle of a photo is plenty. */
+  async function plain(u) { if (!u || /^data:image\/(png|jpeg);/.test(u)) return u; const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'), w = Math.min(2560, i.width), k = w / i.width; c.width = w; c.height = Math.min(320, i.height * k); c.getContext('2d').drawImage(i, 0, (c.height - i.height * k) / 2, w, i.height * k); return c.toDataURL('image/jpeg', .86); }
   const wearing = new Map(); let front = null;
   const spaceNow = async w => (browser.sessions && browser.sessions.getWindowValue && await browser.sessions.getWindowValue(w, 'space')) || 'main';
   /** Puts the workspace's mood on a window. */
   async function wear(w, again) {
     if (!has) return; const map = await get('mood.spaces', {}), id = map[await spaceNow(w)], m = id && (await list()).find(x => x.id === id), key = m ? m.id + m.saved : ''; let on = wearing.get(w);
     if (!on || on.key !== key || again) {
-      const r = m ? await run(m.code) : null; if (r && r.error) r.colors = r.colors || {}; if (r && r.bar) r.barImage = await image(r.bar, 2200, 260); on = { key, id: m ? m.id : '', name: m ? m.name : '', r }; wearing.set(w, on);
+      const r = m ? await run(m.code) : null; if (r && r.error) r.colors = r.colors || {}; if (r && r.bar) r.barImage = await plain(await image(r.bar, 2200, 260, 'image/jpeg')).catch(() => null); on = { key, id: m ? m.id : '', name: m ? m.name : '', r }; wearing.set(w, on);
       const t = r && theme(r); try { if (t) await browser.theme.update(w, t); else await browser.theme.reset(w); } catch (e) { console.error('Thistle mood:', e); }
     }
     if (w === front) await lead(on);
