@@ -118,6 +118,9 @@ def extensions():
     last = '    "search-detection",\n' if LEGACY else '    "newtab",\n'
     swap("browser/extensions/moz.build", (last + "]", last + "".join(f'    "{n}",\n' for n in dirs) + "]"))
 
+def policies():
+    p = (ROOT / "desktop/policies.json").read_text(encoding="utf-8")
+    return p.replace("https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi", C["legacy"]["ublock"]) if LEGACY else p  # newer ones need Firefox 128
 def defaults():
     # Windows' list of apps shows Thistle's version and not the engine's
     f = FX / "browser/installer/windows/nsis/shared.nsh"; s = f.read_text(encoding="utf-8"); shown = VERSION + (" Legacy" if LEGACY else "")
@@ -126,9 +129,7 @@ def defaults():
         s = s.replace(old, new)
     f.write_text(s, encoding="utf-8", newline="\n")
     f = FX / "browser/app/profile/firefox.js"; s = f.read_text(encoding="utf-8"); f.write_text(s + (ROOT / "desktop/thistle.js").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
-    d = FX / "browser/app/distribution"; d.mkdir(exist_ok=True); p = (ROOT / "desktop/policies.json").read_text(encoding="utf-8")
-    if LEGACY: p = p.replace("https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi", C["legacy"]["ublock"])  # newer ones need Firefox 128
-    (d / "policies.json").write_text(p, encoding="utf-8")
+    d = FX / "browser/app/distribution"; d.mkdir(exist_ok=True); (d / "policies.json").write_text(policies(), encoding="utf-8")
     if LEGACY: q = FX / "browser/app/moz.build"; q.write_text(q.read_text(encoding="utf-8") + '\nFINAL_TARGET_FILES.distribution += ["distribution/policies.json"]\n', encoding="utf-8")
     else: swap("browser/app/distribution/moz.build", ('if CONFIG["BUILT_BY_MOZILLA"]:\n    FINAL_TARGET_FILES.distribution += [\n        "distribution.ini",\n    ]', 'FINAL_TARGET_FILES.distribution += ["policies.json"]'))
     tree(ROOT / "desktop/mozconfigs", FX / "thistle")

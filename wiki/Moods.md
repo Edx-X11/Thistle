@@ -27,4 +27,12 @@ if now != null and now.sky == "rain" { mood.effect(:rain) }
 | `mood.hour`, `mood.minute`, `mood.month`, `mood.weekday`, `mood.night` | The time where you are |
 | `mood.weather("Oban")` | `temp`, `wind`, `day` and `sky`, which is `"clear"`, `"cloud"`, `"fog"`, `"rain"`, `"snow"` or `"storm"`. It's `null` if the weather can't be reached |
 
+## Sharing
+
+Press **Share** to suggest your mood for the [gallery](https://edx-x11.github.io/Thistle/moods.html). GitHub opens with it filled in, and you send it from there. You'll need a GitHub account. In the Patch, share it as RBIScript code and others get a **Try this mood** button. Your own pictures and sounds don't travel with it, so use a drawn one.
+
+To use someone else's, open **Moods**, then **Gallery**.
+
+## Good to know
+
 Moods run again every 15 minutes, so they can follow the hour or the weather. They can't see pages, tabs or files. Pictures and sounds stay on your computer.

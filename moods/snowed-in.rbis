@@ -1,0 +1,8 @@
+// @name Snowed In
+// @author E_DX
+// The tower blocks on the one day a year it properly snows.
+
+mood.colors(bar: "#e6ebf3", tab: "#f7f9fc", text: "#222a38", accent: "#b0415f")
+mood.picture(:city, sky: "#aab7cb", low: "#e9e4ea", land: "#4a5468", light: "#ffdf9e", seed: 27)
+mood.effect(:snow, 0.7)
+mood.sound(:wind, 0.15)

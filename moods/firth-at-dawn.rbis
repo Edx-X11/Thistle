@@ -1,0 +1,7 @@
+// @name Firth at Dawn
+// @author E_DX
+// Pink water before anyone else is up.
+
+mood.colors(bar: "#3a2a3f", tab: "#503a55", text: "#ffeef0", accent: "#ffb7a5")
+mood.picture(:sea, sky: "#5b5b86", low: "#ffb9a3", land: "#33304f", light: "#fff0d8", seed: 18)
+mood.sound(:sea, 0.2)

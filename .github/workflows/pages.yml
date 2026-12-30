@@ -3,7 +3,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/*.png', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/*.png', 'moods/**', 'extension/mood/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -13,7 +13,7 @@ jobs:
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
-      - run: cp docs/thistle.png docs/mood.png docs/patch-chat.png site/
+      - run: cp docs/thistle.png docs/mood.png docs/patch-chat.png extension/mood/draw.js site/ && node tools/moods.mjs site/moods/index.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

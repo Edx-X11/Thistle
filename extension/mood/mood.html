@@ -3,9 +3,10 @@
 <header><h1>Moods</h1><p>A look, a picture and a sound for each workspace. This one is <b id="space"></b>.</p><label class="tick"><input type="checkbox" id="quiet">Mute sounds</label></header>
 <main><nav id="list" aria-label="Moods"></nav>
 <div id="work">
-<section id="edit"><div class="row"><button class="main" id="use">Use here</button><button id="save">Save</button><button id="export">Export</button><button id="delete">Delete</button><span id="msg" role="status"></span></div>
+<section id="edit"><div class="row"><button class="main" id="use">Use here</button><button id="save">Save</button><button id="export">Export</button><button id="share">Share</button><button id="delete">Delete</button><span id="msg" role="status"></span></div>
 <div id="preview"><canvas id="view" width="960" height="420"></canvas><img id="own" alt="" hidden><div id="bar"><i></i><b>Thistle</b><span>etworks.xyz</span></div></div>
 <textarea id="code" spellcheck="false" autocapitalize="off" aria-label="The mood, in RBIScript"></textarea></section>
+<section><div class="row"><h2>Gallery</h2><button id="more">Show moods people have shared</button></div><p id="gmsg" role="status"></p><div id="gallery"></div></section>
 <section><h2>Make one without writing code</h2><p>Pick what you like and Thistle writes the RBIScript for you. You can change it afterwards.</p>
 <form id="make"><label>Name<input id="mname" type="text" maxlength="40" value="My mood" required></label><label>Bar<input id="mbar" type="color" value="#24131b"></label><label>Text<input id="mtext" type="color" value="#f1dfe3"></label><label>Accent<input id="maccent" type="color" value="#e7a3ad"></label><label>Picture<select id="mpic"></select></label><label>Weather on it<select id="mfx"><option value="">None</option><option value="rain">Rain</option><option value="snow">Snow</option></select></label><label>Sound<select id="msnd"></select></label><button class="main">Make it</button></form></section>
 <section><h2>Pictures</h2><div class="row"><button id="addpic">Add your own</button><input id="picfile" type="file" accept="image/*" multiple hidden><button id="draw">Draw one</button></div>

@@ -16,6 +16,8 @@ jobs:
       - run: npm install --no-save playwright ws && npx playwright install --with-deps chromium
       - name: RBIScript matches rbis
         run: node tests/conformance.mjs
+      - name: Every mood in the gallery runs
+        run: node tools/moods.mjs
       - name: Pages in a real browser
         env: { SHOTS: shots }
         run: node tests/browser.mjs

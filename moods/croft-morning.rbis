@@ -1,0 +1,7 @@
+// @name Croft Morning
+// @author E_DX
+// Pale hills and a bit of wind.
+
+mood.colors(bar: "#dfe8ec", tab: "#f4f7f8", text: "#1f2c33", accent: "#8a5a3c")
+mood.picture(:glen, sky: "#a9c4d4", low: "#f7e6cf", land: "#3f5a44", light: "#fff6dd", seed: 52)
+mood.sound(:wind, 0.2)
