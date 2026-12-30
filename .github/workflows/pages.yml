@@ -13,7 +13,7 @@ jobs:
     environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v4
-      - run: cp docs/thistle.png docs/mood.png docs/patch-chat.png extension/mood/draw.js site/ && node tools/moods.mjs site/moods/index.json
+      - run: cp docs/thistle.png docs/card.png docs/patch-chat.png docs/patch-code.png docs/time-machine.png extension/mood/draw.js site/ && node tools/moods.mjs site/moods/index.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

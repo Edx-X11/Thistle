@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "E_DX Rose",
   "version": "0.1.0",
-  "description": "A warm, dark rose palette: deep rose-black backgrounds, soft blush text and weather-coloured signals. Made for the EDX Live Weather apps and E_DX SCREEN TERMINAL PLUS.",
+  "description": "A warm, dark rose palette: deep rose-black backgrounds, soft blush text and weather-coloured signals. Made for the EDX Live Weather apps and E_DX SCREEN TERMINAL PLUS. Make your own look from the Thistle button, under Moods.",
   "browser_specific_settings": {
     "gecko": {
       "id": "rose@thistle.etworks.xyz"

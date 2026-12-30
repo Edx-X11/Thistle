@@ -2,12 +2,14 @@
 
 <h1 align="center">Thistle</h1>
 
-<p align="center">A browser of your own, themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a>.<br>
+<p align="center"><b>The browser you define.</b> Themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a>.<br>
 Script any page in <a href="https://script.etworks.xyz/">RBIScript</a>, chat browser to browser, and keep your feeds, passwords and weather in one place.</p>
 
 <p align="center"><img src="docs/mood.png" alt="A new tab in the Rainy Tower mood" width="720"></p>
 
-<p align="center"><img src="docs/patch-chat.png" alt="The Patch: a chat room" height="330"> <img src="docs/weather.png" alt="The weather panel" height="330"> <img src="docs/vault.png" alt="The Vault" height="330"></p>
+<p align="center"><a href="https://edx-x11.github.io/Thistle/#get"><b>Download</b></a> · <a href="https://edx-x11.github.io/Thistle/">Website</a> · <a href="https://github.com/Edx-X11/Thistle/wiki">Guide</a> · <a href="https://edx-x11.github.io/Thistle/moods.html">Moods</a></p>
+
+<p align="center"><img src="docs/patch-code.png" alt="Code shared and run in a Patch chat room" height="330"> <img src="docs/weather.png" alt="The weather panel" height="330"> <img src="docs/time-machine.png" alt="The time machine" height="330"></p>
 
 ## What's in it
 

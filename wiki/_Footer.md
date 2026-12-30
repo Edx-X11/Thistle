@@ -1,0 +1,1 @@
+[Website](https://edx-x11.github.io/Thistle/) · [Source](https://github.com/Edx-X11/Thistle) · [Report a problem](https://github.com/Edx-X11/Thistle/issues) · Thistle is based on Firefox and isn't made or endorsed by Mozilla.

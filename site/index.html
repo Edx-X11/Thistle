@@ -1,42 +1,50 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Thistle, a browser of your own</title><meta name="description" content="Script any page in RBIScript, chat browser to browser, and keep your feeds, passwords and weather in one place. For Windows, macOS, Linux, Android and iPhone.">
-<meta property="og:title" content="Thistle, a browser of your own"><meta property="og:image" content="https://edx-x11.github.io/Thistle/mood.png"><link rel="icon" href="thistle.png">
-<style>
-:root{color-scheme:dark light;--bg:#160c12;--panel:#24131b;--line:#4a2735;--dim:#b9a0a7;--ink:#f1dfe3;--bright:#fff4f6;--rose:#e7a3ad;--fill:#c46b78;--onfill:#160c12}
-@media(prefers-color-scheme:light){:root{--bg:#fbf4f5;--panel:#f5e9ec;--line:#dcc0c7;--dim:#5c4452;--ink:#3a2430;--bright:#22121a;--rose:#9e475c;--fill:#933f53;--onfill:#fff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main,footer{max-width:1040px;margin:0 auto;padding:0 22px}a{color:var(--rose)}h1,h2,h3{color:var(--bright);line-height:1.15;text-wrap:balance;margin:0}
-.top{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:center;padding:64px 0 56px}h1{font-size:clamp(2.3rem,6vw,3.7rem);letter-spacing:-.02em}.top p{font-size:1.15rem;max-width:44ch}
-.top>img{width:100%;border-radius:14px;border:1px solid var(--line)}.go{display:inline-block;background:var(--fill);color:var(--onfill);font-weight:650;text-decoration:none;border-radius:10px;padding:13px 22px}.go+small{display:block;margin-top:10px;color:var(--dim)}
-[hidden]{display:none!important}:focus-visible{outline:3px solid var(--rose);outline-offset:3px}section{padding:40px 0;border-top:1px solid var(--line)}h2{font-size:1.7rem;margin-bottom:20px}
-.what{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px 40px}.what h3{font-size:1.08rem;margin-bottom:4px}.what p{margin:0;color:var(--dim)}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}td{padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;padding-left:18px}td small{display:block;color:var(--dim)}
-#legacy{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;margin:20px 0 48px}#legacy h2{margin-bottom:8px}footer{padding-bottom:48px;color:var(--dim);font-size:.92rem}
-@media(max-width:760px){.top{grid-template-columns:1fr;padding:36px 0;gap:28px}}
-</style></head><body><main>
-<div class="top"><div><img src="thistle.png" alt="" width="72" height="72"><h1>A browser of your own</h1><p>Thistle lets you script any page, chat straight from browser to browser, and keep your feeds, passwords and weather in one place.</p><a class="go" id="main" href="https://github.com/Edx-X11/Thistle/releases">See downloads</a><small id="note"></small></div><img src="patch-chat.png" alt="A chat room in the Patch, Thistle's built-in chat"><img src="mood.png" data-from="0.1.2" hidden alt="A new tab in the Rainy Tower mood: a city at night in the rain"></div>
-<section><h2>What's in it</h2><div class="what">
-<div data-from="0.1.2" hidden><h3>Moods</h3><p>Give each workspace its own look, picture and quiet sound. Use your own pictures, or script one in RBIScript. <a href="moods.html">See some</a></p></div>
-<div data-from="0.1.2" hidden><h3>Time machine</h3><p>See a page as it was years ago, and have copies of your own sites saved by themselves.</p></div>
-<div><h3>Page scripts in RBIScript</h3><p>Restyle a site, hide its clutter or add a shortcut in a few lines. <a href="https://github.com/Edx-X11/Thistle/blob/main/wiki/Page-Scripts.md">How to write one</a></p></div>
-<div><h3>Firefox and Chrome extensions</h3><p>Firefox's install as normal. On a computer, Thistle can convert most of Chrome's too.</p></div>
-<div data-from="0.1.2" hidden><h3>Flash lives again</h3><p>Old games and animations play through Ruffle, a safe stand-in for Flash Player. It comes installed on computers.</p></div>
-<div><h3>The Patch</h3><p>Chat rooms between browsers, with no chat server.<span data-from="0.1.2" hidden> Share code, watch a video together or ask the weather bot.</span> Lock your account with a password and an authenticator app.</p></div>
-<div><h3>The Vault</h3><p>Encrypted logins, brought over from your old browser in one file.</p></div>
-<div><h3>Feeds and weather</h3><p>Follow RSS, write a feed of your own, and see the weather where you really are.</p></div>
-<div><h3>Private from the start</h3><p>No telemetry or sponsored tiles. Tracking protection is on, and uBlock Origin installs itself on computers.</p></div></div></section>
-<section id="get"><h2>Download</h2><div class="wrap"><table><tbody id="now"><tr><td>Every download is on the <a href="https://github.com/Edx-X11/Thistle/releases">releases page</a>.</td></tr></tbody></table></div></section>
-<div id="legacy"><h2>Thistle Legacy</h2><p>The same browser for Windows 7, 8 and 8.1, macOS 10.12 to 10.14 and 32-bit Linux.</p><p><strong>It reaches end of life in March 2027 and isn't supported after that.</strong> It may still get a security update now and then, but we recommend a main build if your computer can run one.</p><div class="wrap"><table><tbody id="old"></tbody></table></div></div>
-</main><footer><p>Made by <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a> for RBIndustries. Follow along on <a href="https://bsky.app/profile/redbaa.etworks.xyz">Bluesky</a>. <a href="https://github.com/Edx-X11/Thistle">Source on GitHub</a>, under the MPL 2.0. Thistle is based on Firefox and isn't made or endorsed by Mozilla.</p></footer>
-<script>
-const ALL = [['windows-x64-setup', 'Windows', '10 or later, 64-bit'], ['macos-arm64', 'Mac with Apple silicon', ''], ['macos-x64', 'Intel Mac', 'macOS 10.15 or later'], ['linux-x86_64', 'Linux', '64-bit'], ['freebsd-x86_64', 'FreeBSD', '64-bit'], ['android-arm64', 'Android', '8 or later'], ['ios-unsigned', 'iPhone and iPad', 'iOS 17 or later. Needs signing before it installs']];
-const OLD = [['windows-x64-setup', 'Windows 7, 8 or 8.1', '64-bit'], ['windows-x86-setup', 'Windows 7, 8 or 8.1', '32-bit'], ['macos-x64', 'Mac', 'macOS 10.12 to 10.14'], ['linux-x86', 'Linux', '32-bit']];
-fetch('https://api.github.com/repos/Edx-X11/Thistle/releases/latest').then(r => r.ok ? r.json() : Promise.reject()).then(r => {
-  const v = r.tag_name.slice(1), find = (pre, k) => r.assets.find(a => a.name.startsWith(`${pre}-${v}-${k}`));
-  const fill = (id, pre, list) => { const rows = list.map(([k, n, s]) => { const a = find(pre, k); if (!a) return; const tr = document.createElement('tr'), l = document.createElement('td'), d = document.createElement('td'), m = document.createElement('small'), h = document.createElement('a'); l.textContent = n; m.textContent = s; l.append(m); h.href = a.browser_download_url; h.textContent = 'Download'; h.setAttribute('aria-label', `Download for ${n} ${s}`); const z = document.createElement('small'); z.textContent = Math.max(1, Math.round(a.size / 1e6)) + ' MB'; d.append(h, z); tr.append(l, d); return tr; }).filter(Boolean); if (rows.length) document.getElementById(id).replaceChildren(...rows); };
-  const n = x => x.split('.').reduce((t, y) => t * 1000 + Number(y), 0); for (const e of document.querySelectorAll('[data-from]')) e.hidden = n(e.dataset.from) > n(v); if (n(v) >= n('0.1.2')) document.querySelector('.top > img').remove(); // only what the download really has
-  fill('now', 'thistle', ALL); fill('old', 'thistle-legacy', OLD);
-  const u = navigator.userAgent, old = /Windows NT 6\.[1-3]/.test(u), k = old ? (/WOW64|Win64/.test(u) ? 'windows-x64-setup' : 'windows-x86-setup') : /Android/.test(u) ? 'android-arm64' : /iPhone|iPad/.test(u) ? '' : /Windows/.test(u) ? 'windows-x64-setup' : /Linux/.test(u) ? 'linux-x86_64' : '';
-  const a = k && find(old ? 'thistle-legacy' : 'thistle', k), b = document.getElementById('main'); if (a) { b.href = a.browser_download_url; b.textContent = `Download ${old ? 'Thistle Legacy' : 'Thistle'} for ${/android/.test(k) ? 'Android' : /windows/.test(k) ? 'Windows' : 'Linux'}`; } else { b.href = '#get'; b.textContent = 'Download Thistle'; } document.getElementById('note').textContent = `Version ${v}`;
-}).catch(() => {});
-</script></body></html>
+<title>Thistle, the browser you define</title><meta name="description" content="A free, open-source browser you can make yours: moods for every workspace, RBIScript page scripts, chat with no server, a time machine for old websites, and Flash. For Windows, macOS, Linux and Android.">
+<link rel="canonical" href="https://edx-x11.github.io/Thistle/"><meta property="og:type" content="website"><meta property="og:url" content="https://edx-x11.github.io/Thistle/"><meta property="og:title" content="Thistle, the browser you define"><meta property="og:description" content="Moods, page scripts, chat with no server, a time machine and Flash. Free and open source."><meta property="og:image" content="https://edx-x11.github.io/Thistle/card.png"><meta property="og:image:alt" content="Thistle, the browser you define, over a city at night"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#160c12"><link rel="icon" href="thistle.png">
+<link rel="stylesheet" href="site.css"></head><body>
+<header class="nav"><a class="home" href="./"><img src="thistle.png" alt="" width="30" height="30">Thistle</a><nav aria-label="Main"><a href="#features">Features</a><a href="moods.html" data-from="0.1.2" hidden>Moods</a><a href="https://github.com/Edx-X11/Thistle/wiki">Guide</a><a href="https://github.com/Edx-X11/Thistle">GitHub</a><a class="get" href="#get">Download</a></nav></header>
+<main>
+<section class="hero"><div class="say"><h1>The browser you define</h1><p>Give it a mood. Script any page. Chat with no server in the middle. Visit the web as it was in 2004.</p><p class="cta"><a class="go" id="main" href="https://github.com/Edx-X11/Thistle/releases">See downloads</a><small id="note">Free and open source</small></p></div>
+<div class="window" id="window"><div class="bar" id="bar"><i></i><b>New tab</b><span>Search or type an address</span></div><div class="view"><canvas id="pic" width="1280" height="640"></canvas><canvas id="fx" width="1280" height="640" aria-hidden="true"></canvas><div class="clock"><time id="clock"></time><p id="hi"></p></div></div><div class="pick" id="pick" role="group" aria-label="Try a mood"></div></div></section>
+
+<div id="features"></div>
+<section class="row" data-from="0.1.2" hidden><div><h2>Make your own moods</h2><p>A mood is a workspace's colours, picture and sound. Fill in a form, use your own photo, or write one in RBIScript that follows the hour or the weather.</p><p><a href="moods.html">Browse the gallery</a> or <a href="https://github.com/Edx-X11/Thistle/wiki/Moods">learn to make one</a>.</p></div>
+<pre tabindex="0"><code><span class="c">// @name Rainy evening</span>
+mood.<b>colors</b>(bar: <q>"#101527"</q>, accent: <q>"#ff7ac0"</q>)
+mood.<b>picture</b>(:city, light: <q>"#ffb35c"</q>)
+mood.<b>sound</b>(:rain, 0.3)
+
+<b>let</b> now = mood.<b>weather</b>(<q>"Glasgow"</q>)
+<b>if</b> now != <b>null</b> <b>and</b> now.sky == <q>"rain"</q> {
+    mood.<b>effect</b>(:rain)
+}</code></pre></section>
+<section class="row flip" data-from="0.1.2" hidden><div><h2>A time machine for the web</h2><p>Pick a year and open a page as it was, from the Internet Archive. Old Flash games and animations can play too, through <a href="https://ruffle.rs/">Ruffle</a>.</p><p>List your own sites and Thistle asks the Archive to keep copies as you visit them.</p></div><img src="time-machine.png" alt="The time machine, with buttons for each year from 1997 to 2026" width="780" height="510" loading="lazy"></section>
+<section class="row"><div><h2>Chat straight between browsers</h2><p>The Patch is chat rooms that run between the people in them. There's no chat server, and nothing is kept.</p><p data-from="0.1.2" hidden>Share code and run RBIScript right there, watch a video together, or ask the weather bot.</p><p class="fine">People in a room can see your IP address, which shows roughly where you are. <a href="https://github.com/Edx-X11/Thistle/wiki/The-Patch">How it works</a></p></div><img class="tall" src="patch-code.png" data-from="0.1.2" hidden alt="A chat room where someone has shared code and run it" width="420" height="760" loading="lazy"><img class="tall" src="patch-chat.png" data-until="0.1.2" alt="A chat room" width="420" height="760" loading="lazy"></section>
+<section class="row flip"><div><h2>Change any page</h2><p>Hide the clutter, make the text bigger, add a shortcut. Page scripts are short RBIScript files, and six are ready to switch on.</p><p><a href="https://github.com/Edx-X11/Thistle/wiki/Page-Scripts">Write your first one</a></p></div>
+<pre tabindex="0"><code><span class="c">// @name  Read in peace</span>
+<span class="c">// @match *://*.example.com/*</span>
+
+page.<b>css</b>({body: {max_width: <q>"70ch"</q>, margin: <q>"auto"</q>}})
+
+<b>for</b> ad <b>in</b> page.<b>all</b>(<q>".ad"</q>) { ad.<b>hide</b>() }
+
+page.<b>key</b>(<q>"alt+t"</q>) { page.<b>scroll_to</b>(0) }</code></pre></section>
+<section><h2>And the everyday things</h2><dl class="more">
+<div><dt>Your extensions</dt><dd>Firefox's install as normal. On a computer, Thistle converts most of Chrome's too.</dd></div>
+<div><dt>Passwords</dt><dd>The Vault encrypts them on your device. Bring them over from your old browser in one file.</dd></div>
+<div><dt>Feeds</dt><dd>Follow sites by RSS, and write a feed of your own.</dd></div>
+<div><dt>Weather</dt><dd>EDX Live Weather in the sidebar, for where you really are or any town.</dd></div>
+<div><dt>Workspaces</dt><dd>Keep sets of tabs apart. Tabs down the side, two pages side by side, and idle tabs rest to free memory.</dd></div>
+<div><dt>Privacy</dt><dd>No telemetry or sponsored tiles. Trackers are blocked, and uBlock Origin comes installed on computers. <a href="https://github.com/Edx-X11/Thistle/wiki/Privacy">What Thistle connects to</a></dd></div></dl></section>
+
+<section id="get"><h2>Download</h2><p id="ver">Every download is on the <a href="https://github.com/Edx-X11/Thistle/releases">releases page</a>.</p><div class="wrap"><table><tbody id="now"></tbody></table></div>
+<details><summary>Opening it the first time</summary><ul><li><b>Windows:</b> if you see "Windows protected your PC", press <b>More info</b>, then <b>Run anyway</b>.</li><li><b>Mac:</b> drag Thistle to Applications and open it once. If it's stopped, go to <b>System Settings</b>, <b>Privacy &amp; Security</b>, and press <b>Open Anyway</b>.</li><li><b>Linux:</b> unpack it and run <code>thistle/thistle</code>.</li><li><b>Android:</b> allow your browser to install apps when it asks.</li></ul><p>You see these because Thistle isn't signed with paid certificates. Each release lists checksums, so you can check a download. <a href="https://github.com/Edx-X11/Thistle/wiki/Getting-Started">More help</a></p></details></section>
+<section id="legacy"><h2>Thistle Legacy</h2><p>The same browser for Windows 7, 8 and 8.1, macOS 10.12 to 10.14 and 32-bit Linux.</p><p><strong>It reaches end of life in March 2027 and isn't supported after that.</strong> It may still get a security update now and then, but we recommend a main build if your computer can run one.</p><div class="wrap"><table><tbody id="old"></tbody></table></div></section>
+<section id="faq"><h2>Questions</h2>
+<details><summary>Is it free?</summary><p>Yes, and open source under the MPL 2.0. There are no ads and nothing to buy.</p></details>
+<details><summary>Is it safe to use every day?</summary><p>It's new and made by one person, so keep another browser around for now. The engine is Firefox's long-term release, which gets regular security fixes, and Thistle tells you when there's a new version to download. <a href="https://github.com/Edx-X11/Thistle/wiki/FAQ">What to know first</a></p></details>
+<details><summary>Can I bring my bookmarks and passwords?</summary><p>Yes, on a computer. Bookmarks and history come straight from your old browser. Passwords come from a file it exports.</p></details>
+<details><summary>What is RBIScript?</summary><p>A scripting language by the same maker, with bits of C#, Python and Java in it. You don't need it to use Thistle. <a href="https://script.etworks.xyz/">See RBIScript</a></p></details>
+<details><summary>Is there an iPhone version?</summary><p>There's an app you can build and sign yourself. It isn't on the App Store.</p></details></section>
+</main><footer><div><a class="home" href="./"><img src="thistle.png" alt="" width="26" height="26">Thistle</a><p>Made by <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a> for RBIndustries. Thistle is based on Firefox and isn't made or endorsed by Mozilla.</p></div><nav aria-label="More"><a href="https://github.com/Edx-X11/Thistle/wiki">Guide</a><a href="https://github.com/Edx-X11/Thistle/issues">Report a problem</a><a href="https://bsky.app/profile/redbaa.etworks.xyz">Bluesky</a><a href="https://etworks.xyz/">More from E_DX</a></nav></footer>
+<script src="draw.js"></script><script src="site.js"></script></body></html>

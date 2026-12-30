@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "E_DX Rose Dawn",
   "version": "0.1.0",
-  "description": "The light version of E_DX Rose: soft blush backgrounds, deep plum text and rose accents, made for daytime.",
+  "description": "The light version of E_DX Rose: soft blush backgrounds, deep plum text and rose accents, made for daytime. Make your own look from the Thistle button, under Moods.",
   "browser_specific_settings": {
     "gecko": {
       "id": "dawn@thistle.etworks.xyz"

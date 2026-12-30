@@ -1,0 +1,60 @@
+# Getting started
+
+## 1. Download
+
+Get the newest version from the [website](https://edx-x11.github.io/Thistle/#get). It picks the right one for your computer or phone where it can.
+
+| You have | Get |
+|---|---|
+| Windows 10 or 11, 64-bit | `windows-x64-setup.exe` |
+| Mac with an M-series chip | `macos-arm64.dmg` |
+| Intel Mac, macOS 10.15 or later | `macos-x64.dmg` |
+| Linux, 64-bit | `linux-x86_64.tar.xz` |
+| Android 8 or later | `android-arm64-v8a.apk` |
+| Windows 7 to 8.1, macOS 10.12 to 10.14, or 32-bit Linux | [Thistle Legacy](Thistle-Legacy) |
+
+If yours isn't listed on a release, it didn't pass its tests that time. Look at the release before it.
+
+## 2. Open it the first time
+
+Thistle isn't signed with paid certificates, so your system may stop it once.
+
+**Windows.** If you see "Windows protected your PC", press **More info**, then **Run anyway**.
+
+**Mac.** Drag Thistle into Applications and open it. If it's stopped, go to **System Settings**, **Privacy & Security**, scroll down and press **Open Anyway**.
+
+**Linux.** Unpack it and run it:
+
+```sh
+tar xf thistle-*-linux-x86_64.tar.xz
+./thistle/thistle
+```
+
+**Android.** Allow your browser or files app to install apps when it asks.
+
+**Want to check the download?** Every release has a `SHA256SUMS` file. Compare it with `sha256sum` on Linux, `shasum -a 256` on a Mac, or `Get-FileHash` in PowerShell.
+
+## 3. The welcome guide
+
+On a computer, Thistle opens a short guide the first time. You can pick a look, bring over bookmarks and passwords, and choose how strict protection is. Skip anything you like: it's all under the Thistle button later.
+
+![The welcome guide, choosing a look](https://raw.githubusercontent.com/Edx-X11/Thistle/main/docs/welcome.png)
+
+## 4. The Thistle button
+
+Nearly everything is there, on the toolbar.
+
+| Press | For |
+|---|---|
+| Moods | [Your own looks, pictures and sounds](Moods) |
+| Time machine | [Old copies of a page, and saving new ones](Time-Machine) |
+| Patch chat | [Rooms between browsers](The-Patch) |
+| Feeds | [New posts from sites you follow](Feeds) |
+| Page scripts | [Changing how sites look and work](Page-Scripts) |
+| Chrome extensions | [Converting one](Extensions) |
+| Vault | [Passwords](The-Vault) |
+| Workspaces, Protection, Memory | [Keeping tabs in order](Workspaces) |
+
+## Updating
+
+Thistle checks for a new version once a day and shows a mark on its button. Download it and install over the top. Your things stay where they are.
