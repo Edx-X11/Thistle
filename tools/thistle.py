@@ -77,6 +77,7 @@ def themes():
     swap("browser/themes/BuiltInThemeConfig.sys.mjs", ("export const BuiltInThemeConfig = new Map([\n", "export const BuiltInThemeConfig = new Map([\n" + "".join(f'  ["{i}", {{ version: "{VERSION}", path: "resource://builtin-themes/{n}/" }}],\n' for n, i in (("rose", ROSE), ("dawn", DAWN)))))
 
     swap("toolkit/mozapps/extensions/internal/XPIInstall." + ("jsm" if LEGACY else "sys.mjs"), THEME_FIX)
+    if LEGACY: swap("browser/themes/BuiltInThemes.sys.mjs", ("`resource://builtin-themes/${activeBuiltInTheme.path}`", "activeBuiltInTheme.path"))  # a slip in 115: the path is already whole
 
 def extensions():
     # Unsigned add-ons stay blocked, apart from the exact files chrome/api.js converted after the person said yes

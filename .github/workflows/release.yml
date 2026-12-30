@@ -93,7 +93,7 @@ jobs:
             macos) cp $d/thistle-*.dmg "out/thistle-$v-macos-arm64.dmg" ;;
             macos-x64) cp $d/thistle-*.dmg "out/thistle-$v-macos-x64.dmg" ;;
             legacy-windows*) a=x64; w=win64; [ ${{ matrix.name }} = windows ] || { a=x86; w=win32; }
-              cp $d/thistle-*.installer.exe "out/thistle-legacy-$v-windows-$a-setup.exe"; cp $d/thistle-*.$w.zip "out/thistle-legacy-$v-windows-$a.zip" ;;
+              cp $d/install/sea/thistle-*.exe "out/thistle-legacy-$v-windows-$a-setup.exe"; cp $d/thistle-*.$w.zip "out/thistle-legacy-$v-windows-$a.zip" ;;
             legacy-macos) cp $d/thistle-*.dmg "out/thistle-legacy-$v-macos-x64.dmg" ;;
             legacy-linux-x86) cp $d/thistle-*.tar.bz2 "out/thistle-legacy-$v-linux-x86.tar.bz2" ;;
           esac
