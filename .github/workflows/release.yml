@@ -62,6 +62,7 @@ jobs:
       - name: Build
         run: |
           export PATH="$HOME/.cargo/bin:$PATH"
+          export PATH="$(rustc --print sysroot)/bin:$PATH" # the compiler itself, not a rustup wrapper
           python3 tools/thistle.py build ${{ matrix.system }}
       - name: Collect
         run: |
