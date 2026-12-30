@@ -6,6 +6,7 @@ on:
     inputs:
       run: { description: Number of the Release run that built them (in its address), type: string, required: true }
       systems: { description: Systems to test and add, type: string, default: 'macos macos-x64 legacy-macos' }
+      phones: { description: 'Number of a run with newer phone apps, if there is one', type: string, default: '' }
       version: { description: 'The release to add them to, like 0.1.2', type: string, required: true }
 permissions:
   contents: read
@@ -23,6 +24,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: files, pattern: 'thistle-*', merge-multiple: true }
+      - if: inputs.phones
+        uses: actions/download-artifact@v4
+        with: { path: files, pattern: 'thistle-{android,ios}', merge-multiple: true, run-id: '${{ inputs.phones }}', github-token: '${{ github.token }}' }
       - env: { GH_TOKEN: '${{ github.token }}', V: '${{ inputs.version }}' }
         run: |
           cd files; ls -la; for f in *; do case "$f" in thistle-"$V"-*|thistle-legacy-"$V"-*) ;; *) echo "$f isn't from $V"; exit 1 ;; esac; done
