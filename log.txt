@@ -1,0 +1,13 @@
+Performing Streamed Install
+Success
+
+(424, 2257) (891, 2258) (1017, 2258)
+MARK android wikipedia 4.81
+MARK android menu 20.37
+MARK android patch 29.01
+MARK android weather 41.68
+MARK android scripts 49.53
+MARK android tabs 51.63
+crashes: []
+running: 5157
+
