@@ -20,7 +20,7 @@ if now != null and now.sky == "rain" { mood.effect(:rain) }
 |---|---|
 | `mood.colors(bar:, tab:, text:, accent:, field:, page:)` | Colours, like `"#e7a3ad"`. If the text would be hard to read, Thistle picks a readable colour instead |
 | `mood.picture("My photo")` | One of your own pictures on new tabs. Add `on: :bar` to put it behind the toolbar |
-| `mood.picture(:city)` | A picture Thistle draws: `:city`, `:glen`, `:sea`, `:stars` or `:grid`. Change it with `sky:`, `low:`, `land:`, `light:` and `seed:` |
+| `mood.picture(:city)` | A picture Thistle draws: `:city`, `:glen`, `:sea`, `:stars` or `:grid`, the materials `:wood`, `:leather` and `:metal`, or `:desk`. Change it with `sky:`, `low:`, `land:`, `light:` and `seed:` |
 | `mood.sound(:rain, 0.3)` | `:rain`, `:wind`, `:sea`, `:fire`, `:hum`, or the name of a sound you added. The number is the volume, from 0 to 1 |
 | `mood.effect(:rain, 0.5)` | Moving `:rain` or `:snow` on new tabs |
 | `mood.greeting("Hello")`, `mood.dim(0.3)`, `mood.shortcuts(false)` | Words on new tabs, a darker picture, and hiding the site shortcuts |

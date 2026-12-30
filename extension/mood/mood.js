@@ -3,11 +3,11 @@
 'use strict';
 const Mood = (() => {
   const L = browser.storage.local, get = async (k, d) => (await L.get({ [k]: d }))[k], R = RBIS, { Table, fail, arg, sArg, str } = R;
-  const has = !!(browser.theme && browser.theme.update && browser.windows), NAMES = ['bar', 'tab', 'text', 'accent', 'field', 'page'];
+  const has = !!(browser.theme && browser.theme.update && browser.windows), STUFF = ['wood', 'leather', 'metal'], NAMES = ['bar', 'tab', 'text', 'accent', 'field', 'page'];
   const word = v => str(v && v.name && typeof v !== 'string' ? v.name : v), hex = (v, k) => { const s = str(v).trim(), m = /^#([0-9a-f]{3})$/i.exec(s), x = m ? '#' + [...m[1]].map(c => c + c).join('') : s; if (!/^#[0-9a-f]{6}$/i.test(x)) throw fail('ValueError', `"${s}" isn't a colour for ${k}.`, 'Write it like "#e7a3ad".'); return x.toLowerCase(); };
   const lum = h => { const [r, g, b] = MoodDraw.rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const readable = (want, on) => contrast(want, on) >= 4.5 ? want : lum(on) > .18 ? '#160c12' : '#fff4f6';
-  const list = async () => get('moods', []), starters = ['rainy-tower', 'harbour', 'glen', 'neon'];
+  const list = async () => get('moods', []), starters = ['rainy-tower', 'harbour', 'glen', 'neon', 'study'];
   const named = async kind => (await get('mood.' + kind, [])).map(x => ({ id: x.id, name: x.name }));
 
   // ---- running one
@@ -41,17 +41,20 @@ const Mood = (() => {
   // ---- wearing one
   function theme(m) {
     const c = m.colors; if (!Object.keys(c).length && !m.bar) return null; const bar = c.bar || '#160c12', tab = c.tab || MoodDraw.mix(bar, lum(bar) > .18 ? '#000000' : '#ffffff', .1), text = readable(c.text || '#f1dfe3', bar), on = readable(c.text || text, tab), accent = c.accent || text, field = c.field || MoodDraw.mix(bar, lum(bar) > .18 ? '#ffffff' : '#000000', .35), ft = readable(c.text || text, field);
-    return { colors: { frame: bar, frame_inactive: bar, tab_background_text: text, tab_selected: tab, tab_text: on, tab_line: accent, tab_loading: accent, toolbar: m.barImage ? bar + 'cc' : tab, toolbar_text: on, bookmark_text: on, icons: on, icons_attention: accent, toolbar_field: field, toolbar_field_text: ft, toolbar_field_border: MoodDraw.mix(field, accent, .35), toolbar_field_focus: field, toolbar_field_text_focus: ft, toolbar_field_border_focus: accent, toolbar_field_highlight: accent, toolbar_field_highlight_text: readable(bar, accent), popup: tab, popup_text: on, popup_border: MoodDraw.mix(tab, accent, .35), popup_highlight: accent, popup_highlight_text: readable(bar, accent), sidebar: bar, sidebar_text: text, sidebar_border: MoodDraw.mix(bar, accent, .3), sidebar_highlight: accent, sidebar_highlight_text: readable(bar, accent), ntp_background: c.page || bar, ntp_text: readable(c.text || text, c.page || bar), button_background_hover: MoodDraw.mix(tab, accent, .25), button_background_active: MoodDraw.mix(tab, accent, .4) },
+    return { colors: { frame: bar, frame_inactive: bar, tab_background_text: text, tab_selected: tab, tab_text: on, tab_line: accent, tab_loading: accent, toolbar: m.barImage ? bar + (STUFF.includes(m.bar && m.bar.kind) ? '30' : 'cc') : tab, toolbar_text: on, bookmark_text: on, icons: on, icons_attention: accent, toolbar_field: field, toolbar_field_text: ft, toolbar_field_border: MoodDraw.mix(field, accent, .35), toolbar_field_focus: field, toolbar_field_text_focus: ft, toolbar_field_border_focus: accent, toolbar_field_highlight: accent, toolbar_field_highlight_text: readable(bar, accent), popup: tab, popup_text: on, popup_border: MoodDraw.mix(tab, accent, .35), popup_highlight: accent, popup_highlight_text: readable(bar, accent), sidebar: bar, sidebar_text: text, sidebar_border: MoodDraw.mix(bar, accent, .3), sidebar_highlight: accent, sidebar_highlight_text: readable(bar, accent), ntp_background: c.page || bar, ntp_text: readable(c.text || text, c.page || bar), button_background_hover: MoodDraw.mix(tab, accent, .25), button_background_active: MoodDraw.mix(tab, accent, .4) },
       ...(m.barImage ? { images: { additional_backgrounds: [m.barImage] } } : {}), properties: { color_scheme: lum(tab) > .18 ? 'light' : 'dark', content_color_scheme: 'auto', ...(m.barImage ? { additional_backgrounds_alignment: ['right top'], additional_backgrounds_tiling: ['no-repeat'] } : {}) } };
   }
-  const file = async (kind, id) => get(`mood.${kind}.${id}`, null), image = async (p, w, h) => !p ? null : p.id ? file('pic', p.id) : MoodDraw.url(p.kind, p, w, h);
+  const file = async (kind, id) => get(`mood.${kind}.${id}`, null), image = async (p, w, h, type) => !p ? null : p.id ? file('pic', p.id) : MoodDraw.url(p.kind, p, w, h, type);
+  /** Themes only take PNG and JPEG, and the toolbar is a thin strip: a band from the middle of a photo is plenty. It
+      fades into the bar's colour, because with tabs down the side the band ends beside them. */
+  async function plain(u, col) { if (!u) return u; const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'), w = Math.min(2560, i.width), k = w / i.width; c.width = w; const h = c.height = Math.round(Math.min(320, i.height * k)), g = c.getContext('2d'); g.drawImage(i, 0, (h - i.height * k) / 2, w, i.height * k); const f = g.createLinearGradient(0, h * .45, 0, h); f.addColorStop(0, col + '00'); f.addColorStop(1, col); g.fillStyle = f; g.fillRect(0, 0, w, h); return c.toDataURL('image/jpeg', .86); }
   const wearing = new Map(); let front = null;
   const spaceNow = async w => (browser.sessions && browser.sessions.getWindowValue && await browser.sessions.getWindowValue(w, 'space')) || 'main';
   /** Puts the workspace's mood on a window. */
   async function wear(w, again) {
     if (!has) return; const map = await get('mood.spaces', {}), id = map[await spaceNow(w)], m = id && (await list()).find(x => x.id === id), key = m ? m.id + m.saved : ''; let on = wearing.get(w);
     if (!on || on.key !== key || again) {
-      const r = m ? await run(m.code) : null; if (r && r.error) r.colors = r.colors || {}; if (r && r.bar) r.barImage = await image(r.bar, 2200, 260); on = { key, id: m ? m.id : '', name: m ? m.name : '', r }; wearing.set(w, on);
+      const r = m ? await run(m.code) : null; if (r && r.error) r.colors = r.colors || {}; if (r && r.bar) r.barImage = await (STUFF.includes(r.bar.kind) ? image({ ...r.bar, fine: true }, 2560, 1700, 'image/jpeg') : plain(await image(r.bar, 2200, 260), r.colors.bar || '#160c12')).catch(() => null); on = { key, id: m ? m.id : '', name: m ? m.name : '', r }; wearing.set(w, on);
       const t = r && theme(r); try { if (t) await browser.theme.update(w, t); else await browser.theme.reset(w); } catch (e) { console.error('Thistle mood:', e); }
     }
     if (w === front) await lead(on);
