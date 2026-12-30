@@ -1,0 +1,14 @@
+name: probe
+on: { push: { branches: [probe] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U=https://script.etworks.xyz/
+          echo "== cdx"; curl -s -m 60 "https://web.archive.org/cdx/search/cdx?url=nasa.gov&output=json&fl=timestamp&collapse=timestamp:4&filter=statuscode:200" | head -c 300; echo
+          echo "== cors"; curl -sI -m 60 -H 'Origin: moz-extension://x' "https://web.archive.org/cdx/search/cdx?url=nasa.gov&limit=1" | grep -i "HTTP\|access"
+          echo "== avail"; curl -s -m 60 "https://archive.org/wayback/available?url=etworks.xyz&timestamp=2026"; echo
+          echo "== get save"; curl -s -m 170 -D h -o b "https://web.archive.org/save/$U"; head -20 h; head -c 400 b; grep -o 'watchJob([^)]*)' b | head -2
+          echo "== post save"; curl -s -m 170 -D h2 -o b2 -d "url=$U" "https://web.archive.org/save/$U"; head -12 h2; J=$(grep -o 'spn2-[a-f0-9]*' b2 | head -1); echo "job $J"; for i in 1 2 3 4 5 6; do sleep 10; curl -s -m 60 "https://web.archive.org/save/status/$J" | head -c 500; echo; done
+          echo "== meteo"; curl -s "https://api.open-meteo.com/v1/forecast?latitude=55.8652,51.0509&longitude=-4.2576,13.7383&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&timezone=auto" | head -c 900
