@@ -5,14 +5,18 @@
 <p align="center">A browser of your own, themed with <a href="https://github.com/Edx-X11/E_DX-Rose">E_DX Rose</a>.<br>
 Script any page in <a href="https://script.etworks.xyz/">RBIScript</a>, chat browser to browser, and keep your feeds, passwords and weather in one place.</p>
 
+<p align="center"><img src="docs/mood.png" alt="A new tab in the Rainy Tower mood" width="720"></p>
+
 <p align="center"><img src="docs/patch-chat.png" alt="The Patch: a chat room" height="330"> <img src="docs/weather.png" alt="The weather panel" height="330"> <img src="docs/vault.png" alt="The Vault" height="330"></p>
 
 ## What's in it
 
 - **Page scripts in RBIScript.** Restyle a site, hide its clutter or add a shortcut in a few lines. Six starters are included. Scripts start switched off, only run on the pages they name, and only talk to sites they list. [How to write one](wiki/Page-Scripts.md)
+- **Moods.** A look, a picture and a quiet sound for each workspace, written in RBIScript or made from a form. Use your own pictures, or have Thistle draw one (desktop). [Make one](wiki/Moods.md)
+- **Time machine.** See a page as it was years ago, and have copies of your own sites saved to the Wayback Machine by themselves. [How, and what's never sent](wiki/Time-Machine.md)
 - **Firefox and Chrome extensions.** Firefox's install as normal. On a computer, Thistle also converts most of Chrome's. [What works](wiki/Extensions.md)
 - **Old Flash games and animations.** [Ruffle](https://ruffle.rs/), a safe stand-in for Flash Player, comes installed (desktop).
-- **The Patch.** IRC-style rooms straight between browsers, with no chat server. Messages are signed, and rooms with a password are encrypted end to end. Accounts lock with a password and an authenticator app. [How it works, and its limits](wiki/The-Patch.md)
+- **The Patch.** IRC-style rooms straight between browsers, with no chat server. Messages are signed, and rooms with a password are encrypted end to end. Share code and run RBIScript in the chat, watch a video together, or ask the weather bot. Accounts lock with a password and an authenticator app. [How it works, and its limits](wiki/The-Patch.md)
 - **Feeds.** Follow RSS, Atom and JSON feeds, bring them in or out as OPML, and write a feed of your own.
 - **The Vault.** Logins under AES-256-GCM with a PBKDF2-HMAC-SHA256 key. Imports from Chrome, Edge, Brave, Opera, Firefox, Safari, Bitwarden and others. [Details](wiki/The-Vault.md)
 - **[EDX Live Weather](https://github.com/Edx-X11/E_DX-s-weather-script)** in the toolbar and sidebar, for where you really are or any town you name.
