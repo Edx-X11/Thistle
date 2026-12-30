@@ -3,7 +3,7 @@
 import json, pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent; E, W, OUT = R / "extension", R / "weather", R / "ios/Pages"
 OUT.mkdir(exist_ok=True); read = lambda p: p.read_text(encoding="utf-8")
-BACK = ["shared/parser.js", "shared/interp.js", "shared/meta.js", "desk.js", "patch/account.js", "vault/core.js", "background.js"]
+BACK = ["shared/parser.js", "shared/interp.js", "shared/meta.js", "desk.js", "mood/draw.js", "mood/sound.js", "mood/mood.js", "past/archive.js", "patch/account.js", "vault/core.js", "background.js"]
 script = lambda s: "<script>" + re.sub(r"</(script)", r"<\\/\1", s, flags=re.I) + "</script>"
 def page(src, extra=(), files=None):
     html, d = read(src), src.parent

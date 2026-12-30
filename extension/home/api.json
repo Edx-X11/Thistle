@@ -1,0 +1,39 @@
+[
+  {
+    "namespace": "thistleHome",
+    "description": "What moods and the welcome guide need from the browser itself.",
+    "functions": [
+      {
+        "name": "use",
+        "type": "function",
+        "async": true,
+        "description": "true: new tabs open the mood's page.",
+        "parameters": [
+          {
+            "name": "on",
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "name": "bring",
+        "type": "function",
+        "async": true,
+        "description": "Opens the browser's own import from other browsers.",
+        "parameters": []
+      },
+      {
+        "name": "main",
+        "type": "function",
+        "async": true,
+        "description": "Is Thistle the main browser? With ask: true, asks the system to make it so first.",
+        "parameters": [
+          {
+            "name": "ask",
+            "type": "boolean"
+          }
+        ]
+      }
+    ]
+  }
+]

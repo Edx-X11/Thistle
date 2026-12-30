@@ -28,7 +28,10 @@
     "tabHide",
     "sessions",
     "privacy",
-    "<all_urls>"
+    "<all_urls>",
+    "theme",
+    "topSites",
+    "bookmarks"
   ],
   "background": {
     "scripts": [
@@ -38,6 +41,10 @@
       "desk.js",
       "patch/account.js",
       "vault/core.js",
+      "mood/draw.js",
+      "mood/sound.js",
+      "mood/mood.js",
+      "past/archive.js",
       "background.js",
       "chrome/convert.js",
       "chrome/update.js"

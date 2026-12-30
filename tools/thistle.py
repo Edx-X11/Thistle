@@ -105,7 +105,7 @@ def extensions():
         tree(src, d)
         if name == "thistle":
             stamp(d / "manifest.json"); f = d / "manifest.json"; m = json.loads(f.read_text(encoding="utf-8"))
-            m["experiment_apis"] = {"thistleChrome": {"schema": "chrome/api.json", "parent": {"scopes": ["addon_parent"], "script": "chrome/api.js", "paths": [["thistleChrome"]]}}}; f.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+            m["experiment_apis"] = {"thistleChrome": {"schema": "chrome/api.json", "parent": {"scopes": ["addon_parent"], "script": "chrome/api.js", "paths": [["thistleChrome"]]}}, "thistleHome": {"schema": "home/api.json", "parent": {"scopes": ["addon_parent"], "script": "home/api.js", "paths": [["thistleHome"]]}}}; f.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
         if LEGACY:  # this Firefox takes built-in extensions as folders named by their ID
             f = d / "manifest.json"; m = json.loads(f.read_text(encoding="utf-8")); g = m["browser_specific_settings"]["gecko"]; g["strict_min_version"] = "115.0"; g.pop("data_collection_permissions", None); f.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
             by = {}

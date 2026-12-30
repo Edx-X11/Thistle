@@ -6,7 +6,7 @@
 'use strict';
 const TRACKERS = ['wss://tracker.openwebtorrent.com', 'wss://tracker.webtorrent.dev', 'wss://tracker.btorrent.xyz'];
 const ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
-const MAX_PEERS = 12, MAX_TEXT = 2000, MAX_WIRE = 12000, SKEW = 10 * 60e3;
+const MAX_PEERS = 12, MAX_TEXT = 2000, MAX_CODE = 4000, MAX_WIRE = 12000, SKEW = 10 * 60e3;
 const te = new TextEncoder(), td = new TextDecoder(), sub = crypto.subtle;
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -16,6 +16,10 @@ const cleanNick = s => String(s ?? '').normalize('NFKC').replace(/[^\p{L}\p{N}_\
 const cleanRoom = s => { s = String(s ?? '').trim().toLowerCase().normalize('NFKC').replace(/^#*/, ''); return /^[\p{L}\p{N}_-]{1,32}$/u.test(s) ? '#' + s : null; };
 // line breaks, control characters and direction overrides can't be used to fake somebody else's line
 const cleanText = s => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, MAX_TEXT);
+
+// code keeps its lines and tabs; its first line is the language
+const cleanCode = s => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').slice(0, MAX_CODE);
+const SHOWN = ['msg', 'me', 'code'];
 
 class Identity {
   static async load(store) {
@@ -91,14 +95,14 @@ class Room extends EventTarget {
 
   // ---- talking
   async say(kind, text) {
-    const m = { room: this.name, kind, id: b64(rnd(12)), pub: this.me.pub, nick: this.me.nick, ts: Date.now(), text: cleanText(text) }; m.sig = b64(await sub.sign(SIG, this.me.key, body(m))); this.seen.set(m.id, m.ts);
+    const m = { room: this.name, kind, id: b64(rnd(12)), pub: this.me.pub, nick: this.me.nick, ts: Date.now(), text: (kind === 'code' ? cleanCode : cleanText)(text) }; m.sig = b64(await sub.sign(SIG, this.me.key, body(m))); this.seen.set(m.id, m.ts);
     let wire = JSON.stringify(m); if (this.aes) { const iv = rnd(12); wire = JSON.stringify({ iv: b64(iv), c: b64(await sub.encrypt({ name: 'AES-GCM', iv }, this.aes, te.encode(wire))) }); }
-    const n = this.pass(wire, null); if (kind === 'msg' || kind === 'me') this.emit('message', { ...m, from: this.me.id, own: true, sent: n }); return n;
+    const n = this.pass(wire, null); if (SHOWN.includes(kind)) this.emit('message', { ...m, from: this.me.id, own: true, sent: n }); return n;
   }
   pass(wire, except) { let n = 0; for (const [id, p] of this.peers) if (id !== except && p.dc.readyState === 'open' && p.dc.bufferedAmount < 1e6) { try { p.dc.send(wire); n++; } catch {} } return n; }
   async receive(wire, via) {
     let m = JSON.parse(wire); if (this.aes) { if (typeof m.iv !== 'string') return; m = JSON.parse(td.decode(await sub.decrypt({ name: 'AES-GCM', iv: unb64(m.iv) }, this.aes, unb64(m.c)))); }
-    if (m.room !== this.name || !['msg', 'me', 'here', 'part'].includes(m.kind) || ![m.id, m.pub, m.sig, m.nick, m.text].every(x => typeof x === 'string') || m.id.length > 24 || m.pub.length > 120 || !Number.isFinite(m.ts) || Math.abs(Date.now() - m.ts) > SKEW || this.seen.has(m.id) || m.text.length > MAX_TEXT) return;
+    if (m.room !== this.name || !['msg', 'me', 'code', 'watch', 'here', 'part'].includes(m.kind) || ![m.id, m.pub, m.sig, m.nick, m.text].every(x => typeof x === 'string') || m.id.length > 24 || m.pub.length > 120 || !Number.isFinite(m.ts) || Math.abs(Date.now() - m.ts) > SKEW || this.seen.has(m.id) || m.text.length > (m.kind === 'code' ? MAX_CODE : MAX_TEXT)) return;
     let k = this.keys.get(m.pub); if (!k) { k = { key: await sub.importKey('raw', unb64(m.pub), ALG, false, ['verify']), id: await Identity.idOf(m.pub) }; if (this.keys.size > 2000) this.keys.clear(); this.keys.set(m.pub, k); }
     if (!await sub.verify(SIG, k.key, unb64(m.sig), body(m)) || this.seen.has(m.id)) return; this.seen.set(m.id, m.ts);
     const r = this.rates.get(k.id) || { t: 0, n: 0 }, now = Date.now(); if (now - r.t > 10000) { r.t = now; r.n = 0; } r.n++; this.rates.set(k.id, r); if (r.n > 15) return; // a flood stops here instead of being passed on
@@ -106,9 +110,10 @@ class Room extends EventTarget {
     const nick = cleanNick(m.nick) || 'guest', old = this.members.get(k.id);
     if (m.kind === 'part') { if (old && old.at <= m.ts) { this.members.delete(k.id); this.emit('part', { from: k.id, nick }); } return; }
     if (!old || old.at <= m.ts) this.members.set(k.id, { nick, at: m.ts, heard: now }); if (!old) this.emit('join', { from: k.id, nick }); else if (old.nick !== nick && old.at <= m.ts) this.emit('nick', { from: k.id, old: old.nick, nick });
-    if (m.kind === 'msg' || m.kind === 'me') { const text = cleanText(m.text); if (text) this.emit('message', { kind: m.kind, text, nick, from: k.id, ts: m.ts }); }
+    if (m.kind === 'watch') return this.emit('watch', { from: k.id, nick, text: m.text });
+    if (SHOWN.includes(m.kind)) { const text = (m.kind === 'code' ? cleanCode : cleanText)(m.text); if (text) this.emit('message', { kind: m.kind, text, nick, from: k.id, ts: m.ts }); }
   }
   prune() { const now = Date.now(); for (const [id, m] of this.members) if (now - m.heard > 90000) { this.members.delete(id); this.emit('part', { from: id, nick: m.nick }); } for (const [id, t] of this.seen) if (now - t > 2 * SKEW) this.seen.delete(id); }
 }
-root.Patch = { Room, Identity, cleanNick, cleanRoom, cleanText, TRACKERS };
+root.Patch = { Room, Identity, cleanNick, cleanRoom, cleanText, cleanCode, TRACKERS };
 })(globalThis);

@@ -18,6 +18,7 @@ const Desk = (() => {
       else { const t = await browser.tabs.create({ windowId: w, active: true }); await browser.sessions.setTabValue(t.id, 'space', id); }
       if (rest.length) await browser.tabs.hide(rest.map(t => t.id));
     } finally { moving = false; }
+    if (globalThis.moodWear) globalThis.moodWear(w);
   }
   async function add(name) { const l = await spaces(), s = { id: crypto.randomUUID(), name: String(name).slice(0, 30) }; if (l.length < 20) await L.set({ 'desk.spaces': [...l, s] }); return s; }
   async function remove(id) { if (id === 'main') return; for (const w of await browser.windows.getAll()) { for (const t of await browser.tabs.query({ windowId: w.id })) if (await spaceOf(t) === id) await browser.sessions.setTabValue(t.id, 'space', 'main'); } await L.set({ 'desk.spaces': (await spaces()).filter(s => s.id !== id) }); for (const w of await browser.windows.getAll({ windowTypes: ['normal'] })) await show(await current(w.id) === id ? 'main' : await current(w.id), w.id); }

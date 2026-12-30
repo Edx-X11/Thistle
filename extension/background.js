@@ -35,7 +35,8 @@ async function http(m, s) {
   } catch (e) { return { error: e.name === 'AbortError' ? `${u.hostname} took too long to answer.` : `Can't reach ${u.hostname}: ${e.message}` }; } finally { clearTimeout(t); }
 }
 
-browser.runtime.onMessage.addListener(async (m, from) => {
+browser.runtime.onMessage.addListener((m, from) => m.op === 'watch-tab' ? undefined : answer(m, from)); // that one is for the Patch
+async function answer(m, from) {
   const inPage = !from.url || !from.url.startsWith(browser.runtime.getURL(''));
   const scripts = await load();
   if (['http', 'store.get', 'store.set', 'store.keys', 'log'].includes(m.op)) {
@@ -52,6 +53,8 @@ browser.runtime.onMessage.addListener(async (m, from) => {
   if (inPage) throw new Error('Not from a web page.'); // the rest is for Thistle's own pages
   if (Object.hasOwn(Vault.ops, m.op)) return Vault.ops[m.op](m);
   if (Object.hasOwn(Desk.ops, m.op)) return Desk.ops[m.op](m);
+  if (Object.hasOwn(Mood.ops, m.op)) return Mood.ops[m.op](m);
+  if (Object.hasOwn(Past.ops, m.op)) return Past.ops[m.op](m);
   switch (m.op) {
     case 'scripts': return scripts;
     case 'logs': return logs;
@@ -68,5 +71,7 @@ browser.runtime.onMessage.addListener(async (m, from) => {
     case 'delete': { await browser.storage.local.set({ scripts: scripts.filter(s => s.id !== m.id) }); await browser.storage.local.remove(Object.keys(await browser.storage.local.get(null)).filter(k => k.startsWith(`v:${m.id}:`))); await register(); return true; }
   }
   throw new Error('Unknown request.');
-});
+}
+// a short guide, the first time Thistle opens on a computer
+if (browser.thistleHome) browser.storage.local.get({ welcomed: false }).then(async x => { if (x.welcomed) return; await browser.storage.local.set({ welcomed: true }); const old = await browser.storage.local.get({ scripts: [], 'vault': null }); if (!old.scripts.length) browser.tabs.create({ url: browser.runtime.getURL('welcome/welcome.html') }); });
 register();

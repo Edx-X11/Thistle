@@ -1,0 +1,18 @@
+/* The one thing moods need from the browser itself: which page a new tab opens. */
+'use strict';
+{
+const module = ['resource:///modules/AboutNewTab.sys.mjs', 'resource:///modules/AboutNewTab.jsm'];
+const load = (name, places) => { for (const p of places) { try { return ChromeUtils.importESModule(p)[name]; } catch (e) {} } throw new Error(name); };
+const newTab = () => { try { return ChromeUtils.importESModule(module[0]).AboutNewTab; } catch (e) { return ChromeUtils.import(module[1]).AboutNewTab; } };
+
+this.thistleHome = class extends ExtensionAPI {
+  onShutdown() { const n = newTab(); if (n.newTabURL === this.extension.baseURI.resolve('home/home.html')) n.resetNewTabURL(); }
+  getAPI(context) {
+    const ours = context.extension.baseURI.resolve('home/home.html');
+    return { thistleHome: { async use(on) { const n = newTab(); if (on) { if (n.newTabURL !== ours) n.newTabURL = ours; } else if (n.newTabURL === ours) n.resetNewTabURL(); },
+      async bring() { const M = load('MigrationUtils', ['resource:///modules/MigrationUtils.sys.mjs', 'moz-src:///browser/components/migration/MigrationUtils.sys.mjs']); M.showMigrationWizard(context.xulBrowser.ownerGlobal, { entrypoint: M.MIGRATION_ENTRYPOINTS.NEWTAB }); },
+      async main(ask) { const S = load('ShellService', ['moz-src:///browser/components/shell/ShellService.sys.mjs', 'resource:///modules/ShellService.sys.mjs']); if (ask) { try { await S.setDefaultBrowser(false, false); } catch (e) { Cu.reportError(e); } } try { return !!S.isDefaultBrowser(false, false); } catch (e) { return false; } },
+    } };
+  }
+};
+}

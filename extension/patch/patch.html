@@ -9,6 +9,7 @@
 <form id="join"><p id="as"></p>
 <label id="nickrow">Your name<input id="nick" maxlength="20" autocomplete="off" required></label>
 <label>Room<input id="room" maxlength="33" value="#thistle" autocomplete="off" required></label>
+<div><div id="picks" aria-label="Rooms to try"></div><p id="topic">Anything at all</p></div>
 <label>Room password <span>(only for a private room)</span><input id="pass" type="password" autocomplete="off"></label>
 <div class="note"><b>Before you join</b><ul><li>People in a room can see your IP address, which shows roughly where you are.</li><li>Nobody runs the open rooms. You can ignore anyone, but messages can't be taken back.</li></ul></div>
 <button class="main">Join room</button><button type="button" id="tocreate" data-go="create">Make an account</button><button type="button" id="backup" hidden>Save a backup of my account</button></form>
@@ -26,8 +27,10 @@
 <div id="chat" hidden>
 <header><div id="tabs" role="tablist"></div><button id="add" title="Join another room" aria-label="Join another room">+</button></header>
 <div id="state" role="status"></div>
+<div id="watching" role="status" hidden></div>
 <div id="log" role="log" aria-live="polite" tabindex="0"></div>
 <details id="who"><summary id="count"></summary><ul id="people"></ul></details>
-<form id="send"><input id="text" maxlength="2000" autocomplete="off" placeholder="Message, or /help" aria-label="Message"><button class="main">Send</button></form>
+<form id="send"><input id="text" maxlength="2000" autocomplete="off" placeholder="Message, or /help" aria-label="Message"><button type="button" id="code" title="Share some code">Code</button><button type="button" id="watch" title="Play the video in your open tab for everyone here" hidden>Watch</button><button class="main">Send</button></form>
+<form id="codebox" hidden><textarea id="source" rows="8" spellcheck="false" autocapitalize="off" aria-label="Code"></textarea><p id="toolong" role="alert"></p><div><select id="lang" aria-label="Language"></select><button type="button" id="nocode">Cancel</button><button class="main">Share</button></div></form>
 </div>
-<script src="../shared/qr.js"></script><script src="net.js"></script><script src="account.js"></script><script src="patch.js"></script></html>
+<script src="../shared/qr.js"></script><script src="net.js"></script><script src="account.js"></script><script src="together.js"></script><script src="weatherbot.js"></script><script src="code.js"></script><script src="patch.js"></script></html>

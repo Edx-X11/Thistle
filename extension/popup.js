@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id), ask = m => browser.runtime.sendMessage(m);
 const go = url => () => browser.tabs.create({ url: browser.runtime.getURL(url) }).then(() => close());
 $('scripts').onclick = go('scripts/scripts.html'); $('feeds').onclick = go('feeds/feeds.html');
+$('moods').hidden = !browser.thistleHome; $('moods').onclick = go('mood/mood.html');
+$('past').onclick = async () => { const [t] = await browser.tabs.query({ active: true, currentWindow: true }), u = t && /^https?:/.test(t.url || '') ? '?url=' + encodeURIComponent(t.url) : ''; await browser.tabs.create({ url: browser.runtime.getURL('past/past.html') + u }); close(); };
 $('chrome').hidden = !browser.thistleChrome; $('chrome').onclick = go('chrome/chrome.html');
 $('patch').onclick = () => { if (browser.sidebarAction && browser.sidebarAction.open) { browser.sidebarAction.open(); close(); } else go('patch/patch.html')(); };
 ask({ op: 'scripts' }).then(l => { const n = l.filter(s => s.enabled).length; if (l.length) $('n').textContent = `${n} of ${l.length} on`; });

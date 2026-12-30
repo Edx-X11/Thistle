@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome to Thistle</title>
+<link rel="stylesheet" href="../shared/ui.css"><style>
+body{min-height:100vh;display:grid;grid-template-rows:1fr auto}main{width:100%;max-width:820px;margin:auto;padding:40px 24px}section{display:grid;gap:20px}h1{margin:0;font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:-.02em}p{margin:0;max-width:60ch;font-size:1.05rem}.dim{color:var(--dim)}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.looks button,.levels button{padding:0;overflow:hidden;text-align:left}.looks canvas{display:block;width:100%;aspect-ratio:16/10}.looks span{display:block;padding:8px 12px}.levels{display:grid;gap:10px}.levels button{padding:12px 16px}.levels small,.do small{display:block;color:var(--dim)}button[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose)}
+.do{display:grid;gap:10px;max-width:520px}.do button{text-align:left;padding:12px 16px}dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 32px}dt{font-weight:600;color:var(--bright)}dd{margin:0;color:var(--dim)}
+footer{display:flex;gap:12px;align-items:center;padding:16px 24px;border-top:1px solid var(--line);background:var(--deep)}#where{margin-right:auto;color:var(--dim)}#next{min-width:120px}</style>
+<main>
+<section><h1>Welcome to Thistle</h1><p>A browser of your own. This takes about a minute, and you can skip any of it.</p><p class="dim">Thistle doesn't send reports about you to anyone, and everything you set here stays on this computer.</p></section>
+<section hidden><h1>Pick a look</h1><p>Each one is a mood: colours, a picture for new tabs, and sometimes a quiet sound. You can make your own later, with your own pictures.</p><div class="looks" id="looks"></div><label id="soundrow"><input type="checkbox" id="sounds" checked style="width:auto;accent-color:var(--fill)"> Play sounds</label></section>
+<section hidden><h1>Bring your things</h1><div class="do"><button id="bring">Bookmarks and history<small>Straight from another browser on this computer</small></button><button id="vault">Passwords<small>From a file your old browser or password manager exports</small></button><button id="main">Make Thistle your main browser<small id="mainnote">Links from other apps will open here</small></button></div></section>
+<section hidden><h1>How careful should Thistle be?</h1><p>Change this any time from the Thistle button.</p><div class="levels" id="levels"></div></section>
+<section hidden><h1>Where things are</h1><p>Nearly everything is under the Thistle button on the toolbar.</p><dl>
+<div><dt>Patch chat</dt><dd>Rooms straight between browsers: #coding, #vrchat, #watch and any you make up. People in a room can see your IP address.</dd></div>
+<div><dt>Page scripts</dt><dd>Change any site with a few lines of RBIScript. Six are ready to turn on.</dd></div>
+<div><dt>Time machine</dt><dd>See a page as it was years ago, or save a copy of it.</dd></div>
+<div><dt>Feeds and weather</dt><dd>New posts from sites you like. The weather has its own button.</dd></div>
+<div><dt>Extensions</dt><dd>Firefox's install as normal. Convert Chrome's under Chrome extensions.</dd></div>
+<div><dt>Workspaces</dt><dd>Keep sets of tabs apart, each with its own mood.</dd></div></dl></section>
+</main><footer><span id="where"></span><button id="back">Back</button><button id="next" class="main">Next</button></footer>
+<script src="../mood/draw.js"></script><script src="welcome.js"></script></html>
