@@ -55,11 +55,10 @@ jobs:
           [ "${{ matrix.system }}" != windows ] || rustup target add x86_64-pc-windows-msvc
       - name: Windows headers and libraries, from Microsoft
         if: matrix.system == 'windows'
-        working-directory: firefox
         run: |
-          sudo apt-get update -q && sudo apt-get install -qy msitools
-          python3 mach --no-interactive python --virtualenv build taskcluster/scripts/misc/get_vs.py build/vs/vs2026.yaml "$HOME/.mozbuild/vs" > "$RUNNER_TEMP/vs.log" || { tail -30 "$RUNNER_TEMP/vs.log"; exit 1; }
-          echo "WINSYSROOT=$HOME/.mozbuild/vs" >> "$GITHUB_ENV"
+          set -o pipefail
+          sudo apt-get update -q && sudo apt-get install -qy msitools unzip
+          python3 tools/windows_sdk.py | tee -a "$GITHUB_ENV"
       - name: Build
         run: |
           export PATH="$HOME/.cargo/bin:$PATH"
