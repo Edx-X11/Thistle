@@ -4,7 +4,7 @@ exe = sys.argv[1]; want = set(sys.argv[2].split(",")) if len(sys.argv) > 2 and s
 os.environ["DISPLAY"] = ":77"; X = subprocess.Popen(["Xvfb", ":77", "-xkbdir", "/usr/share/X11/xkb", "-screen", "0", f"{W}x{H}x24", "-nolisten", "tcp"], stderr=subprocess.DEVNULL); time.sleep(2)
 cfg = pathlib.Path.home() / ".config/openbox"; cfg.mkdir(parents=True, exist_ok=True); (cfg / "rc.xml").write_text('<?xml version="1.0"?><openbox_config xmlns="http://openbox.org/3.4/rc"><applications><application class="*"><decor>no</decor><focus>yes</focus></application></applications></openbox_config>'); subprocess.Popen(["openbox"]); sh("xsetroot", "-solid", "#160c12", "-cursor_name", "left_ptr")
 def start(port, *more):
-    prof = tempfile.mkdtemp(); pathlib.Path(prof, "user.js").write_text("".join(f'user_pref("{k}", {json.dumps(v)});\n' for k, v in {"marionette.port": port, "browser.shell.checkDefaultBrowser": False, "layout.css.devPixelsPerPx": "1.25", "browser.tabs.inTitlebar": 1, "ui.prefersReducedMotion": 0, "toolkit.cosmeticAnimations.enabled": True, "ui.systemUsesDarkTheme": 1, "browser.toolbars.bookmarks.visibility": "never", "browser.translations.enable": False, "termsofuse.bypassNotification": True}.items()))
+    prof = tempfile.mkdtemp(); pathlib.Path(prof, "user.js").write_text("".join(f'user_pref("{k}", {json.dumps(v)});\n' for k, v in {"marionette.port": port, "browser.shell.checkDefaultBrowser": False, "layout.css.devPixelsPerPx": "1.25", "browser.tabs.inTitlebar": 1, "ui.prefersReducedMotion": 0, "toolkit.cosmeticAnimations.enabled": True, "ui.systemUsesDarkTheme": 1, "browser.toolbars.bookmarks.visibility": "never", "browser.translations.enable": False, "termsofuse.bypassNotification": True, "sidebar.verticalTabs.dragToPinPromo.dismissed": True, "media.autoplay.default": 0}.items()))
     p = subprocess.Popen([exe, "--marionette", "--remote-allow-system-access", "--no-remote", "--profile", prof, *more, "about:blank"], stderr=subprocess.DEVNULL); m = Marionette(port); m("WebDriver:NewSession", capabilities={"alwaysMatch": {}}); m("WebDriver:SetTimeouts", script=60000); return p, m
 p, m = start(2828); WIN = "const w = Services.wm.getMostRecentWindow('navigator:browser');"
 m.js(WIN + "w.moveTo(0, 0); w.resizeTo(args[0], args[1]); w.maximize();", W, H); time.sleep(2)
@@ -23,6 +23,11 @@ def tab(url, wait=2.5, mm=None):
         time.sleep(.2)
     h = new.pop(); mm("WebDriver:SwitchToWindow", handle=h, focus=True); time.sleep(wait); return h
 def to(h): content(); m("WebDriver:SwitchToWindow", handle=h, focus=True)
+def clean(): m.js("for (const w of Services.wm.getEnumerator('navigator:browser')) { w.document.documentElement.removeAttribute('remotecontrol'); const i = w.document.getElementById('remote-control-box') || w.document.getElementById('remote-control-icon'); if (i) i.hidden = true; }")
+def only(*keep):
+    content()
+    for h in m("WebDriver:GetWindowHandles"):
+        if h not in keep: m("WebDriver:SwitchToWindow", handle=h, focus=False); m("WebDriver:CloseWindow")
 def shut(): content(); m("WebDriver:CloseWindow"); m("WebDriver:SwitchToWindow", handle=m("WebDriver:GetWindowHandles")[-1], focus=True)
 def still(n): sh("ffmpeg", "-y", "-loglevel", "error", "-f", "x11grab", "-video_size", f"{W}x{H}", "-i", ":77", "-frames:v", "1", "-q:v", "3", f"out/{n}.jpg")
 class rec:
@@ -47,7 +52,7 @@ def scene(n):
         try: print("SCENE", n, flush=True); f()
         except BaseException as e: import traceback; traceback.print_exc(); still("fail-" + n)
     return d
-own = tab(base + "scripts/scripts.html"); ask({"op": "mood-quiet", "on": True})
+own = tab(base + "scripts/scripts.html"); only(own); to(own); clean(); ask({"op": "mood-quiet", "on": True})
 exec((pathlib.Path(__file__).parent / "scenes.py").read_text())
 try: m("Marionette:SetContext", value="chrome"); m("Marionette:Quit", flags=["eForceQuit"])
 except BaseException: pass

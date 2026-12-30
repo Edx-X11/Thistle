@@ -1,13 +1,83 @@
-@scene("look")
+mood = lambda n: (root / (f"extension/mood/starters/{n}.rbis" if (root / f"extension/mood/starters/{n}.rbis").exists() else f"moods/{n}.rbis")).read_text().replace("if mood.night {", "if true {")
+W1 = ask({"op": "desk"})["window"]; IDS = {n: ask({"op": "mood-save", "code": mood(n)})["id"] for n in ("rainy-tower", "neon", "firth-at-dawn", "snowed-in", "croft-morning", "campfire")}
+newtab = lambda: m.js(WIN + "w.BrowserCommands ? w.BrowserCommands.openTab() : w.BrowserOpenTab();")
+use = lambda n: ask({"op": "mood-use", "id": IDS[n] if n else ""})
+BTN = chrome("#thistle_etworks_xyz-BAP") or chrome("#thistle_etworks_xyz-browser-action")
+
+@scene("moods")
 def _():
-    print(json.dumps(m.js(WIN + "return [w.innerWidth, w.innerHeight, w.devicePixelRatio, w.mozInnerScreenX, w.mozInnerScreenY, [...w.gBrowser.tabs].map(t => t.label)]")))
-    code = {n: (root / f"extension/mood/starters/{n}.rbis").read_text() for n in ("rainy-tower", "neon")}; code.update({n: (root / f"moods/{n}.rbis").read_text() for n in ("firth-at-dawn", "snowed-in")})
-    d = ask({"op": "desk"}); W1 = d["window"]; ids = {}
-    for n, c in code.items(): ids[n] = ask({"op": "mood-save", "code": c})["id"]
-    still("1-start")
-    for u in ("https://etworks.xyz/", "https://script.etworks.xyz/", "https://maddie.etworks.xyz/", "https://edx-x11.github.io/Thistle/flash/", "https://terrain.etworks.xyz/", "https://edx-x11.github.io/Thistle/"): tab(u, 6); print(u, text("document.title")); still("site-" + re.sub(r"\W+", "-", u[8:]).strip("-"))
-    to(own); ask({"op": "mood-use", "id": ids["rainy-tower"]}); time.sleep(1); m.js(WIN + "w.BrowserCommands ? w.BrowserCommands.openTab() : w.BrowserOpenTab();"); time.sleep(3); still("2-newtab")
-    print("button", chrome("#thistle_etworks_xyz-BAP"), chrome("#thistle_etworks_xyz-browser-action")); b = chrome("#thistle_etworks_xyz-BAP") or chrome("#thistle_etworks_xyz-browser-action"); click(*b); time.sleep(2.5); still("3-popup"); sh("xdotool", "key", "Escape")
-    tab(base + "mood/mood.html", 3); still("4-moods"); tab(base + "past/past.html?url=https://etworks.xyz/", 12); print(text("document.getElementById('msg').textContent")); still("5-past")
-    m.js(WIN + "await w.SidebarController.show('thistle_etworks_xyz-sidebar-action');"); time.sleep(3); still("6-patch")
-    with rec("test"): move(300, 300); move(1500, 700, 1.2); time.sleep(1)
+    # a workspace each, with its own mood, tabs and a new tab open; then switch between them from the Thistle button
+    names = [("Home", "rainy-tower", "https://etworks.xyz/"), ("Marshintine", "firth-at-dawn", "https://script.etworks.xyz/"), ("VRChat", "neon", "https://terrain.etworks.xyz/"), ("Writing", "croft-morning", "https://maddie.etworks.xyz/"), ("Winter", "snowed-in", "https://edx-x11.github.io/Thistle/")]; sp = []
+    for i, (n, md, u) in enumerate(names):
+        s = {"id": "main"} if not i else ask({"op": "space-add", "name": n}); sp.append(s["id"])
+        if i: ask({"op": "space", "id": s["id"], "window": W1}); time.sleep(1.2)
+        use(md); tab(u, 3); newtab(); time.sleep(2.5); to(own) if False else None; content(); m("WebDriver:SwitchToWindow", handle=own, focus=False)
+    ask({"op": "space", "id": "main", "window": W1}); time.sleep(2); clean(); move(1200, 640, .2)
+    with rec("moods") as r:
+        time.sleep(1.6)
+        for i in (1, 2, 3, 4, 0): r.mark(names[i][0]); ask({"op": "space", "id": sp[i], "window": W1}); time.sleep(2.2)
+    click(*BTN); time.sleep(2); still("popup"); sh("xdotool", "key", "Escape")
+
+@scene("make")
+def _():
+    h = tab(base + "mood/mood.html", 3); clean(); text("document.getElementById('wcode').click()"); time.sleep(1); text("(() => { const c = document.getElementById('code'); c.value = ''; c.focus(); document.getElementById('preview').scrollIntoView({block: 'start'}); scrollBy(0, -70); })()"); time.sleep(.6); still("make0"); x, y = spot("#code"); move(x, y - 60, .3); sh("xdotool", "click", "1")
+    with rec("make") as r:
+        time.sleep(.7); r.mark("type"); type_('// @name Mine\nmood.colors(bar: "#2b1030", accent: "#ffcf5c")\n', 38); time.sleep(.7); r.mark("bar"); type_('mood.picture(:sea, low: "#ff8f70", seed: 18)\n', 38); time.sleep(.9); r.mark("picture"); type_('mood.effect(:snow)', 38); time.sleep(.8)
+        r.mark("use"); click(*spot("#use"), .9); time.sleep(1.6); r.mark("worn"); newtab(); time.sleep(3.6)
+
+@scene("sites")
+def _():
+    use(""); hs = [tab(u, 4) for u in ("https://etworks.xyz/", "https://script.etworks.xyz/", "https://terrain.etworks.xyz/")]; to(hs[0]); clean(); move(1150, 620, .2)
+    with rec("sites") as r:
+        time.sleep(1.2)
+        for _ in range(9): sh("xdotool", "click", "5"); time.sleep(.12)
+        time.sleep(.8); r.mark("two"); to(hs[1]); time.sleep(1.8); r.mark("three"); to(hs[2]); time.sleep(1); x, y = 1520, 560; move(x, y, .5); sh("xdotool", "mousedown", "1"); move(x + 260, y - 30, 1.6); sh("xdotool", "mouseup", "1"); time.sleep(.8)
+
+@scene("script")
+def _():
+    to(own); code = '// @name Mine\n// @match *://*.etworks.xyz/*\n\npage.css({\n    "body, body *": {font_family: "Georgia, serif"},\n    "h1": {color: "#ffcf5c", font_size: "110px"}\n})\npage.each("h1") { |h| h.text = "Hello, " + h.text }\npage.toast("Mine now")\n'
+    s = ask({"op": "save", "code": code}); print("script", s["errors"]); h = tab("https://etworks.xyz/", 4); clean(); move(1300, 500, .2)
+    with rec("script") as r:
+        time.sleep(1.6); r.mark("editor"); to(own); text(f"(() => {{ [...document.querySelectorAll('#list button')].at(-1)?.click(); }})()"); time.sleep(.2); still("script-ed"); time.sleep(1.6); click(*spot("#toggle"), .9); time.sleep(.9); r.mark("back"); to(h); time.sleep(.5); sh("xdotool", "key", "F5"); time.sleep(4)
+    ask({"op": "enable", "id": s["id"], "on": False})
+
+@scene("flash")
+def _():
+    h = tab("https://edx-x11.github.io/Thistle/flash/", 6); clean(); move(500, 800, .2)
+    with rec("flash") as r: time.sleep(.8); r.mark("press"); click(*spot("object, ruffle-object"), .9); time.sleep(9)
+
+@scene("past")
+def _():
+    h = tab(base + "past/past.html", 2); clean(); x, y = spot("#url"); move(x, y, .2); sh("xdotool", "click", "1")
+    with rec("past") as r:
+        time.sleep(.4); type_("info.cern.ch", 60); sh("xdotool", "key", "Return"); time.sleep(6); r.mark("years"); still("past-years"); print(text("[...document.querySelectorAll('#years button')].map(b => b.textContent).join()"), text("document.getElementById('msg').textContent"))
+        if text("document.querySelectorAll('#years button').length"): click(*spot("#years button"), .9); r.mark("open"); time.sleep(14)
+    still("past-page")
+
+@scene("chat")
+def _():
+    use("rainy-tower"); p2, m2 = start(2829, "--headless"); time.sleep(8); m2.js("for (let i = 0; i < 80 && !WebExtensionPolicy.getByID('thistle@etworks.xyz'); i++) await new Promise(r => setTimeout(r, 250));"); b2 = m2.js("return WebExtensionPolicy.getByID('thistle@etworks.xyz').getURL('')"); tab(b2 + "patch/patch.html", 2, m2)
+    room = "#harbour-build"; text(f"(() => {{ document.getElementById('nick').value = 'morag'; document.getElementById('room').value = '{room}'; document.querySelector('#join .main').click(); }})()", m2)
+    h = tab("https://terrain.etworks.xyz/", 4); m.js(WIN + "w.document.documentElement.style.setProperty('--x', '1'); await w.SidebarController.show('thistle_etworks_xyz-sidebar-action'); const b = w.document.getElementById('sidebar-box'); b.style.width = '560px'; b.style.maxWidth = '560px';"); time.sleep(2.5)
+    SB = "const sb = w.document.getElementById('sidebar').contentDocument.getElementById('webext-panels-browser');"
+    inside = lambda js: m.js(WIN + SB + "const {ExtensionParent} = {}; return await sb.browsingContext.currentWindowGlobal ? (async () => { const a = sb.browsingContext; return 1; })() : 0;") if False else None
+    b = m.js(WIN + "const r = w.document.getElementById('sidebar').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => v * w.devicePixelRatio)"); print("sidebar", b); still("chat0"); X0, Y0, BW, BH = b
+    clean(); globals()["SIDE"] = b
+    # fill the join form with the keyboard, as a person would
+    def key(*k): sh("xdotool", "key", *k)
+    click(X0 + BW / 2, Y0 + 262, .3); key("ctrl+a"); type_("maddie", 30); key("Tab"); key("ctrl+a"); type_(room, 30); key("Return"); time.sleep(2); still("chat1")
+    for _ in range(60):
+        n = text("document.getElementById('count').textContent", m2)
+        if n and n.startswith("2"): break
+        time.sleep(1)
+    print("in the room:", n); time.sleep(1); say2 = lambda s: text(f"(() => {{ document.getElementById('text').value = {json.dumps(s)}; document.getElementById('send').requestSubmit(); }})()", m2); bx, by = X0 + BW * .32, Y0 + BH - 42
+    with rec("chat") as r:
+        time.sleep(.6); say2("the loch looks brilliant in this"); time.sleep(1); click(bx, by, .6); type_("aye, building the harbour next", 45); key("Return"); time.sleep(1); say2("how many fence posts for a 24 square?"); time.sleep(1.2)
+        r.mark("code"); type_("/code rbiscript", 35); key("Return"); time.sleep(.5); type_("let side = 24\nprint(side * 4 - 4)", 45); time.sleep(.4); key("ctrl+Return"); time.sleep(1.2); still("chat2"); r.mark("sent"); time.sleep(.8); say2("that is so handy"); time.sleep(1.2); r.mark("weather"); click(bx, by, .5); type_("/weather", 60); key("Return"); time.sleep(3.2)
+    still("chat3"); p2.terminate()
+
+@scene("extras")
+def _():
+    use("")
+    m.js(WIN + "await w.SidebarController.show('weather_thistle_etworks_xyz-sidebar-action');"); time.sleep(6); still("weather"); m.js(WIN + "w.SidebarController.hide();")
+    h = tab(base + "feeds/feeds.html", 2); text("(() => { document.getElementById('url').value = 'https://github.com/Edx-X11/Thistle/releases.atom'; })()"); time.sleep(1); still("feeds"); h = tab(base + "chrome/chrome.html", 2); still("chrome"); h = tab(base + "welcome/welcome.html", 2); text("document.getElementById('next').click()"); time.sleep(2); clean(); still("welcome")
