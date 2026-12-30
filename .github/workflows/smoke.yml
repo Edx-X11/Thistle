@@ -19,15 +19,17 @@ jobs:
     outputs: { matrix: '${{ steps.p.outputs.matrix }}' }
     steps:
       - id: p
-        env: { WANT: '${{ inputs.systems }}' }
+        env: { WANT: '${{ inputs.systems }}', GH_TOKEN: '${{ github.token }}', RUN: '${{ inputs.run || github.run_id }}' }
         run: |
+          export HAVE="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100" --jq '.artifacts[].name' | tr '\n' ' ')"
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
           on = {"linux": "ubuntu-24.04", "windows": "windows-latest", "macos": "macos-latest", "macos-x64": "macos-15-intel", "legacy-windows": "windows-latest", "legacy-windows-x86": "windows-latest", "legacy-macos": "macos-15-intel", "legacy-linux-x86": "ubuntu-24.04"}
-          print("matrix=" + json.dumps({"include": [{"system": s, "os": on[s]} for s in os.environ["WANT"].split() if s in on]}))
+          print("matrix=" + json.dumps({"include": [{"system": s, "os": on[s]} for s in os.environ["WANT"].split() if s in on and {"built-" + s, "thistle-" + s} & set(os.environ["HAVE"].split())]}))
           PY
   try:
     needs: plan
+    if: ${{ needs.plan.outputs.matrix != '{"include": []}' }} # only what was built: a missing Mac shouldn't hold up the rest
     name: try ${{ matrix.system }}
     strategy:
       fail-fast: false
