@@ -218,7 +218,7 @@ public final class MainActivity extends Activity {
         android.graphics.drawable.GradientDrawable field = new android.graphics.drawable.GradientDrawable();
         field.setColor(getColor(R.color.panel)); field.setCornerRadius(dp(12));
         address.setBackground(field); address.setPadding(dp(14), dp(11), dp(14), dp(11));
-        address.setOnEditorActionListener((v, a, e) -> { go(address.getText().toString()); return true; });
+        address.setOnEditorActionListener((v, a, e) -> { if (e == null || e.getAction() == android.view.KeyEvent.ACTION_DOWN) go(address.getText().toString()); return true; }); // a real Enter key also reports being let go
         address.setOnFocusChangeListener((v, on) -> { if (now != null) address.setText(on ? now.url : shown(now)); if (on) address.post(address::selectAll); });
         bar.addView(address, new LinearLayout.LayoutParams(0, -2, 1));
         count = button("1", "Tabs", v -> showTabs());
@@ -257,7 +257,7 @@ public final class MainActivity extends Activity {
         String url = s.matches("(?i)https?://.*") ? s
                 : !s.contains(" ") && (Patterns.WEB_URL.matcher(s).matches() || s.startsWith("localhost")) ? "https://" + s
                 : Prefs.search(this, s);
-        address.clearFocus();
+        view.requestFocus();
         ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(address.getWindowToken(), 0);
         now.session.loadUri(url);
     }
@@ -304,7 +304,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showTabs() {
-        address.clearFocus();
+        view.requestFocus();
         ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(address.getWindowToken(), 0);
         picture(() -> {
             if (grid != null || isFinishing()) return;
@@ -445,7 +445,7 @@ public final class MainActivity extends Activity {
 
     private void back() {
         if (hideGrid()) return;
-        if (address.hasFocus()) address.clearFocus();
+        if (address.hasFocus()) view.requestFocus();
         else if (now != null && now.back) now.session.goBack();
         else if (tabs.size() > 1) close(now);
         else moveTaskToBack(true);
