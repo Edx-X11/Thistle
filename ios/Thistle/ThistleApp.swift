@@ -34,6 +34,11 @@ struct BrowserView: View {
                     .focused($typing).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.webSearch).submitLabel(.go)
                     .padding(.horizontal, 14).padding(.vertical, 10).background(Color.panel, in: RoundedRectangle(cornerRadius: 12))
                     .onSubmit { browser.go(typed) }
+                    // typing replaces the old address, as in any browser (once the whole one is in the field)
+                    .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { n in
+                        guard let f = n.object as? UITextField else { return }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { f.selectAll(nil) }
+                    }
                 Button { showTabs = true } label: { Text("\(browser.tabs.count)").monospacedDigit().frame(minWidth: 26, minHeight: 26).overlay(RoundedRectangle(cornerRadius: 6).stroke(lineWidth: 1.5)) }.accessibilityLabel("Tabs")
                 Menu {
                     Button("New tab") { browser.open(Browser.home) }
