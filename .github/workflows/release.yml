@@ -82,7 +82,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.14' }
+        with: { gradle-version: '9.6.0' }
       - name: Signing key
         env: { KEY: '${{ secrets.ANDROID_KEYSTORE_BASE64 }}' }
         run: |
