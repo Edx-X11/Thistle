@@ -6,7 +6,7 @@ final class Film: XCTestCase {
         continueAfterFailure = true
         let app = XCUIApplication(); app.launch(); sleep(6)
         let bar = app.textFields.firstMatch
-        func go(_ s: String) { bar.tap(); usleep(700_000); bar.typeText(XCUIKeyboardKey.delete.rawValue); bar.typeText(s + "\n") }
+        func go(_ s: String) { bar.tap(); usleep(700_000); bar.typeText(s + "\n") }
         func menu(_ s: String) { app.buttons["Menu"].firstMatch.tap(); sleep(1); app.buttons[s].firstMatch.tap() }
         let t0 = Date(); func mark(_ s: String) { print("MARK ios \(s) \(Date().timeIntervalSince1970)") }
         _ = t0; go("etworks.xyz"); sleep(6); mark("etworks"); shot("i0"); app.swipeUp(velocity: .slow); sleep(1); app.swipeUp(velocity: .slow); sleep(1)
