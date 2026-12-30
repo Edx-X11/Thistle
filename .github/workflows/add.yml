@@ -30,7 +30,9 @@ jobs:
       - env: { GH_TOKEN: '${{ github.token }}', V: '${{ inputs.version }}' }
         run: |
           cd files; ls -la; for f in *; do case "$f" in thistle-"$V"-*|thistle-legacy-"$V"-*) ;; *) echo "$f isn't from $V"; exit 1 ;; esac; done
-          gh release download "v$V" --repo "$GITHUB_REPOSITORY" -p SHA256SUMS -D ../old
+          mkdir ../old; touch ../old/SHA256SUMS # the first files to be ready can start the release
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then gh release download "v$V" --repo "$GITHUB_REPOSITORY" -p SHA256SUMS -D ../old --clobber
+          else gh release create "v$V" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Thistle $V" --notes "Thistle $V"; fi
           sha256sum * > ../new; { grep -vFf <(ls) ../old/SHA256SUMS || true; cat ../new; } | sort -k2 > SHA256SUMS
           gh release upload "v$V" * --repo "$GITHUB_REPOSITORY" --clobber
           mkdir ../names; gh release view "v$V" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | while read -r n; do touch "../names/$n"; done
