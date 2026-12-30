@@ -5,7 +5,7 @@ val parts = thistle.split(".").map(String::toInt)
 val bundled = layout.buildDirectory.dir("thistle-assets")
 
 // the same extensions as the desktop browser
-val extensions = tasks.register<Sync>("extensions") {
+val bundle = tasks.register<Sync>("bundleThistle") {
     from(rootProject.file("../extension")) { into("thistle") }
     from(rootProject.file("../weather")) { into("weather") }
     into(bundled)
@@ -34,6 +34,6 @@ android {
     buildTypes { release { isMinifyEnabled = false; signingConfig = signingConfigs.getByName(if (store != null) "release" else "debug") } }
     packaging { jniLibs { useLegacyPackaging = true } }
 }
-tasks.configureEach { if ((name.startsWith("merge") && name.endsWith("Assets")) || name.contains("lint", ignoreCase = true)) dependsOn(extensions) }
+tasks.configureEach { if ((name.startsWith("merge") && name.endsWith("Assets")) || name.contains("lint", ignoreCase = true)) dependsOn(bundle) }
 
 dependencies { implementation("org.mozilla.geckoview:geckoview:[162.0,)") } // the newest release: security fixes come with every build
