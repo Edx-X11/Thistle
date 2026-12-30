@@ -64,7 +64,7 @@ def _():
     fresh()
     h = tab(base + "past/past.html", 2); clean(); x, y = spot("#url"); move(x, y, .2); sh("xdotool", "click", "1")
     with rec("past") as r:
-        time.sleep(.4); type_("info.cern.ch/hypertext/WWW/TheProject.html", 40); sh("xdotool", "key", "Return"); time.sleep(6); r.mark("years"); still("past-years"); print(text("[...document.querySelectorAll('#years button')].map(b => b.textContent).join()"), text("document.getElementById('msg').textContent"))
+        time.sleep(.4); type_("www.wikipedia.com", 40); sh("xdotool", "key", "Return"); time.sleep(6); r.mark("years"); still("past-years"); print(text("[...document.querySelectorAll('#years button')].map(b => b.textContent).join()"), text("document.getElementById('msg').textContent"))
         if text("document.querySelectorAll('#years button').length"): click(*spot("#years button"), .9); r.mark("open"); time.sleep(14)
     still("past-page")
 
@@ -88,7 +88,7 @@ def _():
     print("in the room:", n); time.sleep(1); say2 = lambda s: text(f"(() => {{ document.getElementById('text').value = {json.dumps(s)}; document.getElementById('send').requestSubmit(); }})()", m2); bx, by = X0 + BW * .32, Y0 + BH - 42
     with rec("chat") as r:
         time.sleep(.6); say2("the loch looks brilliant in this"); time.sleep(1); click(bx, by, .6); type_("aye, building the harbour next", 45); key("Return"); time.sleep(1); say2("how many fence posts for a 24 square?"); time.sleep(1.2)
-        r.mark("code"); type_("/code rbiscript", 35); key("Return"); time.sleep(.5); type_("let side = 24\nprint(side * 4 - 4)", 45); time.sleep(.4); key("ctrl+Return"); time.sleep(1.2); still("chat2"); r.mark("sent"); time.sleep(.8); say2("that is so handy"); time.sleep(1.2); r.mark("weather"); click(bx, by, .5); type_("/weather", 60); key("Return"); time.sleep(3.2)
+        r.mark("code"); type_("/code rbiscript", 35); key("Return"); time.sleep(.5); type_("let side = 24\nprint(side * 4 - 4)", 45); time.sleep(.4); key("ctrl+Return"); time.sleep(1.2); still("chat2"); r.mark("sent"); click(961, 460, .8); time.sleep(1.4); r.mark("ran"); still("chat2b"); say2("that is so handy"); time.sleep(1.2); r.mark("weather"); click(bx, by, .5); type_("/weather", 60); key("Return"); time.sleep(3.2)
     still("chat3"); p2.terminate()
 
 @scene("extras")
