@@ -79,7 +79,17 @@ def themes():
     swap("toolkit/mozapps/extensions/internal/XPIInstall." + ("jsm" if LEGACY else "sys.mjs"), THEME_FIX)
     if LEGACY: swap("browser/themes/BuiltInThemes.sys.mjs", ("`resource://builtin-themes/${activeBuiltInTheme.path}`", "activeBuiltInTheme.path"))  # a slip in 115: the path is already whole
 
+NAME_FIX = ('''      icon_label = gNavigatorBundle.getFormattedString(
+        "identity.extension.label",
+        [extensionName]
+      );
+''', '''      // Thistle's own pages are the browser's, not an add-on's
+      icon_label = this._pageExtensionPolicy.id.endsWith("@thistle.etworks.xyz") || this._pageExtensionPolicy.id === "thistle@etworks.xyz"
+        ? "Thistle"
+        : gNavigatorBundle.getFormattedString("identity.extension.label", [extensionName]);
+''')
 def extensions():
+    swap("browser/base/content/browser-siteIdentity.js", NAME_FIX)
     # Unsigned add-ons stay blocked, apart from the exact files chrome/api.js converted after the person said yes
     swap("toolkit/mozapps/extensions/internal/XPIInstall." + ("jsm" if LEGACY else "sys.mjs"), ("    return this.verifySignedStateForRoot(addonId, root);\n", '''    let checked = await this.verifySignedStateForRoot(addonId, root);
     if (

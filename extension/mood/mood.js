@@ -84,7 +84,10 @@ const Mood = (() => {
     'mood-quiet': async m => { await L.set({ 'mood.quiet': !!m.on }); await lead(wearing.get(front)); },
     'mood-add': m => put(m.kind === 'sound' ? 'sound' : 'pic', m.name, m.data), 'mood-file': m => file(m.kind === 'sound' ? 'sound' : 'pic', m.id),
     'mood-remove': async m => { const k = m.kind === 'sound' ? 'sound' : 'pic'; await L.set({ [`mood.${k}s`]: (await get(`mood.${k}s`, [])).filter(x => x.id !== m.id) }); await L.remove(`mood.${k}.${m.id}`); if (has) await all(true); },
-    home: async () => { const on = wearing.get(front), r = on && on.r; return r ? { name: on.name, picture: r.picture && r.picture.id ? { url: await file('pic', r.picture.id) } : r.picture, colors: r.colors, effect: r.effect, greeting: r.greeting, dim: r.dim, shortcuts: r.shortcuts } : null; },
+    // a new tab shows the mood of the workspace it lives in, which isn't always the one in front
+    home: async (_, from) => { const t = from && from.tab, w = has && t ? t.windowId : front, sp = has && t && browser.sessions && await browser.sessions.getTabValue(t.id, 'space').catch(() => '') || await spaceNow(w); let on = wearing.get(w);
+      if (has) { const id = (await get('mood.spaces', {}))[sp], m = id && (await list()).find(x => x.id === id); if (!m) return null; if (!on || on.key !== m.id + m.saved) on = { name: m.name, r: await run(m.code) }; }
+      const r = on && on.r; return r ? { name: on.name, picture: r.picture && r.picture.id ? { url: await file('pic', r.picture.id) } : r.picture, colors: r.colors, effect: r.effect, greeting: r.greeting, dim: r.dim, shortcuts: r.shortcuts } : null; },
     'mood-state': async () => ({ sound: MoodSound.playing(), audio: MoodSound.state(), wearing: (wearing.get(front) || {}).name || '' }),
   } };
 })();

@@ -53,7 +53,7 @@ async function answer(m, from) {
   if (inPage) throw new Error('Not from a web page.'); // the rest is for Thistle's own pages
   if (Object.hasOwn(Vault.ops, m.op)) return Vault.ops[m.op](m);
   if (Object.hasOwn(Desk.ops, m.op)) return Desk.ops[m.op](m);
-  if (Object.hasOwn(Mood.ops, m.op)) return Mood.ops[m.op](m);
+  if (Object.hasOwn(Mood.ops, m.op)) return Mood.ops[m.op](m, from);
   if (Object.hasOwn(Past.ops, m.op)) return Past.ops[m.op](m);
   switch (m.op) {
     case 'scripts': return scripts;
