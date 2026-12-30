@@ -5,6 +5,7 @@ android/.gradle/
 android/build/
 android/app/build/
 firefox/
+firefox-legacy/
 __pycache__/
 *.pyc
 node_modules/

@@ -3,7 +3,7 @@
 SDK headers (Mozilla's get_vs.py) and the Windows App SDK's DLLs. Addresses and checksums come from Firefox's source.
 Prints the settings for the build. Needs msitools and unzip."""
 import hashlib, os, pathlib, re, subprocess, sys, tempfile, urllib.request
-FX = pathlib.Path(__file__).resolve().parent.parent / "firefox"
+FX = pathlib.Path(__file__).resolve().parent.parent / ("firefox-legacy" if "--legacy" in sys.argv else "firefox")
 HOME = pathlib.Path.home() / ".mozbuild"
 note = lambda *a: print(*a, file=sys.stderr, flush=True)
 
@@ -13,6 +13,8 @@ if not (vs / "overlay.yaml").exists():
     note("Visual C++ and the Windows SDK, from", yaml.name)
     r = subprocess.run([sys.executable, "mach", "--no-interactive", "python", "--virtualenv", "build", "taskcluster/scripts/misc/get_vs.py", yaml.relative_to(FX), vs], cwd=FX, capture_output=True, text=True)
     if r.returncode: sys.exit((r.stdout + r.stderr)[-4000:])
+
+if "--legacy" in sys.argv: sys.exit(print(f"WINSYSROOT={vs}"))  # Firefox 115 doesn't use the App SDK
 
 app = HOME / "winappsdk"
 if not app.exists():

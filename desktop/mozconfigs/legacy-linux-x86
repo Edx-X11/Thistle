@@ -1,0 +1,5 @@
+. "$topsrcdir/thistle/common"
+# Thistle Legacy, on Firefox 115: 32-bit Linux, which newer Firefox no longer has
+ac_add_options --target=i686-pc-linux-gnu
+ac_add_options --enable-default-toolkit=cairo-gtk3-x11-wayland
+ac_add_options --enable-bootstrap

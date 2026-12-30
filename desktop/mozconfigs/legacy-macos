@@ -1,0 +1,5 @@
+. "$topsrcdir/thistle/common"
+# Thistle Legacy, on Firefox 115: Intel Macs from macOS 10.12. Built on Linux with the SDK Mozilla used
+ac_add_options --target=x86_64-apple-darwin
+ac_add_options --with-macos-sdk=$HOME/.mozbuild/MacOSX.sdk
+ac_add_options --enable-bootstrap

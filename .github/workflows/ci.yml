@@ -40,6 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/thistle.py fetch && python3 tools/thistle.py apply
+      - run: python3 tools/thistle.py fetch --legacy && python3 tools/thistle.py apply --legacy
   android:
     name: Android builds
     runs-on: ubuntu-latest

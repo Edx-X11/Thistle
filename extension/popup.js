@@ -24,3 +24,6 @@ ask({ op: 'vault-here' }).then(l => {
   $('logins').replaceChildren(...l.slice(0, 6).map(e => btn(`Fill ${e.user || e.name}`, false, async () => { $('filled').textContent = SAID[await ask({ op: 'vault-fill', id: e.id }).catch(() => 'none')] || "That login isn't for this site."; })),
     btn("Save this page's login", false, async () => { const g = await ask({ op: 'vault-grab' }).catch(() => null); $('filled').textContent = g ? `${g.updated ? 'Updated' : 'Saved'} ${g.name}.` : 'Type your password on the page first, then press this.'; }));
 });
+
+// Thistle Legacy runs on an older Firefox, so say what that means
+if (browser.runtime.getBrowserInfo) browser.runtime.getBrowserInfo().then(i => { if (parseInt(i.version) < 116) { $('legacy').hidden = false; $('legacy').textContent = 'Thistle Legacy, for older computers. Mozilla plans to stop fixing the engine it uses in March 2027. After that it gets riskier to go online with.'; } });

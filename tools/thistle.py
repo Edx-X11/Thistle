@@ -7,6 +7,10 @@
     python3 tools/thistle.py latest           prints the newest release of this Firefox line, for the update check
     python3 tools/thistle.py update           moves to that release and raises Thistle's own version
 
+Add --legacy to any of these for Thistle Legacy, which is the same browser on the Firefox line Mozilla still patches
+for Windows 7 to 8.1 and macOS 10.12 to 10.14. It gets its own source folder, ./firefox-legacy, needs Python 3.11 or
+older, and builds windows, windows-x86, macos and linux-x86.
+
 Every change checks that the text it replaces is there exactly once, so a new Firefox that moved something stops
 the build with a clear message instead of making a half-changed browser.
 """
@@ -14,7 +18,9 @@ import json, os, pathlib, re, shutil, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 C = json.loads((ROOT / "thistle.json").read_text(encoding="utf-8"))
 VERSION = (ROOT / "VERSION").read_text().strip()
-FX = pathlib.Path(os.environ.get("THISTLE_SRC", ROOT / "firefox")).resolve()
+LEGACY = "--legacy" in sys.argv
+LINE = C["legacy" if LEGACY else "firefox"]
+FX = pathlib.Path(os.environ.get("THISTLE_SRC", ROOT / ("firefox-legacy" if LEGACY else "firefox"))).resolve()
 ROSE, DAWN = "rose@thistle.etworks.xyz", "dawn@thistle.etworks.xyz"
 
 def run(*a, **k): print("$", *a, flush=True); subprocess.run([str(x) for x in a], check=True, **k)
@@ -31,14 +37,14 @@ def stamp(f): m = json.loads(f.read_text(encoding="utf-8")); m["version"] = VERS
 
 def fetch():
     if (FX / "mach").exists(): return print("already have", FX)
-    run("git", "clone", "--depth", "1", "--branch", C["firefox"]["tag"], C["firefox"]["repo"], FX)
+    run("git", "clone", "--depth", "1", "--branch", LINE["tag"], LINE["repo"], FX)
 
 def branding():
     b = FX / "browser/branding/thistle"
     if b.exists(): shutil.rmtree(b)
-    shutil.copytree(FX / "browser/branding/unofficial", b); tree(ROOT / "desktop/branding", b); (b / "Assets.car").unlink()
+    shutil.copytree(FX / "browser/branding/unofficial", b); tree(ROOT / "desktop/branding", b); (b / "Assets.car").unlink(missing_ok=True)
     p, n, v, site = "browser/branding/thistle/", C["name"], C["vendor"], C["site"]
-    swap(p + "configure.sh", ("MOZ_APP_DISPLAYNAME=Nightly", f"MOZ_APP_DISPLAYNAME={n}"), ("MOZ_MACBUNDLE_ID=nightlyunofficial", f"MOZ_MACBUNDLE_ID={C['slug']}"))
+    swap(p + "configure.sh", ("MOZ_APP_DISPLAYNAME=Nightly", f"MOZ_APP_DISPLAYNAME={n}"), *([] if LEGACY else [("MOZ_MACBUNDLE_ID=nightlyunofficial", f"MOZ_MACBUNDLE_ID={C['slug']}")]))
     for f in ("brand.ftl", "brand.properties"):
         q = b / "locales/en-US" / f; s = q.read_text(encoding="utf-8")
         s = s.replace("Nightly\n", n + "\n").replace("-brand-product-name = Firefox", f"-brand-product-name = {n}").replace("-vendor-short-name = Mozilla", f"-vendor-short-name = {v}"); q.write_text(s, encoding="utf-8")
@@ -49,6 +55,10 @@ def branding():
     for f in ("firefox", "private_browsing"):
         swap(p + f + ".VisualElementsManifest.xml", ("#14171a" if f == "firefox" else next(iter(re.findall(r"BackgroundColor='(#\w+)'", (b / (f + ".VisualElementsManifest.xml")).read_text()))), "#160c12"))
     q = b / "content/aboutDialog.css"; q.write_text(q.read_text(encoding="utf-8").replace("#130829", "#160c12").replace("hsla(235, 43%, 10%, 0.5)", "#24131b"), encoding="utf-8")
+    if LEGACY:
+        swap("browser/confvars.sh", ("MOZ_APP_VENDOR=Mozilla\n", f"MOZ_APP_VENDOR={v}\n"), ('if ! test "$HAVE_64BIT_BUILD"; then', "if false; then # Thistle has no stub installer"))
+        swap("browser/installer/package-manifest.in", ("@RESPATH@/browser/features/*\n", "@RESPATH@/browser/features/*\n@RESPATH@/distribution/*\n"))
+        return swap("browser/moz.configure", ('imply_option("MOZ_SERVICES_HEALTHREPORT", True)\n', ""), ('imply_option("MOZ_NORMANDY", True)\n', ""))
     # the new-style mac icon file still holds Nightly's icon, so macOS uses firefox.icns instead
     swap("browser/app/Makefile.in", ("\tcp -RL $(topsrcdir)/$(MOZ_BRANDING_DIRECTORY)/Assets.car '$(dist_dest)/Contents/Resources/Assets.car'\n", ""))
     swap("browser/app/macbuild/Contents/Info.plist.in", ("\t<key>CFBundleIconName</key>\n\t<string>AppIcon</string>\n", ""))
@@ -59,8 +69,12 @@ def themes():
     for n in ("rose", "dawn"):
         tree(ROOT / "desktop/themes" / n, FX / "browser/themes/addons" / n)
         stamp(FX / "browser/themes/addons" / n / "manifest.json")
-    swap("browser/themes/addons/jar.mn", ("  content/builtin-themes/dark/preview.svg ", "".join(f"  content/builtin-themes/{n}/{f}  ({n}/{f})\n" for n in ("rose", "dawn") for f in ("manifest.json", "preview.svg", "icon.svg")) + "\n  content/builtin-themes/dark/preview.svg "))
+    DARK = "  content/builtin-themes/dark                      (dark/*.svg)" if LEGACY else "  content/builtin-themes/dark/preview.svg "
+    swap("browser/themes/addons/jar.mn", (DARK, "".join(f"  content/builtin-themes/{n}/{f}  ({n}/{f})\n" for n in ("rose", "dawn") for f in ("manifest.json", "preview.svg", "icon.svg")) + "\n" + DARK))
     swap("browser/themes/BuiltInThemeConfig.sys.mjs", ("export const BuiltInThemeConfig = new Map([\n", "export const BuiltInThemeConfig = new Map([\n" + "".join(f'  ["{i}", {{ version: "{VERSION}", path: "resource://builtin-themes/{n}/" }}],\n' for n, i in (("rose", ROSE), ("dawn", DAWN)))))
+
+    # Firefox lets its default theme take over on a first start unless the chosen one is Mozilla's, whichever loads first
+    swap("toolkit/mozapps/extensions/internal/XPIInstall." + ("jsm" if LEGACY else "sys.mjs"), ('(!lastSelectedTheme.endsWith("@mozilla.org") &&', '(!/@(mozilla\\.org|thistle\\.etworks\\.xyz)$/.test(lastSelectedTheme) &&'))
 
 def extensions():
     dirs = {"thistle": ROOT / "extension", "thistle-weather": ROOT / "weather"}
@@ -69,44 +83,56 @@ def extensions():
         if d.exists(): shutil.rmtree(d)
         tree(src, d)
         if name == "thistle": stamp(d / "manifest.json")
+        if LEGACY:  # this Firefox takes built-in extensions as folders named by their ID
+            f = d / "manifest.json"; m = json.loads(f.read_text(encoding="utf-8")); g = m["browser_specific_settings"]["gecko"]; g["strict_min_version"] = "115.0"; g.pop("data_collection_permissions", None); f.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+            by = {}
+            for q in sorted(p for p in d.rglob("*") if p.is_file()): by.setdefault(q.relative_to(d).parent.as_posix(), []).append(q.relative_to(d).as_posix())
+            (d / "moz.build").write_text("".join(f'FINAL_TARGET_FILES.features["{g["id"]}"]' + "".join(f'["{x}"]' for x in k.split("/") if x != ".") + f" += {json.dumps(sorted(v, key=str.lower), indent=4)}\n" for k, v in by.items()), encoding="utf-8")
+            continue
         files = sorted(p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_file())
         (d / "jar.mn").write_text("browser.jar:\n" + "".join(f"    builtin-addons/{name}/{f} ({f})\n" for f in files), encoding="utf-8")
         (d / "moz.build").write_text('JAR_MANIFESTS += ["jar.mn"]\n', encoding="utf-8")
-    swap("browser/extensions/moz.build", ('    "newtab",\n]', '    "newtab",\n' + "".join(f'    "{n}",\n' for n in dirs) + "]"))
+    last = '    "search-detection",\n' if LEGACY else '    "newtab",\n'
+    swap("browser/extensions/moz.build", (last + "]", last + "".join(f'    "{n}",\n' for n in dirs) + "]"))
 
 def defaults():
     f = FX / "browser/app/profile/firefox.js"; s = f.read_text(encoding="utf-8"); f.write_text(s + (ROOT / "desktop/thistle.js").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
-    d = FX / "browser/app/distribution"; shutil.copy(ROOT / "desktop/policies.json", d / "policies.json")
-    swap("browser/app/distribution/moz.build", ('if CONFIG["BUILT_BY_MOZILLA"]:\n    FINAL_TARGET_FILES.distribution += [\n        "distribution.ini",\n    ]', 'FINAL_TARGET_FILES.distribution += ["policies.json"]'))
+    d = FX / "browser/app/distribution"; d.mkdir(exist_ok=True); shutil.copy(ROOT / "desktop/policies.json", d / "policies.json")
+    if LEGACY: q = FX / "browser/app/moz.build"; q.write_text(q.read_text(encoding="utf-8") + '\nFINAL_TARGET_FILES.distribution += ["distribution/policies.json"]\n', encoding="utf-8")
+    else: swap("browser/app/distribution/moz.build", ('if CONFIG["BUILT_BY_MOZILLA"]:\n    FINAL_TARGET_FILES.distribution += [\n        "distribution.ini",\n    ]', 'FINAL_TARGET_FILES.distribution += ["policies.json"]'))
     tree(ROOT / "desktop/mozconfigs", FX / "thistle")
-    (FX / "browser/config/version_display.txt").write_text(VERSION + "\n")
+    (FX / "browser/config/version_display.txt").write_text(VERSION + ("-legacy" if LEGACY else "") + "\n")
 
 def apply():
     mark = FX / "thistle/.applied"
-    if mark.exists(): sys.exit("Thistle is already in this source. For a clean start: git -C firefox checkout . && git -C firefox clean -fd")
+    if mark.exists(): sys.exit("Thistle is already in this source. For a clean start: git -C {0} checkout . && git -C {0} clean -fd".format(FX.name))
     branding(); themes(); extensions(); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
 
 def build(system):
-    if system not in ("linux", "windows", "macos", "freebsd"): sys.exit("build what? linux, windows, macos or freebsd")
+    can = ("windows", "windows-x86", "macos", "linux-x86") if LEGACY else ("linux", "windows", "macos", "freebsd")
+    if system not in can: sys.exit("build what? " + ", ".join(can))
+    if LEGACY: system = "legacy-" + system
     env = {**os.environ, "MOZCONFIG": str(FX / "thistle" / system), "MOZ_NOSPAM": "1"}; mach = [sys.executable, FX / "mach"]
     run(*mach, "build", cwd=FX, env=env); run(*mach, "package", cwd=FX, env=env)
 
-def latest(): print(newest())
+def latest(): print(newest(LINE))
 def update():
-    """Moves thistle.json to the newest security release of this Firefox line, and Thistle's version up one."""
-    t = newest()
-    if t == C["firefox"]["tag"]: return print("up to date")
-    old, C["firefox"]["tag"] = C["firefox"]["tag"], t
+    """Moves thistle.json to the newest security release of each Firefox line, and Thistle's version up one."""
+    moved = []
+    for k in ("firefox", "legacy"):
+        t = newest(C[k])
+        if t != C[k]["tag"]: moved.append(f"{C[k]['tag']} -> {t}"); C[k]["tag"] = t
+    if not moved: return print("up to date")
     v = [int(x) for x in VERSION.split(".")]; v[-1] += 1
     (ROOT / "thistle.json").write_text(json.dumps(C, indent=2) + "\n", encoding="utf-8"); (ROOT / "VERSION").write_text(".".join(map(str, v)) + "\n")
-    print(f"{old} -> {t}")
-def newest():
-    out = subprocess.run(["git", "ls-remote", "--tags", C["firefox"]["repo"], f"FIREFOX_{C['firefox']['line']}_*esr_RELEASE"], check=True, capture_output=True, text=True).stdout
+    print("\n".join(moved))
+def newest(line):
+    out = subprocess.run(["git", "ls-remote", "--tags", line["repo"], f"FIREFOX_{line['line']}_*esr_RELEASE"], check=True, capture_output=True, text=True).stdout
     tags = {t for t in re.findall(r"refs/tags/(FIREFOX_[\d_]+esr_RELEASE)", out)}
     return max(tags, key=lambda t: [int(x) for x in re.findall(r"\d+", t)])
 
 if __name__ == "__main__":
-    a = sys.argv[1:]; cmds = {"fetch": fetch, "apply": apply, "latest": latest, "update": update}
+    a = [x for x in sys.argv[1:] if x != "--legacy"]; cmds = {"fetch": fetch, "apply": apply, "latest": latest, "update": update}
     if a[:1] == ["build"]: build(a[1] if len(a) > 1 else "")
     elif a and a[0] in cmds: cmds[a[0]]()
     else: sys.exit(__doc__)

@@ -16,9 +16,9 @@ jobs:
         run: |
           python3 tools/thistle.py update | tee what.txt
           git diff --quiet && exit 0
-          tag=$(python3 -c "import json;print(json.load(open('thistle.json'))['firefox']['tag'])"); b="firefox/$tag"
+          v=$(cat VERSION); b="firefox/$(python3 -c "import json;c=json.load(open('thistle.json'));print(c['firefox']['tag'].split('_',1)[1]+'-'+c['legacy']['tag'].split('_',1)[1])")"
           git ls-remote --exit-code origin "refs/heads/$b" && exit 0
-          python3 tools/thistle.py fetch && python3 tools/thistle.py apply
+          for l in "" --legacy; do python3 tools/thistle.py fetch $l && python3 tools/thistle.py apply $l; done
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$b" && git add thistle.json VERSION && git commit -m "Firefox security update: $(cat what.txt)" && git push origin "$b"
-          gh pr create --title "Firefox security update: $tag" --body "Mozilla released $tag. Thistle's changes fit it. Merging this builds and releases Thistle $(cat VERSION)."
+          gh pr create --title "Firefox security update: Thistle $v" --body "Mozilla released: $(cat what.txt). Thistle's changes fit. Merging this builds and releases Thistle $v, Legacy included."

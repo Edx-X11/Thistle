@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       release: { description: Publish a release, type: boolean, default: false }
-      systems: { description: 'Desktop systems to build', type: string, default: 'linux windows macos' }
+      systems: { description: 'Desktop systems to build', type: string, default: 'linux windows macos legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }
       freebsd: { description: Try the FreeBSD build as well, type: boolean, default: false }
 permissions:
   contents: read
@@ -31,12 +31,17 @@ jobs:
             [ "$at" = "$GITHUB_SHA" ] || { echo "$t is already used by $at: put a new number in VERSION"; exit 1; }
           else gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$t" -f sha="$GITHUB_SHA"; fi
       - id: p
-        env: { WANT: "${{ inputs.systems || 'linux windows macos' }}" }
+        env: { WANT: "${{ inputs.systems || 'linux windows macos legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }}" }
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
           on = {"linux": "ubuntu-24.04", "windows": "ubuntu-24.04", "macos": "macos-latest"}
-          print("matrix=" + json.dumps({"include": [{"system": s, "os": on[s]} for s in os.environ["WANT"].split() if s in on]}))
+          # Legacy builds with Firefox 115's own, older tools, all of them on Linux
+          rust = {"legacy-windows": "x86_64-pc-windows-msvc", "legacy-windows-x86": "i686-pc-windows-msvc", "legacy-macos": "x86_64-apple-darwin", "legacy-linux-x86": "i686-unknown-linux-gnu"}
+          def one(s):
+              if s in rust: return {"system": s, "os": "ubuntu-22.04", "python": "3.11", "legacy": "--legacy", "src": "firefox-legacy", "target": rust[s], "name": s.removeprefix("legacy-")}
+              return {"system": s, "os": on[s], "python": "3.12", "legacy": "", "src": "firefox", "target": "", "name": s}
+          print("matrix=" + json.dumps({"include": [one(s) for s in os.environ["WANT"].split() if s in on or s in rust]}))
           PY
   desktop:
     needs: plan
@@ -56,31 +61,39 @@ jobs:
           sudo fallocate -l 8G /mnt/more.swap && sudo chmod 600 /mnt/more.swap && sudo mkswap /mnt/more.swap && sudo swapon /mnt/more.swap || true
           df -h /
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - run: python3 tools/thistle.py fetch && python3 tools/thistle.py apply
+        with: { python-version: '${{ matrix.python }}' }
+      - run: python3 tools/thistle.py fetch ${{ matrix.legacy }} && python3 tools/thistle.py apply ${{ matrix.legacy }}
       - name: Mozilla's build tools
-        working-directory: firefox
+        working-directory: ${{ matrix.src }}
         run: |
           python3 mach --no-interactive bootstrap --application-choice browser
+          if [ -n "${{ matrix.legacy }}" ]; then rustup toolchain install 1.69.0 --profile minimal -t ${{ matrix.target }} && rustup default 1.69.0; fi
           [ "${{ matrix.system }}" != windows ] || rustup target add x86_64-pc-windows-msvc
       - name: Windows headers and libraries, from Microsoft
-        if: matrix.system == 'windows'
+        if: startsWith(matrix.name, 'windows')
         run: |
           set -o pipefail
           sudo apt-get update -q && sudo apt-get install -qy msitools unzip wine wine64
-          python3 tools/windows_sdk.py | tee -a "$GITHUB_ENV"
+          python3 tools/windows_sdk.py ${{ matrix.legacy }} | tee -a "$GITHUB_ENV"
+      - name: macOS SDK, from Apple
+        if: matrix.system == 'legacy-macos'
+        run: python3 tools/mac_sdk.py
       - name: Build
         run: |
           export PATH="$HOME/.cargo/bin:$PATH"
           export PATH="$(rustc --print sysroot)/bin:$PATH" # the compiler itself, not a rustup wrapper
-          python3 tools/thistle.py build ${{ matrix.system }}
+          python3 tools/thistle.py build ${{ matrix.name }} ${{ matrix.legacy }}
       - name: Collect
         run: |
-          mkdir out && v="$(cat VERSION)" && d=firefox/obj-thistle/dist && ls -la $d
+          mkdir out && v="$(cat VERSION)" && d=${{ matrix.src }}/obj-thistle/dist && ls -la $d
           case ${{ matrix.system }} in
             linux) cp $d/thistle-*.tar.* "out/thistle-$v-linux-x86_64.tar.$(ls $d/thistle-*.tar.* | head -1 | sed 's/.*\.tar\.//')" ;;
             windows) cp $d/thistle-*.installer.exe "out/thistle-$v-windows-x64-setup.exe"; cp $d/thistle-*.win64.zip "out/thistle-$v-windows-x64.zip" ;;
             macos) cp $d/thistle-*.dmg "out/thistle-$v-macos-arm64.dmg" ;;
+            legacy-windows*) a=x64; w=win64; [ ${{ matrix.name }} = windows ] || { a=x86; w=win32; }
+              cp $d/thistle-*.installer.exe "out/thistle-legacy-$v-windows-$a-setup.exe"; cp $d/thistle-*.$w.zip "out/thistle-legacy-$v-windows-$a.zip" ;;
+            legacy-macos) cp $d/thistle-*.dmg "out/thistle-legacy-$v-macos-x64.dmg" ;;
+            legacy-linux-x86) cp $d/thistle-*.tar.bz2 "out/thistle-legacy-$v-linux-x86.tar.bz2" ;;
           esac
       - uses: actions/upload-artifact@v4
         with: { name: 'built-${{ matrix.system }}', path: out, if-no-files-found: error, overwrite: true }
@@ -88,7 +101,7 @@ jobs:
     needs: desktop
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/smoke.yml
-    with: { systems: "${{ inputs.systems || 'linux windows macos' }}" }
+    with: { systems: "${{ inputs.systems || 'linux windows macos legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }}" }
     permissions: { contents: read, actions: read }
   freebsd:
     if: inputs.freebsd

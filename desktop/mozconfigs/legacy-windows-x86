@@ -1,0 +1,6 @@
+. "$topsrcdir/thistle/common"
+# Thistle Legacy, on Firefox 115. Its Windows starts on 32-bit Windows 7
+ac_add_options --target=i686-pc-windows-msvc
+ac_add_options --disable-default-browser-agent
+ac_add_options --disable-maintenance-service
+ac_add_options --enable-bootstrap

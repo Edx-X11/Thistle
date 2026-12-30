@@ -4,5 +4,15 @@
   "vendor": "RBIndustries",
   "id": "xyz.etworks.thistle",
   "site": "https://github.com/Edx-X11/Thistle",
-  "firefox": { "repo": "https://github.com/mozilla-firefox/firefox", "tag": "FIREFOX_153_9_0esr_RELEASE", "line": "153" }
+  "firefox": {
+    "repo": "https://github.com/mozilla-firefox/firefox",
+    "tag": "FIREFOX_153_9_0esr_RELEASE",
+    "line": "153"
+  },
+  "legacy": {
+    "repo": "https://github.com/mozilla-firefox/firefox",
+    "tag": "FIREFOX_115_47_0esr_RELEASE",
+    "line": "115",
+    "until": "March 2027"
+  }
 }
