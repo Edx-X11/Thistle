@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id), ask = m => browser.runtime.sendMessage(m);
 const go = url => () => browser.tabs.create({ url: browser.runtime.getURL(url) }).then(() => close());
 $('scripts').onclick = go('scripts/scripts.html'); $('feeds').onclick = go('feeds/feeds.html');
+$('chrome').hidden = !browser.thistleChrome; $('chrome').onclick = go('chrome/chrome.html');
 $('patch').onclick = () => { if (browser.sidebarAction && browser.sidebarAction.open) { browser.sidebarAction.open(); close(); } else go('patch/patch.html')(); };
 ask({ op: 'scripts' }).then(l => { const n = l.filter(s => s.enabled).length; if (l.length) $('n').textContent = `${n} of ${l.length} on`; });
 const LEVELS = { light: ['Light', 'Blocks known trackers in private windows only. For when a site refuses to work.'], balanced: ['Balanced', 'Blocks trackers everywhere and keeps each site\u2019s cookies to itself.'], strict: ['Strict', 'Also makes you harder to fingerprint. Some sites break, and pages see your time zone as UTC.'] };

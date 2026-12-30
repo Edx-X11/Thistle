@@ -23,6 +23,9 @@ LINE = C["legacy" if LEGACY else "firefox"]
 FX = pathlib.Path(os.environ.get("THISTLE_SRC", ROOT / ("firefox-legacy" if LEGACY else "firefox"))).resolve()
 ROSE, DAWN = "rose@thistle.etworks.xyz", "dawn@thistle.etworks.xyz"
 
+# Firefox lets its default theme take over on a first start unless the chosen one is Mozilla's, whichever loads first
+THEME_FIX = ('(!lastSelectedTheme.endsWith("@mozilla.org") &&', '(!/@(mozilla\\.org|thistle\\.etworks\\.xyz)$/.test(lastSelectedTheme) &&')
+
 def run(*a, **k): print("$", *a, flush=True); subprocess.run([str(x) for x in a], check=True, **k)
 def swap(path, *pairs):
     f = FX / path; s = f.read_text(encoding="utf-8")
@@ -73,16 +76,35 @@ def themes():
     swap("browser/themes/addons/jar.mn", (DARK, "".join(f"  content/builtin-themes/{n}/{f}  ({n}/{f})\n" for n in ("rose", "dawn") for f in ("manifest.json", "preview.svg", "icon.svg")) + "\n" + DARK))
     swap("browser/themes/BuiltInThemeConfig.sys.mjs", ("export const BuiltInThemeConfig = new Map([\n", "export const BuiltInThemeConfig = new Map([\n" + "".join(f'  ["{i}", {{ version: "{VERSION}", path: "resource://builtin-themes/{n}/" }}],\n' for n, i in (("rose", ROSE), ("dawn", DAWN)))))
 
-    # Firefox lets its default theme take over on a first start unless the chosen one is Mozilla's, whichever loads first
-    swap("toolkit/mozapps/extensions/internal/XPIInstall." + ("jsm" if LEGACY else "sys.mjs"), ('(!lastSelectedTheme.endsWith("@mozilla.org") &&', '(!/@(mozilla\\.org|thistle\\.etworks\\.xyz)$/.test(lastSelectedTheme) &&'))
+    swap("toolkit/mozapps/extensions/internal/XPIInstall." + ("jsm" if LEGACY else "sys.mjs"), THEME_FIX)
 
 def extensions():
+    # Unsigned add-ons stay blocked, apart from the exact files chrome/api.js converted after the person said yes
+    swap("toolkit/mozapps/extensions/internal/XPIInstall." + ("jsm" if LEGACY else "sys.mjs"), ("    return this.verifySignedStateForRoot(addonId, root);\n", '''    let checked = await this.verifySignedStateForRoot(addonId, root);
+    if (
+      checked.signedState === AddonManager.SIGNEDSTATE_MISSING &&
+      addonId?.endsWith("@chrome.thistle.etworks.xyz") &&
+      this.file?.isFile()
+    ) {
+      try {
+        let approved = JSON.parse(Services.prefs.getStringPref("thistle.chrome.approved", "{}"))[addonId];
+        if (approved?.includes(await IOUtils.computeHexDigest(this.file.path, "sha256"))) {
+          return { signedState: AddonManager.SIGNEDSTATE_SIGNED, signedTypes: [], cert: null };
+        }
+      } catch (e) {
+        Cu.reportError(e);
+      }
+    }
+    return checked;
+'''))
     dirs = {"thistle": ROOT / "extension", "thistle-weather": ROOT / "weather"}
     for name, src in dirs.items():
         d = FX / "browser/extensions" / name
         if d.exists(): shutil.rmtree(d)
         tree(src, d)
-        if name == "thistle": stamp(d / "manifest.json")
+        if name == "thistle":
+            stamp(d / "manifest.json"); f = d / "manifest.json"; m = json.loads(f.read_text(encoding="utf-8"))
+            m["experiment_apis"] = {"thistleChrome": {"schema": "chrome/api.json", "parent": {"scopes": ["addon_parent"], "script": "chrome/api.js", "paths": [["thistleChrome"]]}}}; f.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
         if LEGACY:  # this Firefox takes built-in extensions as folders named by their ID
             f = d / "manifest.json"; m = json.loads(f.read_text(encoding="utf-8")); g = m["browser_specific_settings"]["gecko"]; g["strict_min_version"] = "115.0"; g.pop("data_collection_permissions", None); f.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
             by = {}

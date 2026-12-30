@@ -9,6 +9,7 @@ on:
     inputs:
       run: { description: Number of the Release run that built it (in its address), type: string, required: true }
       systems: { description: Systems to try, type: string, default: 'linux windows macos macos-x64 legacy-windows legacy-windows-x86 legacy-macos legacy-linux-x86' }
+      refresh: { description: Put this branch's extensions in first (Linux), type: boolean, default: false }
 permissions:
   contents: read
   actions: read
@@ -52,6 +53,7 @@ jobs:
             *windows*) unzip -q out/thistle-*.zip -d try; exe=try/thistle/thistle.exe ;;
             *macos*) hdiutil attach out/thistle-*.dmg -nobrowse -mountpoint dmg; cp -R dmg/*.app try/; exe="$(ls -d try/*.app)/Contents/MacOS/thistle" ;;
           esac
+          if [ "${{ inputs.refresh }}" = true ]; then python tests/refresh.py "$(dirname "$exe")"; fi
           ls -la "$exe"; echo "EXE=$exe" >> "$GITHUB_ENV"
       - run: python tests/smoke.py "$EXE" shots
         timeout-minutes: 15
@@ -59,4 +61,5 @@ jobs:
         if: always()
         with: { name: 'pictures-${{ matrix.system }}', path: shots, overwrite: true }
       - uses: actions/upload-artifact@v4
+        if: inputs.refresh != true
         with: { name: 'thistle-${{ matrix.system }}', path: out, overwrite: true }

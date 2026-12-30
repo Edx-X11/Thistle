@@ -83,6 +83,22 @@ try:
     n = ask({"op": "space-add", "name": "Unity"}); ask({"op": "space", "id": n["id"], "window": d["window"]}); time.sleep(1); hid = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return [w.gBrowser.tabs.length, w.gBrowser.visibleTabs.length]"); ok(hid[1] == 1 and hid[0] >= 4, "a new workspace hides the other tabs", hid); m("WebDriver:SwitchToWindow", handle=own, focus=False); ask({"op": "space", "id": "main", "window": d["window"]}); time.sleep(1); back = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return [w.gBrowser.tabs.length, w.gBrowser.visibleTabs.length]"); ok(back[1] == back[0] - 1, "going back shows them again", back)
     for path, sel in (("patch/patch.html", "#join"), ("feeds/feeds.html", "#add"), ("vault/vault.html", "#app"), ("popup.html", "#work")):
         tab(base + path); ok(text(f"!!document.querySelector('{sel}') && !document.querySelector('{sel}').hidden"), path + " opens"); m.picture(path.split("/")[-1].replace(".html", ".png"))
+    # a Chrome extension, from a file to running
+    import io, zipfile
+    z = io.BytesIO(); f = zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED)
+    f.writestr("manifest.json", json.dumps({"manifest_version": 3, "name": "Chrome Thing", "version": "1.0", "background": {"service_worker": "sw.js"}, "permissions": ["storage"], "content_scripts": [{"matches": ["http://localhost/*"], "js": ["page.js"]}]}))
+    f.writestr("sw.js", "importScripts('lib.js'); self.addEventListener('install', () => skipWaiting()); chrome.runtime.onMessage.addListener((m, s, reply) => { chrome.storage.local.set({ n: LIB }).then(() => chrome.storage.local.get('n')).then(v => reply(v.n + m)); return true; });")
+    f.writestr("lib.js", "var LIB = 'baa';"); f.writestr("page.js", "chrome.runtime.sendMessage('!', r => { document.title = 'Chrome says ' + r; });"); f.close()
+    data = base64.b64encode(z.getvalue()).decode()
+    page = tab(base + "chrome/chrome.html"); m.picture("chrome.png")
+    text(f"(() => {{ const t = new DataTransfer(); t.items.add(new File([Uint8Array.from(atob('{data}'), c => c.charCodeAt(0))], 'thing.zip')); const i = document.getElementById('file'); i.files = t.files; i.dispatchEvent(new Event('change')); }})()"); time.sleep(2)
+    ok(text("document.getElementById('name').textContent") == "Chrome Thing 1.0", "a Chrome extension converts", text("document.getElementById('msg').textContent"))
+    sneak = m.js("const {AddonManager} = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs'); const path = PathUtils.join(PathUtils.tempDir, 'sneak.xpi'); await IOUtils.write(path, Uint8Array.from(atob(args[0]), c => c.charCodeAt(0))); const i = await AddonManager.getInstallForFile(await IOUtils.getFile(path)); return i.error;", (lambda q: (lambda y: (y.writestr("manifest.json", json.dumps({"manifest_version": 2, "name": "Sneak", "version": "1", "browser_specific_settings": {"gecko": {"id": "a" * 32 + "@chrome.thistle.etworks.xyz"}}})), y.close(), base64.b64encode(q.getvalue()).decode())[2])(zipfile.ZipFile(q, "w")))(io.BytesIO())); ok(sneak not in (0, None), "an unsigned one nobody approved is still refused", sneak)
+    m("Marionette:SetContext", value="content"); text("document.getElementById('add').click()")
+    shown = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); for (let i = 0; i < 60; i++) { const n = w.PopupNotifications.panel.querySelector('popupnotification'); if (n && w.PopupNotifications.panel.state === 'open') { const t = n.getAttribute('name') || n.id; await new Promise(r => setTimeout(r, 1500)); n.button.click(); return t; } await new Promise(r => setTimeout(r, 250)); } return null"); ok(bool(shown), "Thistle asks before installing it", shown); time.sleep(3)
+    m("Marionette:SetContext", value="content"); ok("is installed" in text("document.getElementById('msg').textContent"), "it installs", text("document.getElementById('msg').textContent"))
+    tab(SITE); time.sleep(2); ok(text("document.title") == "Chrome says baa!", "its background and page parts run", text("document.title"))
+
     w = m.js("return WebExtensionPolicy.getByID('weather@thistle.etworks.xyz').getURL('panel.html')"); tab(w); time.sleep(5); ok(text("document.querySelectorAll('#places button').length") >= 1, "the weather panel loads live places", text("document.getElementById('msg').textContent")); m.picture("weather.png")
 finally:
     try: m('Marionette:SetContext', value='chrome'); m('Marionette:Quit', flags=['eForceQuit'])

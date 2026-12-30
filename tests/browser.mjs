@@ -14,6 +14,25 @@ const SHIM = `{ const L = []; const st = { get: async k => { const o = {}; const
  window.registered = []; window.browser = { storage: { local: st }, runtime: { getURL: p => location.origin + '/' + p, onMessage: { addListener: f => L.push(f) }, sendMessage: async m => structuredClone(await L[0](m, { url: window.asPage ? 'http://page/' : location.href })) }, contentScripts: { register: async o => { window.registered.push(o); return { unregister() { window.registered.splice(window.registered.indexOf(o), 1); } }; } }, tabs: { create: async () => {} }, browserAction: {} }; }`;
 const errs = p => { p.on('pageerror', e => { console.log('page error:', e.message); bad++; }); return p; };
 
+// ------------------------------------------------ Chrome extensions
+{
+  const p = errs(await b.newPage()); await p.goto(base + '/demo'); await p.addScriptTag({ url: '/chrome/convert.js' });
+  const r = await p.evaluate(async () => {
+    const C = ChromeConvert, e = new TextEncoder(), d = new TextDecoder(), out = {}, u = o => new Map(Object.entries(o).map(([k, v]) => [k, e.encode(typeof v === 'string' ? v : JSON.stringify(v))]));
+    const src = u({ 'manifest.json': '\uFEFF// made for Chrome\n' + JSON.stringify({ manifest_version: 3, name: '__MSG_appName__', default_locale: 'en', version: '1.2', key: 'x', update_url: 'https://clients2.google.com/service/update2/crx', incognito: 'split', background: { service_worker: 'js/sw.js' }, side_panel: { default_path: 'p.html' }, permissions: ['storage', 'sidePanel', 'nativeMessaging'], commands: { go: { suggested_key: { default: 'Ctrl+Shift+Y', mac: 'Search+K' } } } }), '_locales/en/messages.json': { appname: { message: 'Bähtastic // yes' } }, '_metadata/verified_contents.json': '[]', 'js/sw.js': 'importScripts("a.js", "../b.js"); chrome.offscreen.createDocument()', 'js/a.js': 'importScripts("c.js")', 'js/c.js': '1', 'b.js': '2', 'p.html': 'x'.repeat(5000) });
+    const zip = C.zip(src), k = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: Uint8Array.of(1, 0, 1), hash: 'SHA-256' }, true, ['sign']), pub = new Uint8Array(await crypto.subtle.exportKey('spki', k.publicKey));
+    const cat = (...a) => new Uint8Array(a.flatMap(x => [...x])), num = n => { const o = []; do { o.push(n & 127 | (n > 127 ? 128 : 0)); n >>= 7; } while (n); return o; }, f = (n, v) => cat(num(n * 8 + 2), num(v.length), v), le = n => [n & 255, n >> 8 & 255, n >> 16 & 255, n >> 24];
+    const raw = new Uint8Array(await crypto.subtle.digest('SHA-256', pub)).slice(0, 16), shd = f(1, raw), sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', k.privateKey, cat(e.encode('CRX3 SignedData\0'), le(shd.length), shd, zip))), head = cat(f(2, cat(f(1, pub), f(2, sig))), f(10000, shd)), crx = cat(e.encode('Cr24'), le(3), le(head.length), head, zip);
+    const got = await C.make(crx); out.info = { ...got, data: 0 }; const files = await C.unzip(new Uint8Array(got.data)); out.m = JSON.parse(d.decode(files.get('manifest.json'))); out.names = [...files.keys()]; out.big = files.get('p.html').length;
+    const bent = crx.slice(); bent[bent.length - 60] ^= 1; out.bent = await C.make(bent).then(() => 'accepted', x => x.message); out.other = await C.make(crx, 'a'.repeat(32)).then(() => 'accepted', x => x.message);
+    out.id = [C.idFrom('https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh?hl=en'), C.idFrom('https://example.com/')]; out.newer = [C.newer('1.10', '1.9'), C.newer('1.0', '1.0.0')]; return out;
+  });
+  ok(r.info.name === 'Bähtastic // yes' && r.info.version === '1.2' && r.info.signed && /^[a-p]{32}@chrome\.thistle\.etworks\.xyz$/.test(r.info.id), 'opens a Chrome extension and checks its signature', r.info);
+  ok(JSON.stringify(r.m.background) === JSON.stringify({ scripts: ['thistle-help.js', 'js/c.js', 'js/a.js', 'b.js', 'js/sw.js'] }) && !r.m.key && !r.m.update_url && r.m.incognito === 'spanning' && r.m.sidebar_action.default_panel === 'p.html' && r.m.permissions.join() === 'storage,nativeMessaging' && JSON.stringify(r.m.commands.go.suggested_key) === '{"default":"Ctrl+Shift+Y"}', 'rewrites the manifest', r.m);
+  ok(r.names.includes('thistle-help.js') && !r.names.some(n => n.startsWith('_metadata')) && r.big === 5000, 'packs it again', r.names); ok(r.info.notes.length === 2 && /hidden pages/.test(r.info.notes[0]), 'says what may not work', r.info.notes);
+  ok(/signature is wrong/.test(r.bent) && /different extension/.test(r.other), 'refuses a changed or swapped file', [r.bent, r.other]); ok(r.id[0] === 'ddkjiahejlhfcafbddmgiahcphecmpfh' && r.id[1] === '' && r.newer[0] && !r.newer[1], 'reads store addresses and versions', r.id); await p.close();
+}
+
 // ------------------------------------------------ page scripts
 {
   const p = errs(await b.newPage()); await p.goto(base + '/demo'); for (const f of ['parser', 'interp', 'meta', 'page-api']) await p.addScriptTag({ url: `/shared/${f}.js` });

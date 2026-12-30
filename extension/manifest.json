@@ -38,7 +38,9 @@
       "desk.js",
       "patch/account.js",
       "vault/core.js",
-      "background.js"
+      "background.js",
+      "chrome/convert.js",
+      "chrome/update.js"
     ]
   },
   "content_security_policy": "script-src 'self'; object-src 'none'; img-src 'self' data:;",
