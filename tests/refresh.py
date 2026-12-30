@@ -6,7 +6,9 @@ app = pathlib.Path(sys.argv[1]).resolve(); src = pathlib.Path(tempfile.mkdtemp()
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools")); import thistle as T
 def opened(jar):
     d = pathlib.Path(tempfile.mkdtemp())
-    if subprocess.run(["unzip", "-q", "-o", jar, "-d", d]).returncode > 2: sys.exit(f"can't open {jar}")  # 2: Firefox's own zip layout
+    if shutil.which("unzip"): bad = subprocess.run(["unzip", "-q", "-o", jar, "-d", d]).returncode > 2  # 2: Firefox's own zip layout
+    else: subprocess.run(["7z", "x", "-y", "-bso0", f"-o{d}", str(jar)]); bad = not any(d.iterdir())
+    if bad: sys.exit(f"can't open {jar}")
     return d
 def closed(d, jar):
     jar.unlink()
