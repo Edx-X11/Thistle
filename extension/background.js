@@ -73,5 +73,13 @@ async function answer(m, from) {
   throw new Error('Unknown request.');
 }
 // a short guide, the first time Thistle opens on a computer
-if (browser.thistleHome) browser.storage.local.get({ welcomed: false }).then(async x => { if (x.welcomed) return; await browser.storage.local.set({ welcomed: true }); const old = await browser.storage.local.get({ scripts: [], 'vault': null }); if (!old.scripts.length) browser.tabs.create({ url: browser.runtime.getURL('welcome/welcome.html') }); });
+async function welcome(tries) {
+  const x = await browser.storage.local.get({ welcomed: false, scripts: [] }); if (x.welcomed) return;
+  try { // the first window can still be on its way
+    const [w] = (await browser.windows.getAll({ windowTypes: ['normal'], populate: true })).filter(w => !w.incognito && w.tabs.some(t => t.status === 'complete')); if (!w) throw new Error('no window yet');
+    if (!x.scripts.length) { const t = await browser.tabs.create({ windowId: w.id, url: browser.runtime.getURL('welcome/welcome.html') }); await browser.tabs.get(t.id); }
+    await browser.storage.local.set({ welcomed: true });
+  } catch { if (tries) setTimeout(() => welcome(tries - 1), 700); }
+}
+if (browser.thistleHome) welcome(40);
 register();
