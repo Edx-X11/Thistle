@@ -55,7 +55,7 @@ Nearly everything is there, on the toolbar.
 | Vault | [Passwords](The-Vault) |
 | Workspaces, Protection, Memory | [Keeping tabs in order](Workspaces) |
 
-## On Android
+## On Android, from 0.1.6
 
 The number beside the address bar opens your tabs, each with a picture of its page. Press one to go to it, or its cross to close it. The three dots hold the Patch, Feeds, Weather, Vault, Page scripts and **Settings**:
 
