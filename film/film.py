@@ -1,7 +1,7 @@
 import re, sys, os, time, json, subprocess, pathlib, shutil, tempfile, socket, base64
 root = pathlib.Path(__file__).resolve().parent.parent; src = (root / "tests/smoke.py").read_text(); i = src.index("class Marionette"); shots = pathlib.Path("out"); shots.mkdir(exist_ok=True); exec(src[i:src.index("\nprof = ")])
-exe = sys.argv[1]; want = set(sys.argv[2].split(",")) if len(sys.argv) > 2 else None; W, H = 1920, 1080; sh = lambda *a: subprocess.run([str(x) for x in a], check=False)
-os.environ["DISPLAY"] = ":77"; X = subprocess.Popen(["Xvfb", ":77", "-screen", "0", f"{W}x{H}x24", "-nolisten", "tcp"]); time.sleep(2)
+exe = sys.argv[1]; want = set(sys.argv[2].split(",")) if len(sys.argv) > 2 and sys.argv[2] else None; W, H = 1920, 1080; sh = lambda *a: subprocess.run([str(x) for x in a], check=False)
+os.environ["DISPLAY"] = ":77"; X = subprocess.Popen(["Xvfb", ":77", "-xkbdir", "/usr/share/X11/xkb", "-screen", "0", f"{W}x{H}x24", "-nolisten", "tcp"], stderr=subprocess.DEVNULL); time.sleep(2)
 cfg = pathlib.Path.home() / ".config/openbox"; cfg.mkdir(parents=True, exist_ok=True); (cfg / "rc.xml").write_text('<?xml version="1.0"?><openbox_config xmlns="http://openbox.org/3.4/rc"><applications><application class="*"><decor>no</decor><focus>yes</focus></application></applications></openbox_config>'); subprocess.Popen(["openbox"]); sh("xsetroot", "-solid", "#160c12", "-cursor_name", "left_ptr")
 def start(port, *more):
     prof = tempfile.mkdtemp(); pathlib.Path(prof, "user.js").write_text("".join(f'user_pref("{k}", {json.dumps(v)});\n' for k, v in {"marionette.port": port, "browser.shell.checkDefaultBrowser": False, "layout.css.devPixelsPerPx": "1.25", "browser.tabs.inTitlebar": 1, "ui.prefersReducedMotion": 0, "toolkit.cosmeticAnimations.enabled": True, "ui.systemUsesDarkTheme": 1, "browser.toolbars.bookmarks.visibility": "never", "browser.translations.enable": False, "termsofuse.bypassNotification": True}.items()))
