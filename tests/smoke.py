@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Runs a built Thistle and checks the parts that only exist in the real browser: that it is Thistle, that its
+extensions and theme are in, that a page script changes a page, the Vault fills one in, and workspaces hide tabs.
+
+    python3 tests/smoke.py path/to/thistle [folder for pictures]
+"""
+import base64, http.server, json, pathlib, shutil, socket, subprocess, sys, tempfile, threading, time
+exe, shots = sys.argv[1], pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "shots"); shots.mkdir(exist_ok=True)
+bad = 0
+def ok(c, what, got=None):
+    global bad; print(("ok   " if c else "FAIL ") + what + ("" if c else f"   got: {json.dumps(got)[:600]}"), flush=True); bad += not c
+
+PAGE = b"<!doctype html><title>Demo</title><h1>hello</h1><form><input name=user><input type=password name=pass></form>"
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self): self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(PAGE)
+    def log_message(self, *a): pass
+web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=web.serve_forever, daemon=True).start(); SITE = f"http://localhost:{web.server_port}/"
+
+class Marionette:
+    def __init__(self, port):
+        for _ in range(120):
+            try: self.s = socket.create_connection(("127.0.0.1", port), 2); break
+            except OSError: time.sleep(.5)
+        else: sys.exit("Thistle never answered")
+        self.s.settimeout(90); self.b = b""; self.n = 0; self.read()
+    def read(self):
+        while b":" not in self.b: self.b += self.more()
+        n, rest = self.b.split(b":", 1); n = int(n)
+        while len(rest) < n: rest += self.more()
+        self.b = rest[n:]; return json.loads(rest[:n])
+    def more(self):
+        d = self.s.recv(1 << 16)
+        if not d: sys.exit("Thistle closed")
+        return d
+    def __call__(self, cmd, **p):
+        self.n += 1; m = json.dumps([0, self.n, cmd, p]).encode(); self.s.sendall(str(len(m)).encode() + b":" + m); _, _, err, r = self.read()
+        if err: raise RuntimeError(f"{cmd}: {err.get('message')}")
+        return r.get("value") if isinstance(r, dict) and "value" in r else r
+    def js(self, body, *args, where="chrome"):
+        """Runs an async function body and returns its value."""
+        self("Marionette:SetContext", value=where)
+        r = self("WebDriver:ExecuteAsyncScript", script="const [done] = [...arguments].slice(-1); const args = [...arguments].slice(0, -1); (async () => {" + body + "})().then(v => done({v: v === undefined ? null : v}), e => done({e: String(e)}));", args=list(args), sandbox="system" if where == "chrome" else None, newSandbox=False)
+        if r.get("e"): raise RuntimeError(r["e"])
+        return r["v"]
+    def picture(self, name):
+        self("Marionette:SetContext", value="chrome"); (shots / name).write_bytes(base64.b64decode(self("WebDriver:TakeScreenshot", full=False)))
+
+prof = tempfile.mkdtemp(); port = 2828
+pathlib.Path(prof, "user.js").write_text(f'user_pref("marionette.port", {port});\nuser_pref("browser.shell.checkDefaultBrowser", false);\n')
+p = subprocess.Popen([exe, "--headless", "--marionette", "--remote-allow-system-access", "--no-remote", "--profile", prof, "about:blank"])
+try:
+    m = Marionette(port); m("WebDriver:NewSession", capabilities={"alwaysMatch": {"acceptInsecureCerts": False}}); m("WebDriver:SetTimeouts", script=60000)
+    i = m.js("return {name: Services.appinfo.name, vendor: Services.appinfo.vendor, version: Services.appinfo.version, brand: await document.l10n.formatValue('about-dialog-title').catch(() => ''), title: document.title, vertical: Services.prefs.getBoolPref('sidebar.verticalTabs'), policy: Services.policies.status, telemetry: Services.prefs.getBoolPref('datareporting.healthreport.uploadEnabled')}")
+    ok(i["name"] == "Thistle" and i["vendor"] == "RBIndustries", "it is Thistle, by RBIndustries", i); print("     Firefox engine", i["version"]); ok(i["vertical"] and not i["telemetry"], "Thistle's defaults are in", i)
+    A = "const {AddonManager} = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');"
+    a = m.js(A + "for (let i = 0; i < 60; i++) { const l = await Promise.all(args[0].map(x => AddonManager.getAddonByID(x))); if (l.every(x => x && x.isActive)) break; await new Promise(r => setTimeout(r, 500)); } return (await AddonManager.getAllAddons()).map(x => [x.id, x.version, x.isActive]);", ["thistle@etworks.xyz", "weather@thistle.etworks.xyz", "rose@thistle.etworks.xyz"])
+    on = {x[0] for x in a if x[2]}; ok("thistle@etworks.xyz" in on, "the Thistle extension runs", a); ok("weather@thistle.etworks.xyz" in on, "EDX Live Weather runs", a); ok("rose@thistle.etworks.xyz" in on, "E_DX Rose is the theme", a)
+    ub = m.js(A + "for (let i = 0; i < 80; i++) { const x = await AddonManager.getAddonByID('uBlock0@raymondhill.net'); if (x && x.isActive) return x.version; await new Promise(r => setTimeout(r, 500)); } return null;"); ok(bool(ub), "uBlock Origin installs itself", ub)
+    ui = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); const b = [...w.document.querySelectorAll('.unified-extensions-item, toolbarbutton[data-extensionid], toolbaritem[data-extensionid]')].map(x => x.dataset.extensionid); const {CustomizableUI} = ChromeUtils.importESModule('moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs'); return {buttons: b, places: ['thistle_etworks_xyz-browser-action', 'weather_thistle_etworks_xyz-browser-action'].map(x => (CustomizableUI.getPlacementOfWidget(x) || {}).area || null), sidebars: [...w.SidebarController.sidebars.keys()]};"); print("     toolbar and sidebar:", json.dumps(ui)); ok(all(ui["places"]), "both have a button", ui); ok(sum("etworks" in x for x in ui["sidebars"]) == 2, "Patch and weather are in the sidebar", ui)
+    time.sleep(2); m.picture("window.png")
+
+    base = m.js("return WebExtensionPolicy.getByID('thistle@etworks.xyz').getURL('')")
+    def tab(url):
+        m("Marionette:SetContext", value="content"); old = set(m("WebDriver:GetWindowHandles")); m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); w.openTrustedLinkIn(args[0], 'tab');", url); m("Marionette:SetContext", value="content")
+        for _ in range(60):
+            new = set(m("WebDriver:GetWindowHandles")) - old
+            if new: break
+            time.sleep(.25)
+        h = new.pop(); m("WebDriver:SwitchToWindow", handle=h, focus=True); time.sleep(1.5); return h
+    def ask(msg):  # from the extension's own page
+        m("Marionette:SetContext", value="content")
+        r = m("WebDriver:ExecuteAsyncScript", script="const done = arguments[arguments.length - 1]; window.browser.runtime.sendMessage(arguments[0]).then(v => done({v: v === undefined ? null : v}), e => done({e: String(e && e.message || e)}));", args=[msg], sandbox=None, newSandbox=False)
+        if r.get("e"): raise RuntimeError(r["e"])
+        return r["v"]
+    text = lambda js: m("WebDriver:ExecuteScript", script="return " + js, args=[], sandbox=None, newSandbox=False)
+
+    own = tab(base + "scripts/scripts.html"); ok(text("document.querySelectorAll('#starters button').length") == 6, "the script manager opens in its own page"); m.picture("scripts.png")
+    s = ask({"op": "save", "code": '// @name Smoke\n// @match *://localhost/*\npage.each("h1") { |h| h.text = h.text.upper() }\nstore.set("seen", page.host)\nprint("ran on", page.title)'}); ok(not s["errors"], "a script saves", s); ask({"op": "enable", "id": s["id"], "on": True})
+    site = tab(SITE); time.sleep(1); ok(text("document.querySelector('h1').textContent") == "HELLO", "a page script changes a page", text("document.body.innerHTML"))
+    m("WebDriver:SwitchToWindow", handle=own, focus=False); l = ask({"op": "logs"}); ok(any("ran on Demo" in x["text"] for x in l), "its output reaches the manager", l)
+    ask({"op": "vault-create", "pw": "heather loch rain biscuit"}); e = ask({"op": "vault-save", "item": {"name": "Demo", "url": SITE, "user": "maddie", "pass": "s3cret"}}); f = ask({"op": "vault-fill", "id": e["id"]}); m("WebDriver:SwitchToWindow", handle=site, focus=False); v = text("[document.querySelector('[name=user]').value, document.querySelector('[name=pass]').value]"); ok(f == "filled" and v == ["maddie", "s3cret"], "the Vault fills in a sign-in form", [f, v])
+    m("WebDriver:SwitchToWindow", handle=own, focus=False); d = ask({"op": "desk"}); ok(d["level"] == "balanced" and d["spaces"], "workspaces and protection are there", d)
+    n = ask({"op": "space-add", "name": "Unity"}); ask({"op": "space", "id": n["id"], "window": d["window"]}); time.sleep(1); hid = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return [w.gBrowser.tabs.length, w.gBrowser.visibleTabs.length]"); ok(hid[1] == 1 and hid[0] >= 4, "a new workspace hides the other tabs", hid); m("WebDriver:SwitchToWindow", handle=own, focus=False); ask({"op": "space", "id": "main", "window": d["window"]}); time.sleep(1); back = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return [w.gBrowser.tabs.length, w.gBrowser.visibleTabs.length]"); ok(back[1] == back[0] - 1, "going back shows them again", back)
+    for path, sel in (("patch/patch.html", "#join"), ("feeds/feeds.html", "#add"), ("vault/vault.html", "#app"), ("popup.html", "#work")):
+        tab(base + path); ok(text(f"!!document.querySelector('{sel}') && !document.querySelector('{sel}').hidden"), path + " opens"); m.picture(path.split("/")[-1].replace(".html", ".png"))
+    w = m.js("return WebExtensionPolicy.getByID('weather@thistle.etworks.xyz').getURL('panel.html')"); tab(w); time.sleep(5); ok(text("document.querySelectorAll('#places button').length") >= 1, "the weather panel loads live places", text("document.getElementById('msg').textContent")); m.picture("weather.png")
+finally:
+    p.terminate()
+    try: p.wait(15)
+    except subprocess.TimeoutExpired: p.kill()
+    shutil.rmtree(prof, ignore_errors=True)
+print(f"\n{bad} failed" if bad else "\nall passed"); sys.exit(1 if bad else 0)

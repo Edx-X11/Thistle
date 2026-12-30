@@ -1,0 +1,22 @@
+name: Try a build
+# Runs a Linux build that a Release run already made and checks it from the inside, without compiling again.
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: Number of the Release run that built it (in its address), type: string, required: true }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: thistle-linux, run-id: '${{ inputs.run }}', github-token: '${{ github.token }}' }
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -qy libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libxt6t64 fonts-dejavu
+          tar xf thistle-*-linux-*.tar.* && timeout 600 python3 tests/smoke.py "$PWD/thistle/thistle" shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: thistle-pictures, path: shots }
