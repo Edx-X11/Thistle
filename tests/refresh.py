@@ -21,4 +21,4 @@ if "thistle.chrome.approved" in have.read_text(encoding="utf-8"): sys.exit("this
 T.extensions(); shutil.copy(src / XPI, have); closed(core, app / "omni.ja")
 ui = opened(app / "browser/omni.ja"); to = next(p for p in ui.rglob("builtin-addons/thistle") if p.is_dir())
 for name in ("thistle", "thistle-weather"): shutil.copytree(src / "browser/extensions" / name, to.parent / name, dirs_exist_ok=True)
-closed(ui, app / "browser/omni.ja"); print("refreshed", app)
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "desktop/policies.json", app / "distribution/policies.json"); closed(ui, app / "browser/omni.ja"); print("refreshed", app)

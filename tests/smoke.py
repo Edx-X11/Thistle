@@ -11,8 +11,17 @@ def ok(c, what, got=None):
     global bad; print(("ok   " if c else "FAIL ") + what + ("" if c else f"   got: {json.dumps(got)[:600]}"), flush=True); bad += not c
 
 PAGE = b"<!doctype html><title>Demo</title><h1>hello</h1><form><input name=user><input type=password name=pass></form>"
+def swf():
+    """The smallest Flash film: 100 by 100 pixels (2000 twips), one rose-coloured frame."""
+    bits = format(12, "05b") + "".join(format(v, "012b") for v in (0, 2000, 0, 2000)); bits += "0" * (-len(bits) % 8)
+    body = int(bits, 2).to_bytes(len(bits) // 8, "big") + b"\0\x0c\x01\0" + (9 << 6 | 3).to_bytes(2, "little") + b"\xe7\xa3\xad" + (1 << 6).to_bytes(2, "little") + b"\0\0"
+    return b"FWS\x06" + (8 + len(body)).to_bytes(4, "little") + body
 class H(http.server.BaseHTTPRequestHandler):
-    def do_GET(self): self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(PAGE)
+    def do_GET(self):
+        # a one-frame Flash 6 film, 100 by 100, on an old-fashioned page
+        flash = {"/film.swf": ("application/x-shockwave-flash", swf()), "/flash": ("text/html", b"<!doctype html><title>Flash</title><object type='application/x-shockwave-flash' data='/film.swf' width=100 height=100></object>")}.get(self.path)
+        if flash: self.send_response(200); self.send_header("Content-Type", flash[0]); self.end_headers(); self.wfile.write(flash[1]); return
+        self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(PAGE)
     def log_message(self, *a): pass
 web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=web.serve_forever, daemon=True).start(); SITE = f"http://localhost:{web.server_port}/"
 
@@ -84,6 +93,13 @@ try:
     n = ask({"op": "space-add", "name": "Unity"}); ask({"op": "space", "id": n["id"], "window": d["window"]}); time.sleep(1); hid = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return [w.gBrowser.tabs.length, w.gBrowser.visibleTabs.length]"); ok(hid[1] == 1 and hid[0] >= 4, "a new workspace hides the other tabs", hid); m("WebDriver:SwitchToWindow", handle=own, focus=False); ask({"op": "space", "id": "main", "window": d["window"]}); time.sleep(1); back = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return [w.gBrowser.tabs.length, w.gBrowser.visibleTabs.length]"); ok(back[1] == back[0] - 1, "going back shows them again", back)
     for path, sel in (("patch/patch.html", "#join"), ("feeds/feeds.html", "#add"), ("vault/vault.html", "#app"), ("popup.html", "#work")):
         tab(base + path); ok(text(f"!!document.querySelector('{sel}') && !document.querySelector('{sel}').hidden"), path + " opens"); m.picture(path.split("/")[-1].replace(".html", ".png"))
+    ru = m.js(A + "for (let i = 0; i < 80; i++) { const x = await AddonManager.getAddonByID('{b5501fd1-7084-45c5-9aa6-567c2fcf5dc6}'); if (x && x.isActive) return x.version; await new Promise(r => setTimeout(r, 500)); } return null;"); ok(bool(ru), "Ruffle installs itself", ru)
+    tab(SITE + "flash"); film = None
+    for _ in range(30):
+        film = text("(() => { const r = document.querySelector('ruffle-object, ruffle-embed, ruffle-player'), p = r && r.wrappedJSObject || r; return r && [r.localName, p.metadata ? [p.metadata.width, p.metadata.height, p.metadata.swfVersion] : null]; })()")
+        if film and film[1]: break
+        time.sleep(.5)
+    ok(bool(film and film[1] and film[1][:2] == [100, 100]), "a Flash film plays", film); m.picture("flash.png")
     # a Chrome extension, from a file to running
     import io, zipfile
     z = io.BytesIO(); f = zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED)

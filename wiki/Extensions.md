@@ -4,6 +4,10 @@
 
 They work as they do in Firefox. Get them from [Mozilla's add-on site](https://addons.mozilla.org/firefox/).
 
+## Flash
+
+[Ruffle](https://ruffle.rs/) installs itself on computers and plays old Flash games and animations without Flash Player. Older ones work best; some made with ActionScript 3, Flash's later language, may not. Turn it off in Add-ons and themes if you don't want it.
+
 ## RBIScript
 
 Thistle's own page scripts. See [Page scripts](Page-Scripts).
