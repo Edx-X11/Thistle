@@ -16,6 +16,13 @@
         ]
       },
       {
+        "name": "calm",
+        "type": "function",
+        "async": true,
+        "description": "Workspaces hide tabs on purpose: no warning about it.",
+        "parameters": []
+      },
+      {
         "name": "bring",
         "type": "function",
         "async": true,

@@ -21,6 +21,7 @@ core = opened(app / "omni.ja"); have = next(core.rglob(pathlib.Path(XPI).name));
 if T.THEME_FIX[0] in before: T.swap(XPI, T.THEME_FIX)
 put("browser/extensions/moz.build", 'DIRS += [\n    "' + ("search-detection" if T.LEGACY else "newtab") + '",\n]\n')
 if "thistle.chrome.approved" in before: T.swap = lambda path, *pairs: None  # the browser's side is already in
+ui = opened(app / "browser/omni.ja"); bar = next(ui.rglob("browser-siteIdentity.js")); t = bar.read_text(encoding="utf-8"); put("browser/base/content/browser-siteIdentity.js", t); bar.write_text(t.replace(*T.NAME_FIX), encoding="utf-8")
 T.extensions(); shutil.copy(src / XPI, have); closed(core, app / "omni.ja")
 if T.LEGACY:  # built-in extensions are files named by their ID
     for name in ("thistle", "thistle-weather"):
@@ -28,7 +29,7 @@ if T.LEGACY:  # built-in extensions are files named by their ID
         if not at.exists(): sys.exit(f"no {at}")
         closed(d, at)
 else:
-    ui = opened(app / "browser/omni.ja"); to = next(p for p in ui.rglob("builtin-addons/thistle") if p.is_dir())
+    to = next(p for p in ui.rglob("builtin-addons/thistle") if p.is_dir())
     for name in ("thistle", "thistle-weather"): shutil.copytree(src / "browser/extensions" / name, to.parent / name, dirs_exist_ok=True)
-    closed(ui, app / "browser/omni.ja")
+closed(ui, app / "browser/omni.ja")
 (app / "distribution/policies.json").write_text(T.policies(), encoding="utf-8"); print("refreshed", app)

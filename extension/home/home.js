@@ -10,9 +10,9 @@ function weather(e) {
   requestAnimationFrame(t => { t0 = t; step(t); }); stop = () => { on = false; };
 }
 async function draw() {
-  mood = await browser.runtime.sendMessage({ op: 'home' }) || {}; const c = mood.colors || {}, p = mood.picture; if (c.page || c.bar) document.documentElement.style.setProperty('--page', c.page || c.bar); if (c.accent) document.documentElement.style.setProperty('--accent', c.accent);
+  mood = await browser.runtime.sendMessage({ op: 'home' }) || {}; mood.at = new Date().getHours(); const c = mood.colors || {}, p = mood.picture; if (c.page || c.bar) document.documentElement.style.setProperty('--page', c.page || c.bar); if (c.accent) document.documentElement.style.setProperty('--accent', c.accent);
   $('own').hidden = !(p && p.url); $('pic').hidden = !p || !!p.url; if (p && p.url) $('own').src = p.url; else paint(); $('shade').style.opacity = mood.dim || 0; $('hi').textContent = mood.greeting || ''; weather(mood.effect);
   const l = mood.shortcuts !== false && browser.topSites ? await browser.topSites.get({ limit: 8 }).catch(() => []) : []; $('top').replaceChildren(...l.filter(s => /^https?:/.test(s.url)).map(s => { const a = document.createElement('a'); a.href = s.url; a.textContent = s.title || new URL(s.url).hostname; a.title = s.url; return a; }));
 }
 $('edit').onclick = () => { location.href = '../mood/mood.html'; }; addEventListener('resize', () => { paint(); weather(mood && mood.effect); });
-browser.storage.onChanged.addListener(c => { if (c.moods || c['mood.spaces']) setTimeout(draw, 300); }); tick(); setInterval(tick, 5000); draw();
+browser.storage.onChanged.addListener(c => { if (c.moods || c['mood.spaces']) setTimeout(draw, 300); }); addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (!mood || mood.at !== new Date().getHours()) draw(); } }); tick(); setInterval(tick, 5000); draw();

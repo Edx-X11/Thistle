@@ -16,6 +16,7 @@ const Desk = (() => {
       for (const t of await browser.tabs.query({ windowId: w })) if (!t.pinned) ((await spaceOf(t)) === id ? mine : rest).push(t);
       if (mine.length) { await browser.tabs.show(mine.map(t => t.id)); if (!mine.some(t => t.active)) await browser.tabs.update(mine.reduce((a, b) => (b.lastAccessed || 0) > (a.lastAccessed || 0) ? b : a).id, { active: true }); }
       else { const t = await browser.tabs.create({ windowId: w, active: true }); await browser.sessions.setTabValue(t.id, 'space', id); }
+      if (rest.length && browser.thistleHome && browser.thistleHome.calm) await browser.thistleHome.calm().catch(e => console.error('Thistle workspaces:', e));
       if (rest.length) await browser.tabs.hide(rest.map(t => t.id));
     } finally { moving = false; }
     if (globalThis.moodWear) globalThis.moodWear(w);
