@@ -212,6 +212,7 @@ public final class MainActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), dp(6), 0, dp(6));
         address = new EditText(this);
+        address.setId(R.id.address);
         address.setSingleLine(true); address.setTextSize(16); address.setSelectAllOnFocus(true); address.setHint("Search or type an address");
         address.setTextColor(getColor(R.color.ink)); address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI); address.setImeOptions(EditorInfo.IME_ACTION_GO);
         android.graphics.drawable.GradientDrawable field = new android.graphics.drawable.GradientDrawable();

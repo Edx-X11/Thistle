@@ -14,11 +14,11 @@ def nodes():
     for _ in range(4):
         sh("uiautomator", "dump", "/sdcard/u.xml"); x = sh("cat", "/sdcard/u.xml"); l = []
         for n in re.findall(r"<node[^>]*>", x):
-            g = dict(re.findall(r'([\w-]+)="([^"]*)"', n)); b = list(map(int, re.findall(r"\d+", g.get("bounds", "")))); l.append((g.get("text", ""), g.get("content-desc", ""), g.get("class", ""), b, g.get("checked") == "true"))
+            g = dict(re.findall(r'([\w-]+)="([^"]*)"', n)); b = list(map(int, re.findall(r"\d+", g.get("bounds", "")))); l.append((g.get("text", ""), g.get("content-desc", ""), g.get("class", ""), b, g.get("checked") == "true", g.get("resource-id", "")))
         if l: return l
         time.sleep(1)
     return []
-def find(what, l=None): return next((n for n in (l or nodes()) if n[3] and (n[0] == what or n[1] == what or (what == "bar" and n[2].endswith("EditText")))), None)
+def find(what, l=None): return next((n for n in (l or nodes()) if n[3] and (n[0] == what or n[1] == what or (what == "bar" and n[5] == PK + ":id/address"))), None)
 def tap(what, wait=1.5):
     n = find(what)
     for _ in range(3):
