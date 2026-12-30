@@ -76,7 +76,7 @@ def _():
     h = tab("https://terrain.etworks.xyz/", 4); m.js(WIN + "w.document.documentElement.style.setProperty('--x', '1'); await w.SidebarController.show('thistle_etworks_xyz-sidebar-action'); const b = w.document.getElementById('sidebar-box'); b.style.width = '560px'; b.style.maxWidth = '560px';"); time.sleep(2.5)
     SB = "const sb = w.document.getElementById('sidebar').contentDocument.getElementById('webext-panels-browser');"
     inside = lambda js: m.js(WIN + SB + "const {ExtensionParent} = {}; return await sb.browsingContext.currentWindowGlobal ? (async () => { const a = sb.browsingContext; return 1; })() : 0;") if False else None
-    b = m.js(WIN + "const r = w.document.getElementById('sidebar').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => v * w.devicePixelRatio)"); print("sidebar", b); still("chat0"); X0, Y0, BW, BH = b
+    b = m.js(WIN + "const r = w.document.getElementById('sidebar').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(v => v * w.devicePixelRatio)"); print("sidebar", b); time.sleep(6); still("chat0"); X0, Y0, BW, BH = b
     clean(); globals()["SIDE"] = b
     # fill the join form with the keyboard, as a person would
     def key(*k): sh("xdotool", "key", *k)
