@@ -4,6 +4,7 @@ name: Try a build
 on:
   workflow_call:
     inputs:
+      run: { type: string, default: '' }
       systems: { type: string, required: true }
   workflow_dispatch:
     inputs:
@@ -55,7 +56,7 @@ jobs:
             *windows*) python -m zipfile -e out/thistle-*.zip try; exe=try/thistle/thistle.exe ;;
             *macos*) hdiutil attach out/thistle-*.dmg -nobrowse -mountpoint dmg; cp -R dmg/*.app try/; exe="$(ls -d try/*.app)/Contents/MacOS/thistle" ;;
           esac
-          if [ "${{ inputs.refresh }}" = true ]; then d="$(dirname "$exe")"; [ -e "$d/omni.ja" ] || d="$d/../Resources"; python tests/refresh.py "$d" $(case ${{ matrix.system }} in legacy-*) echo --legacy ;; esac); fi
+          if [ "${{ inputs.refresh }}" = true ]; then d="$(dirname "$exe")"; [ -e "$d/omni.ja" ] || d="$d/../Resources"; python tests/refresh.py "$d" ${{ startsWith(matrix.system, 'legacy-') && '--legacy' || '' }}; fi
           ls -la "$exe"; echo "EXE=$exe" >> "$GITHUB_ENV"
       - run: python tests/smoke.py "$EXE" shots
         timeout-minutes: 15

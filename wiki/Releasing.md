@@ -2,6 +2,8 @@
 
 Change the number in `VERSION` on `main`. The Release workflow builds everything and publishes what succeeded. To try the builds without releasing, open **Actions**, **Release**, **Run workflow**.
 
+If GitHub had no Mac free, the Mac builds may miss the release. Once they're built, run **Add to a release** with that Release run's number: it tests them and adds the ones that pass.
+
 ## Security updates
 
 **Firefox security update** runs every morning. For it to open pull requests, turn on **Settings, Actions, General, Allow GitHub Actions to create and approve pull requests**. Merge them promptly: they fix security holes. Legacy's line, 115, ends in March 2027: take the `legacy-` systems out of `release.yml` then, or keep them for the odd update. When Mozilla ends the 153 line, moving to the next one means changing `thistle.json` and fixing anything `apply` complains about.

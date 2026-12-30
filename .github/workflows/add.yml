@@ -1,0 +1,33 @@
+name: Add to a release
+# Tests builds that a Release run made but didn't publish, such as Macs GitHub had no computer free to test, and adds
+# the ones that pass to that release.
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: Number of the Release run that built them (in its address), type: string, required: true }
+      systems: { description: Systems to test and add, type: string, default: 'macos macos-x64 legacy-macos' }
+      version: { description: 'The release to add them to, like 0.1.2', type: string, required: true }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    uses: ./.github/workflows/smoke.yml
+    with: { run: '${{ inputs.run }}', systems: '${{ inputs.systems }}' }
+  add:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write, actions: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: files, pattern: 'thistle-*', merge-multiple: true }
+      - env: { GH_TOKEN: '${{ github.token }}', V: '${{ inputs.version }}' }
+        run: |
+          cd files; ls -la; for f in *; do case "$f" in thistle-"$V"-*|thistle-legacy-"$V"-*) ;; *) echo "$f isn't from $V"; exit 1 ;; esac; done
+          gh release download "v$V" --repo "$GITHUB_REPOSITORY" -p SHA256SUMS -D ../old
+          sha256sum * > ../new; { grep -vFf <(ls) ../old/SHA256SUMS || true; cat ../new; } | sort -k2 > SHA256SUMS
+          gh release upload "v$V" * --repo "$GITHUB_REPOSITORY" --clobber
+          mkdir ../names; gh release view "v$V" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | while read -r n; do touch "../names/$n"; done
+          python3 ../tools/release_notes.py "$V" ../names > ../notes.md; gh release edit "v$V" --repo "$GITHUB_REPOSITORY" --notes-file ../notes.md
