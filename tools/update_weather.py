@@ -19,6 +19,7 @@ with zipfile.ZipFile(made) as z:
 f = out / "manifest.json"
 m = json.loads(f.read_text(encoding="utf-8"))
 m["browser_specific_settings"]["gecko"]["id"] = "weather@thistle.etworks.xyz"  # so the one from the store can sit beside it
+m["action"]["default_area"] = "navbar"
 m["sidebar_action"] = {"default_title": "EDX Live Weather", "default_panel": "panel.html", "default_icon": m["action"]["default_icon"], "open_at_install": False}
 m["permissions"] = sorted({*m["permissions"], "geolocation"})  # asked for again when "Use where I am now" is pressed
 csp = m["content_security_policy"]

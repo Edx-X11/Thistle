@@ -72,6 +72,9 @@ jobs:
             windows) cp $d/install/sea/*.exe "out/thistle-$v-windows-x64-setup.exe"; cp $d/thistle-*.zip "out/thistle-$v-windows-x64.zip" ;;
             macos) cp $d/thistle-*.dmg "out/thistle-$v-macos-arm64.dmg" ;;
           esac
+      - name: Try it out
+        if: matrix.system == 'linux'
+        run: mkdir try && tar xf out/thistle-*.tar.* -C try && timeout 900 python3 tests/smoke.py "$PWD/try/thistle/thistle" shots
       - uses: actions/upload-artifact@v4
         with: { name: 'thistle-${{ matrix.system }}', path: out, if-no-files-found: error }
   freebsd:
