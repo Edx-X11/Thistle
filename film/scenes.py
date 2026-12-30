@@ -8,6 +8,7 @@ def type_(s, ms=45):
         if l: sh("xdotool", "type", "--delay", ms, "--", l)
 BTN = chrome("#thistle_etworks_xyz-BAP") or chrome("#thistle_etworks_xyz-browser-action")
 
+later = lambda: text("(() => { const b = [...document.querySelectorAll('button, a')].find(b => /^(maybe later|not now|close)$/i.test((b.textContent.trim() || b.title || b.ariaLabel || '').trim()) && b.getBoundingClientRect().height); if (b) b.click(); return b ? b.outerHTML.slice(0, 200) : ''; })()")
 def fresh(): only(own); to(own); use(""); clean()
 
 @scene("moods")
@@ -37,7 +38,7 @@ def _():
 @scene("sites")
 def _():
     fresh(); hs = [tab(u, 5) for u in ("https://etworks.xyz/", "https://en.wikipedia.org/wiki/Loch_Lomond", "https://archive.org/", "https://script.etworks.xyz/", "https://terrain.etworks.xyz/")]
-    for i, h in enumerate(hs): to(h); time.sleep(.7); still(f"site{i}")
+    for i, h in enumerate(hs): to(h); time.sleep(.7); print("later", i, later()) if i in (1, 2) else None; time.sleep(1); still(f"site{i}")
     to(hs[0]); clean(); move(1150, 620, .2); down = lambda n: [(sh("xdotool", "click", "5"), time.sleep(.12)) for _ in range(n)]
     with rec("sites") as r:
         time.sleep(1.2); down(6); time.sleep(.8)
@@ -47,7 +48,7 @@ def _():
 @scene("script")
 def _():
     fresh(); code = '// @name Rosy Wikipedia\n// @match *://*.wikipedia.org/*\n\npage.css({\n    "html, body, body *": {background_color: "#1d0f16 !important", color: "#f1dfe3 !important"},\n    "a, a *": {color: "#ff9fb2 !important"},\n    "h1, h1 *": {font_size: "64px", color: "#ffcf5c !important"}\n})\npage.toast("Mine now")\n'
-    s = ask({"op": "save", "code": code}); print("script", s["errors"]); ask({"op": "enable", "id": s["id"], "on": False}); h = tab("https://en.wikipedia.org/wiki/Loch_Lomond", 5); to(own); text("location.reload()"); time.sleep(1.5); print("LIST", text("document.body.innerText.slice(0, 700)")); print(text("[...document.querySelectorAll('button, input')].map(b => (b.id || b.className) + ':' + b.textContent.trim().slice(0, 30)).join(' | ')")); still("script-ed"); to(h); clean(); move(1300, 500, .2)
+    s = ask({"op": "save", "code": code}); print("script", s["errors"]); ask({"op": "enable", "id": s["id"], "on": False}); h = tab("https://en.wikipedia.org/wiki/Loch_Lomond", 6); print("later", later()); time.sleep(1); to(own); text("location.reload()"); time.sleep(1.5); print("LIST", text("document.body.innerText.slice(0, 700)")); print(text("[...document.querySelectorAll('button, input')].map(b => (b.id || b.className) + ':' + b.textContent.trim().slice(0, 30)).join(' | ')")); still("script-ed"); to(h); clean(); move(1300, 500, .2)
     with rec("script") as r:
         time.sleep(1.8); r.mark("editor"); to(own); time.sleep(.6); text("[...document.querySelectorAll('button')].find(b => b.textContent.includes('Rosy'))?.click()"); time.sleep(2); ask({"op": "enable", "id": s["id"], "on": True}); time.sleep(.6); r.mark("back"); to(h); time.sleep(.6); sh("xdotool", "key", "F5"); time.sleep(4.5)
     ask_own = to(own); ask({"op": "enable", "id": s["id"], "on": False})
@@ -70,7 +71,7 @@ def _():
 @scene("chat")
 def _():
     fresh()
-    use("rainy-tower"); p2, m2 = start(2829, "--headless"); time.sleep(8); m2.js("for (let i = 0; i < 80 && !WebExtensionPolicy.getByID('thistle@etworks.xyz'); i++) await new Promise(r => setTimeout(r, 250));"); b2 = m2.js("return WebExtensionPolicy.getByID('thistle@etworks.xyz').getURL('')"); tab(b2 + "patch/patch.html", 2, m2)
+    use("firth-at-dawn"); p2, m2 = start(2829, "--headless"); time.sleep(8); m2.js("for (let i = 0; i < 80 && !WebExtensionPolicy.getByID('thistle@etworks.xyz'); i++) await new Promise(r => setTimeout(r, 250));"); b2 = m2.js("return WebExtensionPolicy.getByID('thistle@etworks.xyz').getURL('')"); tab(b2 + "patch/patch.html", 2, m2)
     room = "#harbour-build"; text(f"(() => {{ document.getElementById('nick').value = 'morag'; document.getElementById('room').value = '{room}'; document.querySelector('#join .main').click(); }})()", m2)
     h = tab("https://terrain.etworks.xyz/", 4); m.js(WIN + "w.document.documentElement.style.setProperty('--x', '1'); await w.SidebarController.show('thistle_etworks_xyz-sidebar-action'); const b = w.document.getElementById('sidebar-box'); b.style.width = '560px'; b.style.maxWidth = '560px';"); time.sleep(2.5)
     SB = "const sb = w.document.getElementById('sidebar').contentDocument.getElementById('webext-panels-browser');"
