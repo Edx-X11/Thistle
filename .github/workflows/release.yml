@@ -8,22 +8,32 @@ on:
   workflow_dispatch:
     inputs:
       release: { description: Publish a release, type: boolean, default: false }
+      systems: { description: 'Desktop systems to build', type: string, default: 'linux windows macos' }
       freebsd: { description: Try the FreeBSD build as well, type: boolean, default: false }
 permissions:
   contents: read
 concurrency:
-  group: release
+  group: ${{ github.event_name == 'push' && 'release' || github.run_id }}
   cancel-in-progress: false
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: '${{ steps.p.outputs.matrix }}' }
+    steps:
+      - id: p
+        env: { WANT: "${{ inputs.systems || 'linux windows macos' }}" }
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          on = {"linux": "ubuntu-24.04", "windows": "ubuntu-24.04", "macos": "macos-15"}
+          print("matrix=" + json.dumps({"include": [{"system": s, "os": on[s]} for s in os.environ["WANT"].split() if s in on]}))
+          PY
   desktop:
+    needs: plan
     name: ${{ matrix.system }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { system: linux, os: ubuntu-24.04 }
-          - { system: windows, os: ubuntu-24.04 }
-          - { system: macos, os: macos-15 }
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 358
     steps:
@@ -43,6 +53,13 @@ jobs:
         run: |
           python3 mach --no-interactive bootstrap --application-choice browser
           [ "${{ matrix.system }}" != windows ] || rustup target add x86_64-pc-windows-msvc
+      - name: Windows headers and libraries, from Microsoft
+        if: matrix.system == 'windows'
+        working-directory: firefox
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy msitools
+          python3 mach --no-interactive python --virtualenv build taskcluster/scripts/misc/get_vs.py build/vs/vs2026.yaml "$HOME/.mozbuild/vs" > "$RUNNER_TEMP/vs.log" || { tail -30 "$RUNNER_TEMP/vs.log"; exit 1; }
+          echo "WINSYSROOT=$HOME/.mozbuild/vs" >> "$GITHUB_ENV"
       - name: Build
         run: |
           export PATH="$HOME/.cargo/bin:$PATH"
