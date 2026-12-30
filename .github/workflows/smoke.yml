@@ -50,7 +50,7 @@ jobs:
                    tar xf out/thistle-*.tar.* -C try; exe=try/thistle/thistle ;;
             legacy-linux-x86) sudo dpkg --add-architecture i386 && sudo apt-get update -q && sudo apt-get install -qy libgtk-3-0t64:i386 libdbus-glib-1-2:i386 libasound2t64:i386 libxt6t64:i386 libx11-xcb1:i386 libxtst6:i386 libpci3:i386 libstdc++6:i386 fonts-dejavu
                    tar xf out/thistle-*.tar.* -C try; exe=try/thistle/thistle ;;
-            *windows*) unzip -q out/thistle-*.zip -d try; exe=try/thistle/thistle.exe ;;
+            *windows*) python -m zipfile -e out/thistle-*.zip try; exe=try/thistle/thistle.exe ;;
             *macos*) hdiutil attach out/thistle-*.dmg -nobrowse -mountpoint dmg; cp -R dmg/*.app try/; exe="$(ls -d try/*.app)/Contents/MacOS/thistle" ;;
           esac
           if [ "${{ inputs.refresh }}" = true ]; then python tests/refresh.py "$(dirname "$exe")"; fi
