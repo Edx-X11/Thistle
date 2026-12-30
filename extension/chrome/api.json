@@ -4,15 +4,43 @@
     "description": "Installs Chrome extensions that Thistle has converted.",
     "functions": [
       {
-        "name": "install", "type": "function", "async": true,
+        "name": "install",
+        "type": "function",
+        "async": true,
         "description": "Installs a converted extension. The browser asks first, except for an update that wants nothing new. Resolves to installed, cancelled or asks.",
         "parameters": [
-          { "name": "id", "type": "string" },
-          { "name": "data", "type": "object", "isInstanceOf": "ArrayBuffer", "additionalProperties": { "type": "any" } },
-          { "name": "update", "type": "boolean" }
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "data",
+            "type": "object",
+            "isInstanceOf": "ArrayBuffer",
+            "additionalProperties": {
+              "type": "any"
+            }
+          },
+          {
+            "name": "update",
+            "type": "boolean"
+          }
         ]
       },
-      { "name": "list", "type": "function", "async": true, "description": "The converted extensions that are installed.", "parameters": [] }
+      {
+        "name": "list",
+        "type": "function",
+        "async": true,
+        "description": "The converted extensions that are installed.",
+        "parameters": []
+      },
+      {
+        "name": "ready",
+        "type": "function",
+        "async": true,
+        "description": "Gives Ruffle its pages on Thistle Legacy.",
+        "parameters": []
+      }
     ]
   }
 ]

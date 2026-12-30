@@ -104,7 +104,7 @@ globalThis.ChromeConvert = (() => {
     files.set('manifest.json', enc.encode(JSON.stringify(m, null, 2)));
     let name = String(m.name || 'Extension'); const key = (name.match(/^__MSG_(\w+)__$/) || [])[1];
     if (key) { const f = files.get(`_locales/${m.default_locale}/messages.json`); try { const all = JSON.parse(dec.decode(f).replace(/^\uFEFF/, '')); name = all[Object.keys(all).find(k => k.toLowerCase() === key.toLowerCase())].message; } catch { name = 'Extension'; } }
-    return { id: id + HOST, name, version: String(m.version || '0'), notes: [...new Set(notes)] };
+    return { id: id + HOST, name, version: String(m.version || '0'), sites: [...new Set([...(m.host_permissions || []), ...(m.permissions || []).filter(p => typeof p === 'string' && /:\/\/|^<all_urls>$/.test(p)), ...(m.content_scripts || []).flatMap(c => c.matches || [])])], notes: [...new Set(notes)] };
   }
   /** Everything at once: bytes of a .crx or .zip in, an installable file and its details out. */
   async function make(bytes, wanted) {

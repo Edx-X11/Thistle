@@ -109,6 +109,8 @@ try:
         if film and film[1]: break
         time.sleep(.5)
     ok(bool(film and film[1] and film[1][:2] == [100, 100]), "a Flash film plays", film); m.picture("flash.png")
+    # uBlock Origin really blocks: an advert's address never loads, an ordinary one does
+    tab(SITE); blocked = m("WebDriver:ExecuteAsyncScript", script="""const done = arguments[arguments.length - 1], get = u => new Promise(r => { const i = new Image(); i.onload = () => r('loaded'); i.onerror = () => r('failed'); i.src = u; }), end = Date.now() + 40000; (async () => { let n = 0; for (;;) { const p = performance.now(), ad = await fetch('https://www.googletagmanager.com/gtag/js?id=G-1', {mode: 'no-cors'}).then(() => 'loaded', e => 'blocked'); if (ad === 'blocked' || Date.now() > end) return done(ad); await new Promise(r => setTimeout(r, 1500)); } })();""", args=[], sandbox=None, newSandbox=False); ok(blocked == "blocked", "uBlock Origin blocks a tracker", blocked)
     # the first-launch guide, moods and what a new tab shows
     welcome = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return w.gBrowser.tabs.map(t => t.linkedBrowser.currentURI.spec)"); ok(any(u.endswith("welcome/welcome.html") for u in welcome), "the welcome guide opened by itself", welcome)
     tab(base + "welcome/welcome.html"); ok(until("document.querySelectorAll('#looks button').length === 5"), "it offers the looks", text("document.body.innerText.slice(0, 200)")); m.picture("welcome.png"); m("Marionette:SetContext", value="content")

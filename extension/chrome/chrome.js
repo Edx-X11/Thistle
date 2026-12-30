@@ -5,7 +5,7 @@ async function list() { const l = await browser.thistleChrome.list(); $('mine').
 async function ready(work) {
   $('found').hidden = true; made = null; say('Converting…');
   try { made = await work(); } catch (e) { return say(why(e)); }
-  say(''); $('name').textContent = `${made.name} ${made.version}`; $('notes').replaceChildren(...made.notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li; })); $('fine').hidden = made.notes.length > 0; $('unsigned').hidden = made.signed; $('found').hidden = false; $('add').focus();
+  say(''); $('name').textContent = `${made.name} ${made.version}`; const every = made.sites.some(s => /^(<all_urls>|(\*|https?):\/\/\*\/)/.test(s)), hosts = [...new Set(made.sites.map(s => (s.match(/:\/\/([^/]+)/) || [])[1]).filter(Boolean))]; $('reach').textContent = every ? 'It can read and change every site you visit.' : hosts.length ? `It can read and change ${hosts.slice(0, 8).join(', ')}${hosts.length > 8 ? ` and ${hosts.length - 8} more` : ''}.` : "It doesn't ask to read any sites."; $('notes').replaceChildren(...made.notes.map(n => { const li = document.createElement('li'); li.textContent = n; return li; })); $('fine').hidden = made.notes.length > 0; $('unsigned').hidden = made.signed; $('found').hidden = false; $('add').focus();
 }
 $('get').onsubmit = e => { e.preventDefault(); const id = C.idFrom($('url').value); if (!id) return say("That isn't a Chrome Web Store address. It should end in 32 letters."); ready(async () => C.make(await C.download(id), id)); };
 $('pick').onclick = () => $('file').click(); $('file').onchange = () => { const f = $('file').files[0]; $('file').value = ''; if (f) ready(async () => C.make(new Uint8Array(await f.arrayBuffer()))); };
