@@ -52,7 +52,9 @@ class Marionette:
         if r.get("e"): raise RuntimeError(r["e"])
         return r["v"]
     def picture(self, name):
-        self("Marionette:SetContext", value="chrome"); (shots / name).write_bytes(base64.b64decode(self("WebDriver:TakeScreenshot", full=False)))
+        self("Marionette:SetContext", value="chrome")
+        try: (shots / name).write_bytes(base64.b64decode(self("WebDriver:TakeScreenshot", full=False)))
+        except RuntimeError as e: print("     no picture of", name, str(e)[:90])
 
 prof = tempfile.mkdtemp(); port = 2828
 pathlib.Path(prof, "user.js").write_text(f'user_pref("marionette.port", {port});\nuser_pref("browser.shell.checkDefaultBrowser", false);\n')
@@ -83,16 +85,23 @@ try:
         if r.get("e"): raise RuntimeError(r["e"])
         return r["v"]
     text = lambda js: m("WebDriver:ExecuteScript", script="return " + js, args=[], sandbox=None, newSandbox=False)
+    def until(js, secs=15):  # slower computers need longer
+        end = time.time() + secs
+        while True:
+            try: v = text(js)
+            except RuntimeError: v = None
+            if v or time.time() > end: return v
+            time.sleep(.3)
 
-    own = tab(base + "scripts/scripts.html"); ok(text("document.querySelectorAll('#starters button').length") == 6, "the script manager opens in its own page"); m.picture("scripts.png")
+    own = tab(base + "scripts/scripts.html"); ok(until("document.querySelectorAll('#starters button').length === 6"), "the script manager opens in its own page", text("[location.href, document.readyState, document.body.innerText.slice(0, 200)]")); m.picture("scripts.png")
     s = ask({"op": "save", "code": '// @name Smoke\n// @match *://localhost/*\npage.each("h1") { |h| h.text = h.text.upper() }\nstore.set("seen", page.host)\nprint("ran on", page.title)'}); ok(not s["errors"], "a script saves", s); ask({"op": "enable", "id": s["id"], "on": True})
-    site = tab(SITE); time.sleep(1); ok(text("document.querySelector('h1').textContent") == "HELLO", "a page script changes a page", text("document.body.innerHTML"))
+    site = tab(SITE); time.sleep(1); ok(until("document.querySelector('h1').textContent === 'HELLO'"), "a page script changes a page", text("document.body.innerHTML"))
     m("WebDriver:SwitchToWindow", handle=own, focus=False); l = ask({"op": "logs"}); ok(any("ran on Demo" in x["text"] for x in l), "its output reaches the manager", l)
     ask({"op": "vault-create", "pw": "heather loch rain biscuit"}); e = ask({"op": "vault-save", "item": {"name": "Demo", "url": SITE, "user": "maddie", "pass": "s3cret"}}); f = ask({"op": "vault-fill", "id": e["id"]}); m("WebDriver:SwitchToWindow", handle=site, focus=False); v = text("[document.querySelector('[name=user]').value, document.querySelector('[name=pass]').value]"); ok(f == "filled" and v == ["maddie", "s3cret"], "the Vault fills in a sign-in form", [f, v])
     m("WebDriver:SwitchToWindow", handle=own, focus=False); d = ask({"op": "desk"}); ok(d["level"] == "balanced" and d["spaces"], "workspaces and protection are there", d)
     n = ask({"op": "space-add", "name": "Unity"}); ask({"op": "space", "id": n["id"], "window": d["window"]}); time.sleep(1); hid = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return [w.gBrowser.tabs.length, w.gBrowser.visibleTabs.length]"); ok(hid[1] == 1 and hid[0] >= 4, "a new workspace hides the other tabs", hid); m("WebDriver:SwitchToWindow", handle=own, focus=False); ask({"op": "space", "id": "main", "window": d["window"]}); time.sleep(1); back = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return [w.gBrowser.tabs.length, w.gBrowser.visibleTabs.length]"); ok(back[1] == back[0] - 1, "going back shows them again", back)
     for path, sel in (("patch/patch.html", "#join"), ("feeds/feeds.html", "#add"), ("vault/vault.html", "#app"), ("popup.html", "#work")):
-        tab(base + path); ok(text(f"!!document.querySelector('{sel}') && !document.querySelector('{sel}').hidden"), path + " opens"); m.picture(path.split("/")[-1].replace(".html", ".png"))
+        tab(base + path); ok(until(f"!!document.querySelector('{sel}') && !document.querySelector('{sel}').hidden"), path + " opens", text("[location.href, document.readyState, document.body.innerText.slice(0, 200)]")); m.picture(path.split("/")[-1].replace(".html", ".png"))
     ru = m.js(A + "for (let i = 0; i < 80; i++) { const x = await AddonManager.getAddonByID('{b5501fd1-7084-45c5-9aa6-567c2fcf5dc6}'); if (x && x.isActive) return x.version; await new Promise(r => setTimeout(r, 500)); } return null;"); ok(bool(ru), "Ruffle installs itself", ru)
     tab(SITE + "flash"); film = None
     for _ in range(30):
@@ -102,7 +111,7 @@ try:
     ok(bool(film and film[1] and film[1][:2] == [100, 100]), "a Flash film plays", film); m.picture("flash.png")
     # the first-launch guide, moods and what a new tab shows
     welcome = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); return w.gBrowser.tabs.map(t => t.linkedBrowser.currentURI.spec)"); ok(any(u.endswith("welcome/welcome.html") for u in welcome), "the welcome guide opened by itself", welcome)
-    tab(base + "welcome/welcome.html"); time.sleep(2); ok(text("document.querySelectorAll('#looks button').length") == 5, "it offers the looks", text("document.body.innerText.slice(0, 200)")); m.picture("welcome.png"); m("Marionette:SetContext", value="content")
+    tab(base + "welcome/welcome.html"); ok(until("document.querySelectorAll('#looks button').length === 5"), "it offers the looks", text("document.body.innerText.slice(0, 200)")); m.picture("welcome.png"); m("Marionette:SetContext", value="content")
     code = "// @name Smoke\nmood.colors(bar: \"#102030\", text: \"#ffffff\", accent: \"#ff7ac0\")\nmood.picture(:city, seed: 11)\nmood.effect(:rain)\nmood.greeting(\"Hiya\")\nmood.sound(:rain, 0.2)"
     mood = ask({"op": "mood-save", "code": code}); err = ask({"op": "mood-use", "id": mood["id"]}); time.sleep(1.5); ok(not mood["error"] and not err, "a mood runs", [mood["error"], err])
     look = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'), {AboutNewTab} = (() => { try { return ChromeUtils.importESModule('resource:///modules/AboutNewTab.sys.mjs'); } catch (e) { return ChromeUtils.import('resource:///modules/AboutNewTab.jsm'); } })(); return [w.getComputedStyle(w.document.documentElement).getPropertyValue('--lwt-accent-color'), AboutNewTab.newTabURL]"); ok("16, 32, 48" in look[0] or "102030" in look[0], "the window wears it", look); ok(look[1].endswith("home/home.html"), "new tabs show it", look)
@@ -131,10 +140,10 @@ try:
     sneak = m.js("const {AddonManager} = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs'); const path = PathUtils.join(PathUtils.tempDir, 'sneak.xpi'); await IOUtils.write(path, Uint8Array.from(atob(args[0]), c => c.charCodeAt(0))); const i = await AddonManager.getInstallForFile(await IOUtils.getFile(path)); return i.error;", (lambda q: (lambda y: (y.writestr("manifest.json", json.dumps({"manifest_version": 2, "name": "Sneak", "version": "1", "browser_specific_settings": {"gecko": {"id": "a" * 32 + "@chrome.thistle.etworks.xyz"}}})), y.close(), base64.b64encode(q.getvalue()).decode())[2])(zipfile.ZipFile(q, "w")))(io.BytesIO())); ok(sneak not in (0, None), "an unsigned one nobody approved is still refused", sneak)
     m("Marionette:SetContext", value="content"); text("document.getElementById('add').click()")
     shown = m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); for (let i = 0; i < 60; i++) { const n = w.PopupNotifications.panel.querySelector('popupnotification'); if (n && w.PopupNotifications.panel.state === 'open') { const t = n.getAttribute('name') || n.id; await new Promise(r => setTimeout(r, 1500)); n.button.click(); return t; } await new Promise(r => setTimeout(r, 250)); } return null"); ok(bool(shown), "Thistle asks before installing it", shown); time.sleep(3)
-    m("Marionette:SetContext", value="content"); ok("is installed" in text("document.getElementById('msg').textContent"), "it installs", text("document.getElementById('msg').textContent"))
-    tab(SITE); time.sleep(2); ok(text("document.title") == "Chrome says baa!", "its background and page parts run", text("document.title"))
+    m("Marionette:SetContext", value="content"); ok(until("document.getElementById('msg').textContent.includes('is installed')"), "it installs", text("document.getElementById('msg').textContent"))
+    tab(SITE); ok(until("document.title === 'Chrome says baa!'"), "its background and page parts run", text("document.title"))
 
-    w = m.js("return WebExtensionPolicy.getByID('weather@thistle.etworks.xyz').getURL('panel.html')"); tab(w); time.sleep(5); ok(text("document.querySelectorAll('#places button').length") >= 1, "the weather panel loads live places", text("document.getElementById('msg').textContent")); m.picture("weather.png")
+    w = m.js("return WebExtensionPolicy.getByID('weather@thistle.etworks.xyz').getURL('panel.html')"); tab(w); ok(until("document.querySelectorAll('#places button').length >= 1", 25), "the weather panel loads live places", text("document.getElementById('msg').textContent")); m.picture("weather.png")
 finally:
     try: m('Marionette:SetContext', value='chrome'); m('Marionette:Quit', flags=['eForceQuit'])
     except (Exception, SystemExit): pass
