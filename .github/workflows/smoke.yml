@@ -1,22 +1,60 @@
 name: Try a build
-# Runs a Linux build that a Release run already made and checks it from the inside, without compiling again.
+# Starts a finished Thistle on its own kind of computer and checks it from the inside. Release runs this on every
+# build, and only the ones that pass are published. Run it by hand to try an earlier run's builds without compiling.
 on:
+  workflow_call:
+    inputs:
+      systems: { type: string, required: true }
   workflow_dispatch:
     inputs:
       run: { description: Number of the Release run that built it (in its address), type: string, required: true }
+      systems: { description: Systems to try, type: string, default: 'linux windows macos' }
 permissions:
   contents: read
   actions: read
 jobs:
-  smoke:
-    runs-on: ubuntu-24.04
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { matrix: '${{ steps.p.outputs.matrix }}' }
+    steps:
+      - id: p
+        env: { WANT: '${{ inputs.systems }}' }
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          on = {"linux": "ubuntu-24.04", "windows": "windows-latest", "macos": "macos-latest"}
+          print("matrix=" + json.dumps({"include": [{"system": s, "os": on[s]} for s in os.environ["WANT"].split() if s in on]}))
+          PY
+  try:
+    needs: plan
+    name: try ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    env: { PYTHONUTF8: '1' }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
       - uses: actions/download-artifact@v4
-        with: { name: thistle-linux, run-id: '${{ inputs.run }}', github-token: '${{ github.token }}' }
-      - run: |
-          sudo apt-get update -q && sudo apt-get install -qy libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libxt6t64 fonts-dejavu
-          tar xf thistle-*-linux-*.tar.* && timeout 600 python3 tests/smoke.py "$PWD/thistle/thistle" shots
+        with: { pattern: '{built,thistle}-${{ matrix.system }}', merge-multiple: true, path: out, run-id: '${{ inputs.run || github.run_id }}', github-token: '${{ github.token }}' }
+      - name: Unpack
+        run: |
+          mkdir try; ls -la out
+          case ${{ matrix.system }} in
+            linux) sudo apt-get update -q && sudo apt-get install -qy libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libxt6t64 fonts-dejavu
+                   tar xf out/thistle-*.tar.* -C try; exe=try/thistle/thistle ;;
+            windows) unzip -q out/thistle-*.zip -d try; exe=try/thistle/thistle.exe ;;
+            macos) hdiutil attach out/thistle-*.dmg -nobrowse -mountpoint dmg; cp -R dmg/*.app try/; exe="$(ls -d try/*.app)/Contents/MacOS/thistle" ;;
+          esac
+          ls -la "$exe"; echo "EXE=$exe" >> "$GITHUB_ENV"
+      - run: python tests/smoke.py "$EXE" shots
+        timeout-minutes: 15
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: thistle-pictures, path: shots }
+        with: { name: 'pictures-${{ matrix.system }}', path: shots, overwrite: true }
+      - uses: actions/upload-artifact@v4
+        with: { name: 'thistle-${{ matrix.system }}', path: out, overwrite: true }

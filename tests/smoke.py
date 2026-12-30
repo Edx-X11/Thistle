@@ -85,6 +85,8 @@ try:
         tab(base + path); ok(text(f"!!document.querySelector('{sel}') && !document.querySelector('{sel}').hidden"), path + " opens"); m.picture(path.split("/")[-1].replace(".html", ".png"))
     w = m.js("return WebExtensionPolicy.getByID('weather@thistle.etworks.xyz').getURL('panel.html')"); tab(w); time.sleep(5); ok(text("document.querySelectorAll('#places button').length") >= 1, "the weather panel loads live places", text("document.getElementById('msg').textContent")); m.picture("weather.png")
 finally:
+    try: m('Marionette:SetContext', value='chrome'); m('Marionette:Quit', flags=['eForceQuit'])
+    except (Exception, SystemExit): pass
     p.terminate()
     try: p.wait(15)
     except subprocess.TimeoutExpired: p.kill()
