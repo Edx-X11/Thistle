@@ -100,6 +100,6 @@ def _():
 
 @scene("study")
 def _():
-    fresh(); newtab(); time.sleep(3); clean(); move(1500, 900, .2)
+    fresh(); use("rainy-tower"); newtab(); time.sleep(3); clean(); move(1500, 900, .2)
     with rec("study") as r:
         time.sleep(1.2); r.mark("on"); m("WebDriver:SwitchToWindow", handle=own, focus=False); ask({"op": "mood-use", "id": IDS["study"]}); time.sleep(4); r.mark("page"); tab("https://en.wikipedia.org/wiki/Fountain_pen", 3.5); print("later", later()); sh("xdotool", "click", "5"); time.sleep(3)
