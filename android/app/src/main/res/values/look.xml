@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#fbf4f5</color><color name="panel">#f5e9ec</color><color name="ink">#3a2430</color><color name="rose">#9e475c</color>
+    <color name="bg">#fbf4f5</color><color name="panel">#f5e9ec</color><color name="ink">#3a2430</color><color name="rose">#9e475c</color><color name="edge">#dcc6cd</color>
     <style name="Thistle" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">@color/rose</item><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bg</item><item name="android:windowLightStatusBar">true</item>
     </style>
