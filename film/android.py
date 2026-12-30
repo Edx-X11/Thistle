@@ -26,6 +26,6 @@ link("https://etworks.xyz/"); time.sleep(25); still("a0"); BAR, TABS, MENU = fin
 swipe = lambda d=900, ms=700: sh("input", "swipe", 540, 1700, 540, 1700 - d, ms)
 with rec("android") as r:
     time.sleep(.6); swipe(); time.sleep(.7); swipe(); time.sleep(.9)
-    r.mark("wikipedia"); tap(BAR); time.sleep(.8); sh("input", "text", "en.wikipedia.org/wiki/Loch_Lomond"); time.sleep(.4); sh("input", "keyevent", "66"); time.sleep(5); swipe(); time.sleep(1); still("a1")
-    r.mark("menu"); tap(MENU); time.sleep(1.2); still("a2"); tap("Patch chat"); time.sleep(3); r.mark("patch"); still("a3"); time.sleep(1); tap(MENU); time.sleep(1); tap("Weather"); time.sleep(6); r.mark("weather"); still("a4"); time.sleep(1); tap(MENU); time.sleep(1); tap("Page scripts"); time.sleep(3); still("a5"); r.mark("scripts"); tap(TABS); time.sleep(1.5); still("a6"); r.mark("tabs"); time.sleep(1)
+    r.mark("wikipedia"); tap(BAR); time.sleep(1.2); sh("input", "text", "en.wikipedia.org/wiki/Loch_Lomond"); time.sleep(.4); sh("input", "keyevent", "66"); time.sleep(5); swipe(); time.sleep(1); still("a1")
+    r.mark("menu"); tap(MENU); time.sleep(1.2); still("a2"); tap("Patch chat"); time.sleep(3); r.mark("patch"); still("a3"); time.sleep(1); tap(MENU); time.sleep(1); tap("Weather"); time.sleep(3); tap((146, 354)); time.sleep(5); r.mark("weather"); still("a4"); time.sleep(1); tap(MENU); time.sleep(1); tap("Page scripts"); time.sleep(3); still("a5"); r.mark("scripts"); tap(TABS); time.sleep(1.5); still("a6"); r.mark("tabs"); time.sleep(1)
 print("crashes:", [l for l in adb("logcat", "-d", "-b", "crash").splitlines() if "thistle" in l][:10]); print("running:", sh("pidof", PK))

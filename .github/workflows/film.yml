@@ -4,7 +4,7 @@ permissions: { contents: write, actions: read }
 concurrency: { group: "film-${{ github.sha }}" }
 jobs:
   film:
-    if: "!contains(github.event.head_commit.message, '[phones]')"
+    if: "!contains(github.event.head_commit.message, '[phones]') && !contains(github.event.head_commit.message, '[android]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: thistle-android, path: apk, run-id: 52801015131, github-token: '${{ github.token }}' }
+        with: { name: thistle-android, path: apk, run-id: 52812624912, github-token: '${{ github.token }}' }
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export ANDROID_AVD_HOME="$HOME/.config/.android/avd"; export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"; yes | sdkmanager --licenses >/dev/null 2>&1 || true
@@ -36,7 +36,7 @@ jobs:
           timeout 900 python3 -u film/android.py apk/*x86_64.apk 2>&1 | tee log.txt
           mkdir pub && mv out log.txt pub/ && cd pub && git init -q -b film-android && git config user.name film && git config user.email film@users.noreply.github.com && git add -A && git commit -qm "Footage" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" film-android
   ios:
-    if: "!contains(github.event.head_commit.message, '[desktop]')"
+    if: "!contains(github.event.head_commit.message, '[desktop]') && !contains(github.event.head_commit.message, '[android]')"
     runs-on: macos-latest
     timeout-minutes: 50
     steps:
