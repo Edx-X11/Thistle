@@ -55,6 +55,21 @@ Nearly everything is there, on the toolbar.
 | Vault | [Passwords](The-Vault) |
 | Workspaces, Protection, Memory | [Keeping tabs in order](Workspaces) |
 
+## On Android
+
+The number beside the address bar opens your tabs, each with a picture of its page. Press one to go to it, or its cross to close it. The three dots hold the Patch, Feeds, Weather, Vault, Page scripts and **Settings**:
+
+| Setting | What it does |
+|---|---|
+| Theme | Light, dark, or the same as your phone |
+| Address bar | At the bottom, or at the top |
+| Text size on websites | 80% to 200% |
+| Search with, New tabs open | Your search engine, and any page you like for new tabs |
+| Keep my tabs | Brings your tabs back after Thistle has been closed |
+| Tracking protection, Secure connections only | How much is blocked. If a site breaks, try Standard |
+| Clear browsing data | Signs you out of websites. Your Vault, feeds and scripts stay |
+| Make Thistle the main browser | Links in other apps open here |
+
 ## Updating
 
 Thistle checks for a new version once a day and shows a mark on its button. Download it and install over the top. Your things stay where they are.
