@@ -49,19 +49,18 @@ tap("Tabs", 2.5); tap("Close Example Domain", 1.5); ok(find("1 tab"), "closing o
 
 go("example.com"); go("example.org"); sh("input", "keyevent", 4); time.sleep(3); ok("example.com" in address(), "back goes to the page before", address())
 
-tap("Menu"); tap("Settings", 2); l = seen("Theme"); shot("4-settings"); ok(all(find(x, l) for x in ("Look", "Theme", "Address bar", "Text size on websites")), "settings open", [n[0] for n in l])
+tap("Menu"); tap("Settings", 2); l = seen("Theme"); shot("4-settings"); ok(all(find(x, l) for x in ("Look", "Theme", "Address bar", "Text size on websites", "Keep my tabs")), "settings open", [n[0] for n in l])
 setting("Address bar", "At the top"); setting("Theme", "Light"); shot("5-light"); setting("Search with", "Startpage"); ok(find("Startpage"), "the search engine changes"); setting("Text size on websites", "130%")
-sh("input", "swipe", 500, 1500, 500, 300, 400); time.sleep(1.5); shot("6-settings-end"); keep = find("Keep my tabs"); ok(keep, "Keep my tabs is there"); ok(find("Clear browsing data"), "clearing is there")
+sh("input", "swipe", 500, 1500, 500, 300, 400); time.sleep(1.5); shot("6-settings-end"); ok(find("Clear browsing data", seen("Clear browsing data")), "clearing is there")
 tap("Clear browsing data", 1); shot("7-clear"); tap("CLEAR" if find("CLEAR") else "Clear", 3); sh("input", "keyevent", 4); time.sleep(6)
 b = find("bar"); H = int(re.findall(r"x(\d+)", sh("wm", "size"))[-1]); ok(b and b[3][1] < H / 4, "the address bar moved to the top", b); shot("8-light-top"); ok("example.com" in address(), "the page is still there", address())
-go("loch%slomond%sweather", 7); ok("startpage" in address(), "searches use the new engine", address())
+go("loch%slomond%sweather", 7); ok("startpage" in address(), "searches use the new engine", address()); go("example.org", 6)  # on with a light page: heavy ones now and then freeze the emulator itself, with any version
 
-tap("Tabs", 2.5); ok(find("2 tabs", seen("2 tabs")), "both tabs are still open"); tap("Done", 1); sh("input", "keyevent", 3); time.sleep(3); sh("am", "force-stop", PK); time.sleep(2); start(); time.sleep(16); shot("9-again"); ok("startpage" in address(), "it comes back to the same tab", address()); tap("Tabs", 2.5); shot("10-tabs-again"); ok(find("2 tabs", seen("2 tabs")), "and the others are there too"); tap("Done", 1)
+tap("Tabs", 2.5); ok(find("2 tabs", seen("2 tabs")), "both tabs are still open"); tap("Done", 1); sh("input", "keyevent", 3); time.sleep(3); sh("am", "force-stop", PK); time.sleep(2); start(); time.sleep(16); shot("9-again"); ok("example.org" in address(), "it comes back to the same tab", address()); tap("Tabs", 2.5); shot("10-tabs-again"); ok(find("2 tabs", seen("2 tabs")), "and the others are there too"); tap("Done", 1)
 sh("am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "https://example.com/", "-n", PK + "/.MainActivity"); time.sleep(6); ok("example.com" in address(), "a link from another app opens", address())
 tap("Menu"); tap("Vault", 4); shot("11-vault"); ok("Vault" in address(), "the Vault opens", address()); sh("input", "keyevent", 3); time.sleep(2); sh("am", "force-stop", PK); start(); time.sleep(16); shot("12-vault-again"); ok("Vault" in address(), "Thistle's own pages come back as well", address())
 sh("cmd", "uimode", "night", "yes"); tap("Menu"); tap("Settings", 2); setting("Theme", "Same as the phone"); shot("13-dark"); sh("input", "keyevent", 4); time.sleep(8); tap("Tabs", 2.5); shot("14-dark-tabs"); tap("Done", 1); sh("cmd", "uimode", "night", "no"); time.sleep(4); shot("15-went-light"); ok("Vault" in address(), "going light keeps the page", address())
 tap("Tabs", 2.5); tap("Close all", 1); tap("CLOSE" if find("CLOSE") else "Close", 7); ok("startpage" in address(), "Close all leaves one fresh tab", address()); tap("Tabs", 2); ok(find("1 tab"), "and only one"); tap("Done", 1)
 sh("input", "keyevent", 4); time.sleep(1); sh("input", "keyevent", 4); time.sleep(2); ok(sh("pidof", PK).strip(), "back at the end leaves Thistle without ending it")
-start(); time.sleep(4); go("www.ecosia.org/search?q=thistle", 12); print("busy with a heavy page:\n" + "\n".join(sh("top", "-b", "-n", "1", "-m", "6", secs=60).splitlines()[-8:])); t0 = time.time(); n = len(nodes()); print("read the screen in", round(time.time() - t0, 1), "s,", n, "things"); shot("16-heavy")
 c = [x for x in adb("logcat", "-d", "-b", "crash").splitlines() if x.strip() and "beginning" not in x]; ok(not c, "nothing crashed", "\n".join(c[:25]))
 print("all passed" if not bad else f"{bad} failed"); sys.exit(bad > 0)

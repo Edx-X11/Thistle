@@ -3,7 +3,7 @@ name: Android
 on:
   push: { paths: ['android/**', 'tests/android.py', '.github/workflows/android.yml'] }
   workflow_dispatch:
-permissions: { contents: write }
+permissions: { contents: read }
 concurrency: { group: 'android-${{ github.ref }}', cancel-in-progress: true }
 jobs:
   build:
@@ -23,7 +23,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    strategy: { fail-fast: false, matrix: { api: [28, 36], n: [1, 2] } }
+    strategy: { fail-fast: false, matrix: { api: [28, 36] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -34,10 +34,7 @@ jobs:
           yes | sdkmanager --licenses >/dev/null 2>&1 || true; sdkmanager "$I" emulator platform-tools >/dev/null; echo no | avdmanager create avd -n try -k "$I" -d pixel_5 --force
           emulator -avd try -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 >/tmp/emu.log 2>&1 &
           timeout 400 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' || { cat /tmp/emu.log; exit 1; }; sleep 20
-          curl -sLo old.apk https://github.com/Edx-X11/Thistle/releases/download/v0.1.5/thistle-0.1.5-android-x86_64.apk
-          timeout 1700 python3 -u tests/android_load.py --search old.apk old.apk old.apk old.apk
+          timeout 1200 python3 -u tests/android.py apk/*.apk
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: 'android-${{ matrix.api }}-${{ matrix.n }}-pictures', path: shots, retention-days: 7 }
-      - if: false # while it's being made
-        run: cd shots && git init -q -b shots-${{ matrix.api }} && git config user.name film && git config user.email film@users.noreply.github.com && git add -A && git commit -qm Pictures && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" shots-${{ matrix.api }}
+        with: { name: 'android-${{ matrix.api }}-pictures', path: shots, retention-days: 7 }
