@@ -13,7 +13,7 @@ def extensions = tasks.register('extensions', Sync) {
 
 android {
     namespace 'xyz.etworks.thistle'
-    compileSdk 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId 'xyz.etworks.thistle'
         minSdk 26
