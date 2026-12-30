@@ -7,7 +7,7 @@ def adb(*a, secs=90):
 new = lambda apk: "x86_64-release" in apk
 for apk in sys.argv[1:]:
     print("==", apk, flush=True); adb("uninstall", PK); adb("install", "-g", apk, secs=240); adb("shell", "am", "start", "-W", "-n", PK + "/.MainActivity"); time.sleep(20)
-    for u in ("https://example.com/", "https://etworks.xyz/", "https://www.startpage.com/sp/search?query=loch+lomond", "https://www.ecosia.org/search?q=loch+lomond", "https://en.wikipedia.org/wiki/Loch_Lomond"):
+    for u in ("https://example.com/", "https://etworks.xyz/", "https://www.startpage.com/sp/search?query=loch+lomond", "https://www.ecosia.org/search?q=loch+lomond", "https://en.wikipedia.org/wiki/Loch_Lomond")[2 if "--search" in OPT else 0:]:
         adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", f"'{u}'", "-n", PK + "/.MainActivity"); time.sleep(20); t = adb("shell", "top", "-b", "-n", "2", "-d", "3", "-m", "8").split("PID USER")[-1]
         cpu = {k: 0.0 for k in ("gpu", "tab", "main", "surfaceflinger")}
         for l in t.splitlines():
