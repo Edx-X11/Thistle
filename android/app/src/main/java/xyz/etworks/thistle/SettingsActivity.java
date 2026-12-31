@@ -88,8 +88,9 @@ public final class SettingsActivity extends Activity {
         row("Make Thistle the main browser", "Links from other apps open here", null, v -> main());
         row("Page scripts, Vault, Feeds and Weather", "Each has its own settings, in the menu next to the address bar", null, null);
         row("Guide", null, null, v -> open("https://github.com/Edx-X11/Thistle/wiki"));
+        row("Help", null, null, v -> open("https://edx-x11.github.io/Thistle/help.html"));
         row("Report a problem", null, null, v -> open("https://github.com/Edx-X11/Thistle/issues"));
-        row("Look for a new version", "This is Thistle " + version() + ", on Firefox's engine " + org.mozilla.geckoview.BuildConfig.MOZILLA_VERSION, null, v -> open("https://edx-x11.github.io/Thistle/#get"));
+        row("Look for a new version", "This is Thistle " + version() + ", engine " + org.mozilla.geckoview.BuildConfig.MOZILLA_VERSION, null, v -> open("https://github.com/Edx-X11/Thistle/releases/latest"));
     }
 
     private String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }

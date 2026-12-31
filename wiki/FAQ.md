@@ -17,7 +17,7 @@ It's a good second browser while it finds its feet.
 
 **Do I need to know RBIScript?** No. Everything works without it, and moods have a form.
 
-**Can I sync between devices?** You can sign in to a Mozilla account in Settings, like in Firefox, on a computer. That covers bookmarks and open tabs. Moods, scripts and the Vault don't sync, but each can be exported.
+**Can I sync between devices?** Not by itself: from 0.1.6 there's no account to sign in to, Mozilla's or anyone's. Moods, scripts, feeds and the Vault can each be exported to a file and opened on another device.
 
 **Does Netflix work?** Services with copy protection may refuse to play, because they only trust browsers approved by Google. Use another browser for those.
 

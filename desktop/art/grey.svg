@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Thistle's own artwork, in E_DX Rose. (MIT) -->
+  <path d="M128 196 V236" stroke="#8f9691" stroke-width="12" stroke-linecap="round"/>
+  <path d="M128 234 Q92 234 74 208 Q106 204 128 234 Q150 204 182 208 Q164 234 128 234Z" fill="#8f9691"/>
+  <path d="M78 122 L46 30 L84 70 L92 18 L111 66 L128 10 L145 66 L164 18 L172 70 L210 30 L178 122Z" fill="#a9a2a5" stroke="#a9a2a5" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M100 112 L92 68 M128 112 V56 M156 112 L164 68" stroke="#837b7f" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M76 124 H180 Q190 196 128 204 Q66 196 76 124Z" fill="#2b2729" stroke="#a9a2a5" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M94 144 l14 14 14 -14 14 14 14 -14 14 14 M104 172 l12 12 12 -12 12 12 12 -12" fill="none" stroke="#837b7f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
