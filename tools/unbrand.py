@@ -158,8 +158,10 @@ def run(T):
     # ---- settings: no accounts, and no "managed by your organization" for the two extensions Thistle brings
     own = 'if (\n    Services.policies.status == Services.policies.ACTIVE &&\n    Object.keys(Services.policies.getActivePolicies() ?? {}).some(p => p != "ExtensionSettings")\n  ) {'
     swap("browser/components/preferences/preferences.js", ("function maybeDisplayPoliciesNotice() {\n  if (Services.policies.status == Services.policies.ACTIVE) {", "function maybeDisplayPoliciesNotice() {\n  " + own))
-    # Mozilla's e-mail masks need a Mozilla account
-    swap("browser/components/preferences/privacy.js", ('document.getElementById("relayIntegrationBox").hidden =\n      !FirefoxRelay.isAvailable;', 'document.getElementById("relayIntegrationBox").hidden = true;'))
+    # Mozilla's e-mail masks need a Mozilla account. Hidden by style, because the page's own script sometimes shows the row again
+    f = FX / "browser/components/preferences/privacy.inc.xhtml"
+    if f.read_text(encoding="utf-8").count('id="relayIntegrationBox"') != 1: raise SystemExit("the e-mail masks row has moved")
+    f = FX / "browser/themes/shared/preferences/preferences.css"; f.write_text(f.read_text(encoding="utf-8") + "\n#relayIntegrationBox {\n  display: none !important;\n}\n", encoding="utf-8", newline="\n")
     # Thistle's own protection isn't an extension to disable
     swap("browser/components/preferences/extensionControlled.js", ("  // Show the controlling extension row and hide the old label.\n", '  if (elements.button && addon.id == "thistle@etworks.xyz") {\n    elements.button.hidden = true;\n  }\n  // Show the controlling extension row and hide the old label.\n'))
     if T.LEGACY:

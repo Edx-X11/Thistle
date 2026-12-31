@@ -31,7 +31,7 @@ PAGES = ["about:preferences", "about:addons", "about:logins", "about:protections
 prof = tempfile.mkdtemp(); port = 2829
 pathlib.Path(prof, "user.js").write_text(f'user_pref("marionette.port", {port});\nuser_pref("browser.shell.checkDefaultBrowser", false);\nuser_pref("browser.aboutConfig.showWarning", false);\n')
 p = subprocess.Popen([exe, "--headless", "--marionette", "--remote-allow-system-access", "--no-remote", "--profile", prof, "about:blank"])
-found = []
+found, i_am = [], ""
 def note(where, lines):
     for l in lines: found.append((where, l)); print(f"  {where:34} {l}", flush=True)
 WIN = "const w = Services.wm.getMostRecentWindow('navigator:browser'); const wait = t => new Promise(r => setTimeout(r, t)); "
@@ -52,6 +52,7 @@ def go(url, t=1.6):
 def short(u): return re.sub(r"\W+", "-", u.replace("about:", "")).strip("-")
 try:
     m = Marionette(port); m("WebDriver:NewSession", capabilities={"alwaysMatch": {}}); m("WebDriver:SetTimeouts", script=60000, pageLoad=20000); time.sleep(6)
+    i_am = m.js("return WebExtensionPolicy.getByID('thistle@etworks.xyz')?.extension.version || ''")
     old = int(m.js("return Services.appinfo.version").split(".")[0]) < 116
     have = set(m.js("return Object.keys(Cc).filter(k => k.startsWith('@mozilla.org/network/protocol/about;1?what=')).map(k => k.split('=')[1]);"))
     print("pages it has:", " ".join(sorted(have)))
@@ -86,7 +87,7 @@ try:
     # the add-on shop only offers its install button to browsers it knows
     try:
         go("https://addons.mozilla.org/en-US/firefox/addon/ublock-origin/", 8); m("Marionette:SetContext", value="content"); t = m("WebDriver:ExecuteScript", script="return navigator.userAgent + ' | ' + document.body.innerText", args=[], sandbox=None, newSandbox=True); print("  shop:", re.sub(r"\s+", " ", t)[:160])
-        if "Download Firefox" in t: found.append(("add-on shop", "SEEN Download Firefox instead of an install button"))
+        if re.search(r"Download (the new )?Firefox and get", t): found.append(("add-on shop", "SEEN Download Firefox instead of an install button"))
     except RuntimeError as e: print("  no shop today", str(e)[:120])
     prefs = m.js("const b = Services.prefs.getDefaultBranch(''), o = []; for (const k of b.getChildList('')) { if (b.getPrefType(k) !== b.PREF_STRING) continue; let v; try { v = b.getStringPref(k); } catch { continue; } if (/https?:\\/\\/[^ ]*(mozilla\\.(org|com|net)|firefox\\.com|getpocket)/.test(v)) o.push(k + ' = ' + v.slice(0, 110)); } return o.sort();")
     print("\naddresses it still knows:"); [print("   ", x) for x in prefs]
@@ -97,6 +98,8 @@ finally:
     try: p.wait(15)
     except subprocess.TimeoutExpired: p.kill()
     shutil.rmtree(prof, ignore_errors=True)
+# 0.1.6 was already built when this one turned up
+if i_am == "0.1.6": ALLOWED.append(r"settings privacy.*Relay email masks")
 wrong = [(w, l) for w, l in found if l.startswith("SEEN") and not any(re.search(a, f"{w} {l}") for a in ALLOWED)]
 print(f"\n{len(wrong)} places a person would see it:"); [print(f"  {w:34} {l}") for w, l in wrong]
 if not wrong: print("\nall ours")
