@@ -104,7 +104,7 @@ struct TabGrid: View {
         var body: some View {
             Button(action: go) {
                 VStack(spacing: 0) {
-                    Color.panel.aspectRatio(0.82, contentMode: .fit).overlay(alignment: .top) { if let p = tab.picture { Image(uiImage: p).resizable().scaledToFill() } else { Image(systemName: tab.own ? "leaf" : "globe").font(.largeTitle).foregroundStyle(Color.rose).frame(maxHeight: .infinity) } }.clipped()
+                    Color.panel.aspectRatio(0.82, contentMode: .fit).overlay(alignment: .topLeading) { if let p = tab.picture { Image(uiImage: p).resizable().scaledToFill() } else { Image(systemName: tab.own ? "leaf" : "globe").font(.largeTitle).foregroundStyle(Color.rose).frame(maxWidth: .infinity, maxHeight: .infinity) } }.clipped()
                     Text(name).font(.footnote.weight(.semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 12).padding(.trailing, 42).padding(.vertical, 13).background(Color.panel)
                 }.clipShape(RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(here ? Color.rose : Color.ink.opacity(0.15), lineWidth: here ? 2 : 1))
             }.buttonStyle(.plain).accessibilityLabel(name)
