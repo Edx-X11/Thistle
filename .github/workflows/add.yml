@@ -29,11 +29,12 @@ jobs:
         with: { path: files, pattern: 'thistle-{android,ios}', merge-multiple: true, run-id: '${{ inputs.phones }}', github-token: '${{ github.token }}' }
       - env: { GH_TOKEN: '${{ github.token }}', V: '${{ inputs.version }}' }
         run: |
-          cd files; ls -la; for f in *; do case "$f" in thistle-"$V"-*|thistle-legacy-"$V"-*) ;; *) echo "$f isn't from $V"; exit 1 ;; esac; done
-          mkdir ../old; touch ../old/SHA256SUMS # the first files to be ready can start the release
-          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then gh release download "v$V" --repo "$GITHUB_REPOSITORY" -p SHA256SUMS -D ../old --clobber
-          else gh release create "v$V" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Thistle $V" --notes "Thistle $V"; fi
-          sha256sum * > ../new; { grep -vFf <(ls) ../old/SHA256SUMS || true; cat ../new; } | sort -k2 > SHA256SUMS
-          gh release upload "v$V" * --repo "$GITHUB_REPOSITORY" --clobber
+          mkdir -p files; cd files; ls -la; for f in *; do case "$f" in thistle-"$V"-*|thistle-legacy-"$V"-*|'*') ;; *) echo "$f isn't from $V"; exit 1 ;; esac; done
+          # the first files to be ready can start the release
+          gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "v$V" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Thistle $V" --notes "Thistle $V"
+          [ -z "$(ls)" ] || gh release upload "v$V" * --repo "$GITHUB_REPOSITORY" --clobber
+          # from what GitHub holds, so two of these at once can't leave an old line in it
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$V" --jq '.assets[] | select(.name != "SHA256SUMS") | (.digest | ltrimstr("sha256:")) + "  " + .name' | sort -k2 > ../SHA256SUMS; cat ../SHA256SUMS
+          gh release upload "v$V" ../SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
           mkdir ../names; gh release view "v$V" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | while read -r n; do touch "../names/$n"; done
           python3 ../tools/release_notes.py "$V" ../names > ../notes.md; gh release edit "v$V" --repo "$GITHUB_REPOSITORY" --notes-file ../notes.md
