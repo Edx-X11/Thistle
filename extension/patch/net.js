@@ -1,10 +1,11 @@
 /* The Patch: IRC-style rooms straight between browsers. (MIT)
    Finding each other: WebTorrent trackers pass on the WebRTC handshake (they see a room's hash, never its messages).
    Talking: WebRTC data channels. Every message is signed by its sender and passed along to everyone connected, so a
-   room works even when some people can't reach each other directly. Rooms with a password are encrypted as well. */
+   room works even when some people can't reach each other directly. When nobody can connect someone, relay.js carries
+   their messages. Rooms with a password are encrypted as well. */
 (function (root) {
 'use strict';
-const TRACKERS = ['wss://tracker.openwebtorrent.com', 'wss://tracker.webtorrent.dev', 'wss://tracker.btorrent.xyz'];
+const TRACKERS = ['wss://tracker.openwebtorrent.com', 'wss://tracker.webtorrent.dev'];
 const ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
 const MAX_PEERS = 12, MAX_TEXT = 2000, MAX_CODE = 4000, MAX_WIRE = 12000, SKEW = 10 * 60e3;
 const te = new TextEncoder(), td = new TextDecoder(), sub = crypto.subtle;
@@ -34,7 +35,7 @@ const body = m => te.encode(JSON.stringify([m.room, m.kind, m.id, m.pub, m.nick,
 
 class Room extends EventTarget {
   constructor(name, password, me, opt = {}) {
-    super(); this.name = name; this.password = password || ''; this.me = me; this.trackers = opt.trackers || TRACKERS; this.ice = opt.ice || ICE;
+    super(); this.name = name; this.password = password || ''; this.me = me; this.trackers = opt.trackers || TRACKERS; this.ice = opt.ice || ICE; this.relays = opt.relays || root.PatchRelay?.RELAYS || [];
     this.peers = new Map(); this.offers = new Map(); this.socks = new Map(); this.seen = new Map(); this.members = new Map(); this.keys = new Map(); this.rates = new Map(); this.open = false;
     this.peerId = bin(rnd(20));
   }
@@ -47,10 +48,11 @@ class Room extends EventTarget {
     } else this.hash = bin((await sub.digest('SHA-256', te.encode('thistle-patch:v1:' + this.name))).slice(0, 20));
     if (!this.open) return;
     for (const t of this.trackers) this.connect(t, 0);
+    if (this.relays.length) { this.relay = new root.PatchRelay.Relay(this.hash, w => this.receive(w, 'relay').catch(() => {}), () => { this.emit('state'); clearTimeout(this.hello); this.hello = setTimeout(() => this.say('here', ''), 700); }, this.relays); this.relay.start(); }
     this.beat = setInterval(() => { this.say('here', ''); this.prune(); }, 25000);
     this.again = setInterval(() => { if (this.peers.size < MAX_PEERS) for (const s of this.socks.values()) this.announce(s); }, 45000);
   }
-  leave() { if (!this.open) return Promise.resolve(); return Promise.race([this.say('part', ''), new Promise(r => setTimeout(r, 500))]).then(() => new Promise(r => setTimeout(r, 100))).then(() => { this.open = false; clearInterval(this.beat); clearInterval(this.again); for (const s of this.socks.values()) s.close(); for (const p of this.peers.values()) p.pc.close(); for (const o of this.offers.values()) { clearTimeout(o.t); o.pc.close(); } this.peers.clear(); this.offers.clear(); }); }
+  leave() { if (!this.open) return Promise.resolve(); return Promise.race([this.say('part', ''), new Promise(r => setTimeout(r, 500))]).then(() => new Promise(r => setTimeout(r, 100))).then(() => { this.open = false; clearTimeout(this.hello); this.relay?.stop(); clearInterval(this.beat); clearInterval(this.again); for (const s of this.socks.values()) s.close(); for (const p of this.peers.values()) p.pc.close(); for (const o of this.offers.values()) { clearTimeout(o.t); o.pc.close(); } this.peers.clear(); this.offers.clear(); }); }
 
   // ---- finding people
   connect(url, tries) {
@@ -97,8 +99,11 @@ class Room extends EventTarget {
   async say(kind, text) {
     const m = { room: this.name, kind, id: b64(rnd(12)), pub: this.me.pub, nick: this.me.nick, ts: Date.now(), text: (kind === 'code' ? cleanCode : cleanText)(text) }; m.sig = b64(await sub.sign(SIG, this.me.key, body(m))); this.seen.set(m.id, m.ts);
     let wire = JSON.stringify(m); if (this.aes) { const iv = rnd(12); wire = JSON.stringify({ iv: b64(iv), c: b64(await sub.encrypt({ name: 'AES-GCM', iv }, this.aes, te.encode(wire))) }); }
-    const n = this.pass(wire, null); if (SHOWN.includes(kind)) this.emit('message', { ...m, from: this.me.id, own: true, sent: n }); return n;
+    let n = this.pass(wire, null); if (this.relay && (kind === 'here' || kind === 'part' || this.apart())) n += await this.relay.send(wire).catch(() => 0);
+    if (SHOWN.includes(kind)) this.emit('message', { ...m, from: this.me.id, own: true, sent: n }); return n;
   }
+  /** Is somebody here whose messages only come the long way round? Then ours have to go that way too. */
+  apart() { const now = Date.now(); return !this.members.size || [...this.members.values()].some(m => now - m.direct > 60000); }
   pass(wire, except) { let n = 0; for (const [id, p] of this.peers) if (id !== except && p.dc.readyState === 'open' && p.dc.bufferedAmount < 1e6) { try { p.dc.send(wire); n++; } catch {} } return n; }
   async receive(wire, via) {
     let m = JSON.parse(wire); if (this.aes) { if (typeof m.iv !== 'string') return; m = JSON.parse(td.decode(await sub.decrypt({ name: 'AES-GCM', iv: unb64(m.iv) }, this.aes, unb64(m.c)))); }
@@ -109,7 +114,9 @@ class Room extends EventTarget {
     this.pass(wire, via); if (k.id === this.me.id) return;
     const nick = cleanNick(m.nick) || 'guest', old = this.members.get(k.id);
     if (m.kind === 'part') { if (old && old.at <= m.ts) { this.members.delete(k.id); this.emit('part', { from: k.id, nick }); } return; }
-    if (!old || old.at <= m.ts) this.members.set(k.id, { nick, at: m.ts, heard: now }); if (!old) this.emit('join', { from: k.id, nick }); else if (old.nick !== nick && old.at <= m.ts) this.emit('nick', { from: k.id, old: old.nick, nick });
+    const direct = via === 'relay' ? old?.direct || 0 : now; if (!old || old.at <= m.ts) this.members.set(k.id, { nick, at: m.ts, heard: now, direct }); else { old.heard = now; old.direct = direct; }
+    if (!old && via === 'relay' && !this.wave) this.wave = setTimeout(() => { this.wave = 0; if (this.open) this.say('here', ''); }, 200 + Math.random() * 1200);
+    if (!old) this.emit('join', { from: k.id, nick }); else if (old.nick !== nick && old.at <= m.ts) this.emit('nick', { from: k.id, old: old.nick, nick });
     if (m.kind === 'watch') return this.emit('watch', { from: k.id, nick, text: m.text });
     if (SHOWN.includes(m.kind)) { const text = (m.kind === 'code' ? cleanCode : cleanText)(m.text); if (text) this.emit('message', { kind: m.kind, text, nick, from: k.id, ts: m.ts }); }
   }
