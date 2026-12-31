@@ -88,6 +88,32 @@ NAME_FIX = ('''      icon_label = gNavigatorBundle.getFormattedString(
         ? "Thistle"
         : gNavigatorBundle.getFormattedString("identity.extension.label", [extensionName]);
 ''')
+def safari():
+    # Firefox opens the folder picker again and again when macOS still says no. Say what helps, once
+    swap("browser/components/migration/SafariProfileMigrator.sys.mjs", ('''      if (result == Ci.nsIFilePicker.returnCancel) {
+        return false;
+      }
+    }
+    return true;
+''', '''      if (result == Ci.nsIFilePicker.returnCancel) {
+        return false;
+      }
+      if (!(await this.hasPermissions())) {
+        let open = Services.prompt.confirm(
+          win ?? null,
+          "macOS won't let Thistle read Safari yet",
+          "In System Settings, under Privacy & Security, turn on Thistle in Full Disk Access. Then open Thistle again and import from Safari. You can turn it off afterwards.\\n\\nOpen that page now?"
+        );
+        if (open) {
+          Cc["@mozilla.org/uriloader/external-protocol-service;1"]
+            .getService(Ci.nsIExternalProtocolService)
+            .loadURI(Services.io.newURI("x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"));
+        }
+        return false;
+      }
+    }
+    return true;
+'''))
 def extensions():
     swap("browser/base/content/browser-siteIdentity.js", NAME_FIX)
     # Unsigned add-ons stay blocked, apart from the exact files chrome/api.js converted after the person said yes
@@ -148,7 +174,7 @@ def defaults():
 def apply():
     mark = FX / "thistle/.applied"
     if mark.exists(): sys.exit("Thistle is already in this source. For a clean start: git -C {0} checkout . && git -C {0} clean -fd".format(FX.name))
-    branding(); themes(); extensions(); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
+    branding(); themes(); extensions(); safari(); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
 
 def build(system):
     can = ("windows", "windows-x86", "macos", "linux-x86") if LEGACY else ("linux", "windows", "macos", "macos-x64", "freebsd")
