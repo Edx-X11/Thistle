@@ -40,12 +40,14 @@ def look(where, name=None):
     except RuntimeError as e: print("  could not read", where, str(e)[:150])
     if name: m.picture(name + ".png")
 def go(url, t=1.6):
-    m.js(WIN + "const t = w.gBrowser.addTrustedTab(args[0]); w.gBrowser.selectedTab = t; for (const x of [...w.gBrowser.tabs]) if (x !== t && !x.hidden) w.gBrowser.removeTab(x);", url); time.sleep(t)
-    h = m("WebDriver:GetWindowHandles"); m("Marionette:SetContext", value="content"); cur = m.js(WIN + "const {NavigableManager, TabManager} = {}; return null;")
+    m.js(WIN + "w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(args[0]);", url); time.sleep(t)
+    h = m("WebDriver:GetWindowHandles"); m("Marionette:SetContext", value="content");
     for x in reversed(h):
-        m("WebDriver:SwitchToWindow", handle=x, focus=False)
+        try: m("WebDriver:SwitchToWindow", handle=x, focus=False)
+        except RuntimeError: continue
         m("Marionette:SetContext", value="content")
-        if m("WebDriver:ExecuteScript", script="return document.visibilityState", args=[], sandbox=None, newSandbox=True) == "visible": return
+        if m("WebDriver:ExecuteScript", script="return document.visibilityState", args=[], sandbox=None, newSandbox=True) == "visible": break
+    m.js(WIN + "for (const x of [...w.gBrowser.tabs]) if (x !== w.gBrowser.selectedTab && !x.hidden && w.gBrowser.tabs.length > 3) w.gBrowser.removeTab(x);")  # only once we're looking at another
 def short(u): return re.sub(r"\W+", "-", u.replace("about:", "")).strip("-")
 try:
     m = Marionette(port); m("WebDriver:NewSession", capabilities={"alwaysMatch": {}}); m("WebDriver:SetTimeouts", script=60000, pageLoad=20000); time.sleep(6)
@@ -73,7 +75,7 @@ try:
     m.js(WIN + "(w.gTrustPanelHandler && w.document.getElementById('trust-icon-container')?.getClientRects().length ? w.document.getElementById('trust-icon-container') : w.document.getElementById('tracking-protection-icon-container') || w.document.getElementById('identity-box')).click(); await wait(1800);"); chrome("shield panel", "shield")
     m.js(WIN + "for (const x of w.document.querySelectorAll('panel')) if (x.state === 'open') x.hidePopup(); await wait(500);")
     # labels in menus that haven't been opened, once translated
-    note("closed menus", m.js(WIN + r"""const out = new Set(), words = /\b(firefox|mozilla|nightly|pocket)/i; const docs = [w.document, ...[...w.document.querySelectorAll('template')].map(t => t.content)];
+    note("closed menus", m.js(WIN + r"""const out = new Set(), words = /\b(firefox|mozilla|nightly|pocket)/i; const docs = [w.document, ...[...w.document.querySelectorAll('template')].map(t => t.content).filter(Boolean)];
       for (const d of docs) for (const e of d.querySelectorAll('[data-l10n-id], [appmenu-data-l10n-id], [data-lazy-l10n-id]')) { if (e.hidden || e.closest?.('[hidden]')) continue; for (const a of ['data-l10n-id', 'appmenu-data-l10n-id', 'data-lazy-l10n-id']) { const id = e.getAttribute(a); if (!id) continue; let r; try { [r] = await w.document.l10n.formatMessages([{id}]); } catch { continue; } if (!r) continue;
         for (const v of [r.value, ...(r.attributes || []).map(x => x.value)]) if (v && words.test(v)) out.add(`SEEN menu ${id}: ${v.replace(/\s+/g, ' ').slice(0, 150)}`); } } return [...out];"""))
     m.js(WIN + "w.openAboutDialog(); await wait(2500);"); note("About Thistle", m.js("const w = Services.wm.getMostRecentWindow('Browser:About'); const document = w.document;" + WALK + "walk(document); return out;"))
