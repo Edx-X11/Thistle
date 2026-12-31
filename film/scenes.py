@@ -109,3 +109,14 @@ def _():
     fresh(); print("engine", m.js("return Services.appinfo.version + ' ' + Services.appinfo.XPCOMABI"))
     for k in ("rainy-tower", "croft-morning", "study"): to(own); use(k); newtab(); time.sleep(3.5); clean(); still("legacy-" + k)
     to(own); use("rainy-tower"); h = tab("https://edx-x11.github.io/Thistle/flash/", 7); clean(); click(*spot(".frame"), .4); time.sleep(1.5); click(*spot(".frame"), .3); time.sleep(3); still("legacy-flash"); h = tab("https://etworks.xyz/", 5); clean(); still("legacy-site")
+
+def menu(*path):
+    m.js(WIN + "await w.PanelUI.show();"); time.sleep(2)
+    for i in path: m.js(WIN + "w.document.getElementById(args[0]).click();", i); time.sleep(2)
+@scene("mozilla")
+def _():
+    fresh(); clean(); L = "legacy" if int(m.js("return Services.appinfo.version").split(".")[0]) < 116 else "main"
+    menu(); still(f"moz-{L}-menu"); m.js(WIN + "w.PanelUI.hide();"); time.sleep(1); menu("appMenu-help-button2"); still(f"moz-{L}-help"); m.js(WIN + "w.PanelUI.hide();")
+    for c in ("general", "home", "search", "privacy", "sync", "moreFromMozilla"): tab("about:preferences#" + c, 3); clean(); still(f"moz-{L}-set-{c}")
+    tab("about:protections", 3); still(f"moz-{L}-protections"); tab("about:addons", 3); still(f"moz-{L}-addons")
+    print("SAYS", m.js("const out = []; const w = Services.wm.getMostRecentWindow('navigator:browser'); for (const b of w.gBrowser.browsers) { if (!/^about:(pref|prot|add)/.test(b.currentURI.spec)) continue; const t = b.contentDocument ? b.contentDocument.documentElement.innerText : ''; for (const l of (t || '').split('\\n')) if (/mozilla|firefox|pocket|relay/i.test(l)) out.push(b.currentURI.spec + ': ' + l.trim().slice(0, 140)); } return [...new Set(out)];"))
