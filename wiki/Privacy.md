@@ -19,7 +19,7 @@ Mozilla's telemetry, studies, sponsored tiles and suggested stories are off.
 | When you use | It connects to |
 |---|---|
 | Weather, the weather bot, or a mood that asks for the weather | Open-Meteo, with the place |
-| The Patch | Public WebTorrent trackers and STUN servers, to find people. Then the people in the room, who can see your IP address |
+| The Patch | Public WebTorrent trackers and STUN servers, to find people. Then the people in the room, who can see your IP address. From 0.1.6, public Nostr relays too: they say who is here and carry scrambled messages when a direct connection fails |
 | Time machine | The Internet Archive. Pages you list for saving are public: see [Time machine](Time-Machine) |
 | Feeds | The sites you follow |
 | Chrome extensions | Google, to fetch the extension and look for updates |
