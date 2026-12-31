@@ -19,3 +19,14 @@ jobs:
           mkdir try got; gh release download "v${{ inputs.version }}" -p "thistle-${{ inputs.version }}${{ matrix.file }}" -D got
           if [ ${{ matrix.me }} = mac ]; then hdiutil attach got/*.dmg -nobrowse -mountpoint dmg; cp -R dmg/*.app try/; exe="$(ls -d try/*.app)/Contents/MacOS/thistle"; else python -m zipfile -e got/*.zip try; exe=try/thistle/thistle.exe; fi
           python -u tests/meet.py "$exe" "#meet${{ github.run_id }}" ${{ matrix.me }} ${{ matrix.them }}
+  same:
+    name: both on one computer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -qy libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libxt6t64 >/dev/null
+          gh release download "v${{ inputs.version }}" -p '*linux-x86_64.tar.xz' -D got; tar xf got/*.tar.xz; R="#same${{ github.run_id }}"
+          PORT=2841 python3 -u tests/meet.py "$PWD/thistle/thistle" "$R" one two > one.txt 2>&1 & PORT=2842 python3 -u tests/meet.py "$PWD/thistle/thistle" "$R" two one; wait; cat one.txt
