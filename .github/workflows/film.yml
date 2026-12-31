@@ -4,7 +4,7 @@ permissions: { contents: write, actions: read }
 concurrency: { group: "film-${{ github.sha }}" }
 jobs:
   film:
-    if: "!contains(github.event.head_commit.message, '[phones]') && !contains(github.event.head_commit.message, '[android]')"
+    if: "!contains(github.event.head_commit.message, '[phones]') && !contains(github.event.head_commit.message, '[android]') && !contains(github.event.head_commit.message, '[ios]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -32,7 +32,7 @@ jobs:
           mkdir pub && mv out log.txt pub/ && cd pub && git init -q -b film-legacy && git config user.name film && git config user.email film@users.noreply.github.com && git add -A && git commit -qm "Footage" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" film-legacy
 
   android:
-    if: "!contains(github.event.head_commit.message, '[desktop]') && !contains(github.event.head_commit.message, '[legacy]')"
+    if: "!contains(github.event.head_commit.message, '[desktop]') && !contains(github.event.head_commit.message, '[legacy]') && !contains(github.event.head_commit.message, '[ios]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
