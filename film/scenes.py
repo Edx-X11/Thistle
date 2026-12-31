@@ -103,3 +103,9 @@ def _():
     fresh(); use("rainy-tower"); newtab(); time.sleep(3); clean(); move(1500, 900, .2)
     with rec("study") as r:
         time.sleep(1.2); r.mark("on"); m("WebDriver:SwitchToWindow", handle=own, focus=False); ask({"op": "mood-use", "id": IDS["study"]}); time.sleep(4); r.mark("page"); tab("https://en.wikipedia.org/wiki/Fountain_pen", 3.5); print("later", later()); sh("xdotool", "click", "5"); time.sleep(3)
+
+@scene("legacy")
+def _():
+    fresh(); print("engine", m.js("return Services.appinfo.version + ' ' + Services.appinfo.XPCOMABI"))
+    for k in ("rainy-tower", "croft-morning", "study"): to(own); use(k); newtab(); time.sleep(3.5); clean(); still("legacy-" + k)
+    to(own); use("rainy-tower"); h = tab("https://edx-x11.github.io/Thistle/flash/", 7); clean(); click(*spot(".frame"), .4); time.sleep(1.5); click(*spot(".frame"), .3); time.sleep(3); still("legacy-flash"); h = tab("https://etworks.xyz/", 5); clean(); still("legacy-site")

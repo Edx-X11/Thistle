@@ -4,7 +4,7 @@ permissions: { contents: write, actions: read }
 concurrency: { group: "film-${{ github.sha }}" }
 jobs:
   film:
-    if: "!contains(github.event.head_commit.message, '[phones]') && !contains(github.event.head_commit.message, '[android]')"
+    if: "!contains(github.event.head_commit.message, '[phones]') && !contains(github.event.head_commit.message, '[android]') && !contains(github.event.head_commit.message, '[legacy]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -18,8 +18,21 @@ jobs:
           python3 film/film.py "$PWD/try/thistle/thistle" "$(cat film/want 2>/dev/null)" 2>&1 | tee log.txt
           mkdir pub && mv out log.txt pub/ && cd pub && git init -q -b film-out && git config user.name film && git config user.email film@users.noreply.github.com && git add -A && git commit -qm "Footage" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" film-out
 
+  legacy:
+    if: "contains(github.event.head_commit.message, '[legacy]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo dpkg --add-architecture i386 && sudo apt-get update -q && sudo apt-get install -qy libgtk-3-0t64:i386 libdbus-glib-1-2:i386 libasound2t64:i386 libxt6t64:i386 libx11-xcb1:i386 libxtst6:i386 libpci3:i386 libstdc++6:i386 >/dev/null && sudo apt-get install -qy xvfb openbox xdotool x11-xserver-utils x11-utils ffmpeg libgtk-3-0t64 libdbus-glib-1-2 libasound2t64 libxt6t64 fonts-inter fonts-dejavu fonts-noto-color-emoji fonts-jetbrains-mono adwaita-icon-theme-full dmz-cursor-theme pulseaudio-utils >/dev/null
+          mkdir -p ~/.config/fontconfig && printf '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>%s</fontconfig>' "$(for f in system-ui sans-serif; do echo "<alias binding=\"strong\"><family>$f</family><prefer><family>Inter</family></prefer></alias>"; done; echo '<alias binding="strong"><family>monospace</family><prefer><family>JetBrains Mono</family></prefer></alias>')" > ~/.config/fontconfig/fonts.conf; fc-cache -f; fc-match system-ui; fc-match monospace
+          mkdir try && curl -sL https://github.com/Edx-X11/Thistle/releases/download/v0.1.5/thistle-legacy-0.1.5-linux-x86.tar.bz2 | tar xj -C try; ls try
+          FILM_SIZE=1280x960 FILM_ZOOM=1 python3 film/film.py "$PWD/$(ls -d try/*/thistle | head -1)" legacy 2>&1 | tee log.txt
+          mkdir pub && mv out log.txt pub/ && cd pub && git init -q -b film-legacy && git config user.name film && git config user.email film@users.noreply.github.com && git add -A && git commit -qm "Footage" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" film-legacy
+
   android:
-    if: "!contains(github.event.head_commit.message, '[desktop]')"
+    if: "!contains(github.event.head_commit.message, '[desktop]') && !contains(github.event.head_commit.message, '[legacy]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -36,7 +49,7 @@ jobs:
           timeout 900 python3 -u film/android.py apk/*x86_64.apk 2>&1 | tee log.txt
           mkdir pub && mv out log.txt pub/ && cd pub && git init -q -b film-android && git config user.name film && git config user.email film@users.noreply.github.com && git add -A && git commit -qm "Footage" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" film-android
   ios:
-    if: "!contains(github.event.head_commit.message, '[desktop]') && !contains(github.event.head_commit.message, '[android]')"
+    if: "!contains(github.event.head_commit.message, '[desktop]') && !contains(github.event.head_commit.message, '[legacy]') && !contains(github.event.head_commit.message, '[android]')"
     runs-on: macos-latest
     timeout-minutes: 50
     steps:
