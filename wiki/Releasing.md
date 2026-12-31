@@ -14,14 +14,15 @@ They arrive as pull requests that add a file to `moods/`. CI runs each one and f
 
 ## Android signing key
 
-Without one, each APK is signed with a throwaway key and can't update the last. Make one, keep it safe, and add it as repository secrets:
+Without one, each APK is signed with a throwaway key and can't update the last. On a Mac or Linux, [download the project](https://github.com/Edx-X11/Thistle/archive/refs/heads/main.zip), open a terminal in its folder and run:
 
 ```sh
-keytool -genkeypair -v -keystore thistle.jks -alias thistle -keyalg RSA -keysize 4096 -validity 10000
-base64 -w0 thistle.jks
+bash tools/make_key.sh
 ```
 
-Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`.
+It makes the key in **Documents/Thistle key**, then copies each name and value for you to paste into GitHub: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. Back up that folder. If it's lost, nobody can update the app on their phone again.
+
+To check them, run [Check the Android key](https://github.com/Edx-X11/Thistle/actions/workflows/key.yml).
 
 ## Windows and macOS
 
