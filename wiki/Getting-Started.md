@@ -23,6 +23,12 @@ Thistle isn't signed with paid certificates, so your system may stop it once.
 
 **Mac.** Drag Thistle into Applications and open it. If it's stopped, go to **System Settings**, **Privacy & Security**, scroll down and press **Open Anyway**.
 
+If it says Thistle is **damaged**, your file is from before 31 December 2026. Download it again, or paste this in Terminal once Thistle is in Applications:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Thistle.app
+```
+
 **Linux.** Unpack it and run it:
 
 ```sh

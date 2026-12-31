@@ -32,6 +32,19 @@ pref("browser.aboutwelcome.enabled", false);
 pref("browser.preonboarding.enabled", false);
 pref("browser.ml.chat.enabled", false);
 
+// Thistle isn't Mozilla's, so none of Mozilla's sign-ins or services either: Sync, Relay, Pocket, Monitor and the rest
+pref("identity.fxaccounts.enabled", false);
+pref("signon.firefoxRelay.feature", "disabled");
+pref("extensions.pocket.enabled", false);
+pref("browser.preferences.moreFromMozilla", false);
+pref("browser.contentblocking.report.lockwise.enabled", false);
+pref("browser.contentblocking.report.monitor.enabled", false);
+pref("browser.contentblocking.report.show_mobile_app", false);
+pref("browser.contentblocking.report.hide_vpn_banner", true);
+pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
+pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
+pref("messaging-system.askForFeedback", false);
+
 // Safer by default
 pref("dom.security.https_only_mode", true);
 pref("browser.contentblocking.category", "strict");

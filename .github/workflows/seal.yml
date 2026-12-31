@@ -1,0 +1,22 @@
+name: Seal Mac files
+# Seals the Mac files of a release that went out without it. Then "Add to a release" tests them and puts them in place.
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: 'The release, like 0.1.5', type: string, required: true }
+permissions: { contents: read }
+jobs:
+  seal:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: { include: [{ system: macos, file: 'thistle-V-macos-arm64.dmg', os: macos-latest }, { system: macos-x64, file: 'thistle-V-macos-x64.dmg', os: macos-15-intel }, { system: legacy-macos, file: 'thistle-legacy-V-macos-x64.dmg', os: macos-15-intel }] }
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}', V: '${{ inputs.version }}', F: '${{ matrix.file }}' }
+        run: |
+          mkdir out && cd out && gh release download "v$V" --repo "$GITHUB_REPOSITORY" -p "${F/V/$V}" && ../tools/mac_seal.sh "${F/V/$V}"
+          # what a Mac says about it once it's been downloaded
+          hdiutil attach *.dmg -nobrowse -mountpoint ../dmg; mkdir ../got; cp -R ../dmg/*.app ../got/; xattr -w com.apple.quarantine "0081;65000000;Safari;" ../got/*.app; spctl -a -vv -t exec ../got/*.app || true; ls -la ../dmg
+      - uses: actions/upload-artifact@v4
+        with: { name: 'built-${{ matrix.system }}', path: out }
