@@ -57,7 +57,7 @@ def branding():
     q = b / "pref/firefox-branding.js"; q.write_text(q.read_text(encoding="utf-8").replace("https://nightly.mozilla.org", f"{site}/releases"), encoding="utf-8")
     for f in ("firefox", "private_browsing"):
         swap(p + f + ".VisualElementsManifest.xml", ("#14171a" if f == "firefox" else next(iter(re.findall(r"BackgroundColor='(#\w+)'", (b / (f + ".VisualElementsManifest.xml")).read_text()))), "#160c12"))
-    q = b / "content/aboutDialog.css"; q.write_text(q.read_text(encoding="utf-8").replace("#130829", "#160c12").replace("hsla(235, 43%, 10%, 0.5)", "#24131b"), encoding="utf-8")
+    q = b / "content/aboutDialog.css"; q.write_text(q.read_text(encoding="utf-8").replace("#130829", "#160c12").replace("hsla(235, 43%, 10%, 0.5)", "#24131b").replace("hsla(235, 43%, 10%, .5)", "#24131b") + "\n/* the name is drawn in the colour of the text */\n#rightBox {\n  -moz-context-properties: fill, fill-opacity;\n  fill: currentColor;\n}\n", encoding="utf-8")
     if LEGACY:
         swap("browser/confvars.sh", ("MOZ_APP_VENDOR=Mozilla\n", f"MOZ_APP_VENDOR={v}\n"), ('if ! test "$HAVE_64BIT_BUILD"; then', "if false; then # Thistle has no stub installer"))
         swap("browser/installer/package-manifest.in", ("@RESPATH@/browser/features/*\n", "@RESPATH@/browser/features/*\n@RESPATH@/distribution/*\n"))
@@ -174,7 +174,7 @@ def defaults():
 def apply():
     mark = FX / "thistle/.applied"
     if mark.exists(): sys.exit("Thistle is already in this source. For a clean start: git -C {0} checkout . && git -C {0} clean -fd".format(FX.name))
-    branding(); themes(); extensions(); safari(); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
+    branding(); themes(); extensions(); safari(); __import__("unbrand").run(sys.modules[__name__]); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
 
 def build(system):
     can = ("windows", "windows-x86", "macos", "linux-x86") if LEGACY else ("linux", "windows", "macos", "macos-x64", "freebsd")

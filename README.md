@@ -18,7 +18,7 @@ Script any page in <a href="https://script.etworks.xyz/">RBIScript</a>, chat bro
 - **Time machine.** See a page as it was years ago, and have copies of your own sites saved to the Wayback Machine by themselves. [How, and what's never sent](wiki/Time-Machine.md)
 - **Firefox and Chrome extensions.** Firefox's install as normal. On a computer, Thistle also converts most of Chrome's. [What works](wiki/Extensions.md)
 - **Old Flash games and animations.** [Ruffle](https://ruffle.rs/), a safe stand-in for Flash Player, comes installed (desktop).
-- **The Patch.** IRC-style rooms straight between browsers, with no chat server. Messages are signed, and rooms with a password are encrypted end to end. Share code and run RBIScript in the chat, watch a video together, or ask the weather bot. Accounts lock with a password and an authenticator app. [How it works, and its limits](wiki/The-Patch.md)
+- **The Patch.** IRC-style rooms straight between browsers. From 0.1.6, scrambled through public relays when two networks won't connect. Messages are signed, and rooms with a password are encrypted end to end. Share code and run RBIScript in the chat, watch a video together, or ask the weather bot. Accounts lock with a password and an authenticator app. [How it works, and its limits](wiki/The-Patch.md)
 - **Feeds.** Follow RSS, Atom and JSON feeds, bring them in or out as OPML, and write a feed of your own.
 - **The Vault.** Logins under AES-256-GCM with a PBKDF2-HMAC-SHA256 key. Imports from Chrome, Edge, Brave, Opera, Firefox, Safari, Bitwarden and others. [Details](wiki/The-Vault.md)
 - **[EDX Live Weather](https://github.com/Edx-X11/E_DX-s-weather-script)** in the toolbar and sidebar, for where you really are or any town you name.

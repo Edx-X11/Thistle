@@ -27,7 +27,8 @@ function tabs() { $('tabs').replaceChildren(...[...rooms.values()].map(r => { co
 function show(r) { cur = r; r.unread = false; $('welcome').hidden = true; $('chat').hidden = false; $('log').replaceChildren(...r.lines); $('log').scrollTop = 1e9; tabs(); state(r); watching(r); codebox(false); $('text').focus(); }
 function state(r) {
   if (r !== cur) return; const p = r.room.peers.size, s = r.room.socks.size, m = r.room.members;
-  $('state').textContent = p ? `Connected to ${p} ${p === 1 ? 'browser' : 'browsers'}` : s ? 'Nobody else here yet. New people connect by themselves.' : 'Looking for a way to meet people\u2026';
+  const far = [...m.values()].filter(x => Date.now() - x.direct > 60000).length, line = r.room.relay?.socks.size;
+  $('state').textContent = p || (far && line) ? [p && `Connected to ${p} ${p === 1 ? 'browser' : 'browsers'}`, far && line && `${far} ${far === 1 ? 'person' : 'people'} through a relay`].filter(Boolean).join(', ') : s || line ? 'Nobody else here yet. New people connect by themselves.' : 'Looking for a way to meet people\u2026';
   $('count').textContent = `${m.size + 1} here`;
   $('people').replaceChildren(...[[me.id, { nick: me.nick + ' (you)' }], ...m].map(([id, x]) => { const li = document.createElement('li'), c = document.createElement('code'); c.textContent = id.slice(0, 6); li.append(x.nick, c); if (id !== me.id) { const b = document.createElement('button'); b.type = 'button'; b.textContent = ignored.has(id) ? 'Stop ignoring' : 'Ignore'; b.onclick = () => ignore(id, !ignored.has(id)); li.append(b); } return li; }));
 }

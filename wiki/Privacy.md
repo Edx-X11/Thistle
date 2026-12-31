@@ -14,12 +14,14 @@ Thistle has no accounts of ours, no analytics and no server of its own. This is 
 
 Mozilla's telemetry, studies, sponsored tiles and suggested stories are off.
 
+Websites are told you use "Firefox/153.0 Thistle/…", because many only work with browser names they know. Thistle doesn't count its users or report anything about you.
+
 ## Only when you use it
 
 | When you use | It connects to |
 |---|---|
 | Weather, the weather bot, or a mood that asks for the weather | Open-Meteo, with the place |
-| The Patch | Public WebTorrent trackers and STUN servers, to find people. Then the people in the room, who can see your IP address |
+| The Patch | Public WebTorrent trackers and STUN servers, to find people. Then the people in the room, who can see your IP address. From 0.1.6, public Nostr relays too: they say who is here and carry scrambled messages when a direct connection fails |
 | Time machine | The Internet Archive. Pages you list for saving are public: see [Time machine](Time-Machine) |
 | Feeds | The sites you follow |
 | Chrome extensions | Google, to fetch the extension and look for updates |

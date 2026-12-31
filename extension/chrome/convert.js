@@ -79,7 +79,7 @@ globalThis.ChromeConvert = (() => {
     const at = files.get('manifest.json'); if (!at) throw new Error("There's no extension in that file.");
     const text = dec.decode(at).replace(/^\uFEFF/, ''); let m;
     try { m = JSON.parse(text); } catch { try { m = JSON.parse(text.replace(/"(?:[^"\\]|\\.)*"|\/\/[^\n]*|\/\*[^]*?\*\//g, s => s[0] === '"' ? s : '').replace(/,(\s*[}\]])/g, '$1')); } catch { throw new Error("That extension's manifest can't be read."); } }
-    if (m.theme) throw new Error("That's a Chrome theme. Thistle uses its own themes and Firefox's.");
+    if (m.theme) throw new Error("That's a Chrome theme. Thistle uses its own moods and themes.");
     if (m.app) throw new Error("That's a Chrome app, which only Chrome could run.");
     const notes = [], js = [...files.keys()].filter(n => /\.m?js$/i.test(n));
     id ||= letters((await sha(enc.encode(m.key || m.name || 'extension'))).subarray(0, 16));

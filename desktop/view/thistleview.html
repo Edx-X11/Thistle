@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Thistle View: every open tab as a picture, and the ones you closed. (MIT) -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src chrome:; img-src chrome: resource: page-icon: data: blob: https: http:; object-src 'none'">
+    <meta name="viewport" content="width=device-width">
+    <title>Thistle View</title>
+    <link rel="icon" href="chrome://branding/content/icon32.png">
+    <link rel="stylesheet" href="chrome://browser/content/firefoxview/thistleview.css">
+  </head>
+  <body>
+    <header><h1>Thistle View</h1><input id="find" type="search" placeholder="Find a tab" aria-label="Find a tab"></header>
+    <main>
+      <section id="open"><h2 id="count"></h2><div id="tabs" class="grid"></div></section>
+      <section id="others" hidden><h2>In your other workspaces</h2><div id="away" class="grid"></div></section>
+      <p id="none" hidden>No tab matches that.</p>
+      <section id="recentlyclosed" hidden><h2>Recently closed</h2><ul id="closed"></ul><button id="history" type="button">All history</button></section>
+    </main>
+    <script src="chrome://browser/content/firefoxview/thistleview.js"></script>
+  </body>
+</html>

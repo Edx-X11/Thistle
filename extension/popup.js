@@ -20,6 +20,8 @@ $('newspace').onsubmit = async e => { e.preventDefault(); const n = $('spacename
 $('auto').onchange = () => ask({ op: 'auto', on: $('auto').checked });
 $('now').onclick = async () => { const n = await ask({ op: 'rest' }); $('rested').textContent = n ? `${n} ${n === 1 ? 'tab is' : 'tabs are'} resting. They reload when you go back.` : 'No idle tabs to rest.'; };
 draw();
+async function bar(to) { const w = browser.thistleHome && browser.thistleHome.tabs ? await browser.thistleHome.tabs(to) : null; $('tabbar').hidden = !w; if (w) $('where').replaceChildren(btn('Down the side', w === 'side', () => bar('side')), btn('Across the top', w === 'top', () => bar('top'))); }
+bar();
 $('vault').onclick = go('vault/vault.html');
 const SAID = { filled: 'Filled in.', user: 'Filled in the username.', none: "Couldn't find a sign-in form here.", moved: 'The page changed. Try again.' };
 ask({ op: 'vault-here' }).then(l => {
