@@ -147,6 +147,13 @@ try:
             if len(list(pathlib.Path(down).glob("*"))) == 2: break
             time.sleep(.5)
         files = {f.name: f.read_text(encoding="utf-8") for f in pathlib.Path(down).glob("*")}; ok(md[0].lower().startswith("# hello") and md[1] == 2 and files == {"One.md": md[0], "Two.csv": "a,b"}, "a page is saved as Markdown and a spreadsheet", [md, files])
+        # a page far taller than the window becomes one picture, and one too long to draw is cut, not refused
+        for tall, cut in ((9000, False), (90000, True)):
+            r = m("WebDriver:ExecuteAsyncScript", script="""const done = arguments[arguments.length - 1], B = window.browser; (async () => { const t = (await B.tabs.query({})).filter(t => t.url === %s).pop(); await B.tabs.executeScript(t.id, {code: 'document.body.style.height = "%dpx"; scrollTo(0, 500);'}); return B.runtime.sendMessage({op: 'keep-picture', ask: false, tab: t.id, name: 'Tall %d'}); })().then(done, e => done({error: String(e)}));""" % (json.dumps(SITE), tall, tall), args=[], sandbox=None, newSandbox=False); f = pathlib.Path(down, f"Tall {tall}.png"); size = None
+            for _ in range(40):
+                if f.exists() and f.stat().st_size > 100 and f.read_bytes().endswith(b"IEND\xaeB`\x82"): size = [int.from_bytes(f.read_bytes()[i:i + 4], "big") for i in (16, 20)]; break
+                time.sleep(.5)
+            ok(r.get("saved") == 1 and r.get("cut") == cut and size and size[1] >= (9000 if not cut else 30000), f"a page {tall} pixels tall is saved as a picture", [r, size, [x.name for x in pathlib.Path(down).glob("*")]])
         # the popup itself, over that page
         m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); for (const b of w.document.querySelectorAll('toolbarbutton')) if (/^thistle_etworks_xyz-(BAP|browser-action)/.test(b.id)) { b.click(); break; } await new Promise(r => setTimeout(r, 2500));"); m.picture("keep.png")
         m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")

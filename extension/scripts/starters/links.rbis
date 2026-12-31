@@ -1,0 +1,10 @@
+// @name         Copy every link
+// @description  Alt+L copies the links on a page, with their names. Paste them into a spreadsheet.
+// @match        *://*/*
+
+page.key("alt+l") {
+    // "" is the link's own words, and "@href" is where it goes
+    let links = page.grab("a[href]", {name: "", address: "@href"})
+    clipboard.copy(page.csv(links))
+    page.toast("Copied {len(links)} links.")
+}

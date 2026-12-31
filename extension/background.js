@@ -58,6 +58,7 @@ async function answer(m, from) {
   switch (m.op) {
     case 'scripts': return scripts;
     case 'keep': return keep(m);
+    case 'keep-picture': return keepPicture(m);
     case 'logs': return logs;
     case 'clear-logs': logs.length = 0; return true;
     case 'save': {
@@ -74,13 +75,20 @@ async function answer(m, from) {
   throw new Error('Unknown request.');
 }
 /** Saves files made from a page, asking where. The popup that asked may be gone by the time they're written. */
-async function keep(m) {
+async function keep(m, ask = m.files.length === 1) {
   let n = 0;
   for (const f of m.files) {
-    const u = URL.createObjectURL(new Blob([f.text], { type: f.type }));
-    try { await browser.downloads.download({ url: u, filename: f.name, saveAs: m.files.length === 1, conflictAction: 'uniquify' }); n++; } catch (e) { if (!/cancel/i.test(e.message)) throw e; } finally { setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    const u = URL.createObjectURL(f.blob || new Blob([f.text], { type: f.type }));
+    try { await browser.downloads.download({ url: u, filename: f.name, saveAs: ask, conflictAction: 'uniquify' }); n++; } catch (e) { if (!/cancel/i.test(e.message)) throw e; } finally { setTimeout(() => URL.revokeObjectURL(u), 60000); }
   }
   return n;
+}
+/** The whole page as one picture. A canvas has a largest size, so a very long page is drawn smaller, and past that it's cut. */
+async function keepPicture(m) {
+  const [w, h, dpr] = (await browser.tabs.executeScript(m.tab, { code: '(() => { const d = document.documentElement, b = document.body; return [Math.max(d.clientWidth, 1), Math.max(d.scrollHeight, b && getComputedStyle(b).position !== "static" ? b.scrollHeight : 0, 1), devicePixelRatio]; })()' }))[0];
+  const fits = tall => Math.min(dpr, 32000 / tall, 32000 / w, Math.sqrt(12e7 / (w * tall))), tall = fits(h) >= Math.min(dpr, .5) ? h : Math.floor(Math.min(64000, 48e7 / w));
+  const data = await browser.tabs.captureTab(m.tab, { format: 'png', rect: { x: 0, y: 0, width: w, height: tall }, scale: Math.min(fits(tall), dpr), resetScrollPosition: true });
+  return { saved: await keep({ files: [{ name: m.name + '.png', blob: await (await fetch(data)).blob() }] }, m.ask), cut: tall < h };
 }
 // a short guide, the first time Thistle opens on a computer
 async function welcome(tries) {
