@@ -14,7 +14,11 @@ A workspace is a set of tabs you see by itself: one for work, one for a game you
 
 ## Tabs down the side
 
-Tabs sit in the sidebar to begin with. To have them along the top, right-click the tab strip and choose the horizontal layout. Legacy always has them along the top.
+Tabs sit in the sidebar to begin with. To have them along the top, press the Thistle button and choose **Across the top** under Tabs (from 0.1.6). Legacy always has them along the top.
+
+## Thistle View
+
+From 0.1.6, the thistle button at the start of the tabs shows every open tab as a picture, with your other workspaces below and the tabs you closed lately. Type to find one.
 
 ## Two pages side by side
 

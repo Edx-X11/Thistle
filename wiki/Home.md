@@ -1,6 +1,6 @@
 # Thistle
 
-**The browser you define.** Give it a mood, script any page, chat with no server in the middle, and visit the web as it was in 2004. Free and open source.
+**The browser you define.** Give it a mood, script any page, chat straight between browsers, and visit the web as it was in 2004. Free and open source.
 
 [Download](https://edx-x11.github.io/Thistle/#get) · [Getting started](Getting-Started) · [Questions and fixes](FAQ)
 
