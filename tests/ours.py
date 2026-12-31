@@ -84,10 +84,10 @@ try:
     try: pathlib.Path(shots, "about-dialog.png").write_bytes(base64.b64decode(m.js("const w = Services.wm.getMostRecentWindow('Browser:About'); const c = w.document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas'); c.width = w.innerWidth; c.height = w.innerHeight; c.getContext('2d').drawWindow(w, 0, 0, c.width, c.height, '#fff'); return c.toDataURL().split(',')[1];")))
     except Exception as e: print("  no picture of About", str(e)[:120])
     m.js("Services.wm.getMostRecentWindow('Browser:About')?.close();")
-    # the add-on shop only offers its install button to browsers it knows
+    # the add-on shop only offers its install button to browsers it knows ("the new Firefox" is honest: that add-on needs a newer engine than Legacy has)
     try:
         go("https://addons.mozilla.org/en-US/firefox/addon/ublock-origin/", 8); m("Marionette:SetContext", value="content"); t = m("WebDriver:ExecuteScript", script="return navigator.userAgent + ' | ' + document.body.innerText", args=[], sandbox=None, newSandbox=True); print("  shop:", re.sub(r"\s+", " ", t)[:160])
-        if re.search(r"Download (the new )?Firefox and get", t): found.append(("add-on shop", "SEEN Download Firefox instead of an install button"))
+        if re.search(r"Download Firefox and get", t): found.append(("add-on shop", "SEEN Download Firefox instead of an install button"))
     except RuntimeError as e: print("  no shop today", str(e)[:120])
     prefs = m.js("const b = Services.prefs.getDefaultBranch(''), o = []; for (const k of b.getChildList('')) { if (b.getPrefType(k) !== b.PREF_STRING) continue; let v; try { v = b.getStringPref(k); } catch { continue; } if (/https?:\\/\\/[^ ]*(mozilla\\.(org|com|net)|firefox\\.com|getpocket)/.test(v)) o.push(k + ' = ' + v.slice(0, 110)); } return o.sort();")
     print("\naddresses it still knows:"); [print("   ", x) for x in prefs]
