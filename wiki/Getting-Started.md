@@ -61,6 +61,10 @@ Nearly everything is there, on the toolbar.
 | Vault | [Passwords](The-Vault) |
 | Workspaces, Protection, Memory | [Keeping tabs in order](Workspaces) |
 
+## Keep a page, from 0.1.8
+
+Press the Thistle button on any website and look under **Keep this page**. You can copy or save it as Markdown, which note apps such as Obsidian read, or save its tables for a spreadsheet. Menus, hidden parts and anything typed into a form are left out. Select some text first to keep only that. It all happens on your computer.
+
 ## On Android, from 0.1.6
 
 The number beside the address bar opens your tabs, each with a picture of its page. Press one to go to it, or its cross to close it. The three dots hold the Patch, Feeds, Weather, Vault, Page scripts and **Settings**:

@@ -53,14 +53,23 @@ const EL = { name: 'Element', show: e => '<' + e.localName + (e.id ? '#' + e.id 
 const css = v => { if (!(v instanceof Table)) return str(v); const safe = x => str(x).replace(/[{};]/g, ' '); return [...v.map].map(([sel, d]) => { if (!(d instanceof Table)) throw type(`page.css needs a table of styles for "${str(sel)}", like {color: "red"}.`); return `${safe(sel)} { ${[...d.map].map(([k, x]) => `${safe(k).replace(/_/g, '-')}: ${safe(x)}`).join('; ')} }`; }).join('\n'); };
 const evName = a => { const v = arg(a, 0); return str(v.name && !(typeof v === 'string') ? v.name : v); };
 
+/** page.grab(".product", {name: "h3", price: ".price", link: "a@href"}): a table of values for each match. "@name" at the end reads an attribute. */
+const grab = (doc, sel, want) => {
+  const get = (e, v) => { v = str(v); const m = /^([^@]*)@([\w-]+)$/.exec(v), s = (m ? m[1] : v).trim(), n = s ? query(e, s) : e; if (!n || SECRET(n)) return null; if (!m) return (n.innerText ?? n.textContent ?? '').trim(); const k = m[2].toLowerCase(); return /^(href|src)$/.test(k) && typeof n[k] === 'string' && n.hasAttribute(k) ? n[k] : n.getAttribute(k); };
+  return query(doc, sel, true).map(e => Table.of(Object.fromEntries([...want.map].map(([k, v]) => [str(k), get(e, v)]))));
+};
+/** Rows from page.grab, or a list of lists, as text a spreadsheet opens. */
+const sheet = l => { if (!Array.isArray(l)) throw type('page.csv needs a list, like the one page.grab gives.'); const show = v => v === null || v === undefined ? '' : str(v), heads = []; for (const r of l) if (r instanceof Table) for (const k of r.map.keys()) if (!heads.includes(k)) heads.push(k); return root.ThistleKeep.csv([...(heads.length ? [heads.map(show)] : []), ...l.map(r => r instanceof Table ? heads.map(k => show(r.map.get(k))) : Array.isArray(r) ? r.map(show) : [show(r)])]); };
+
 /** bridge.send({op, ...}) talks to the browser: 'http', 'store.get', 'store.set', 'store.keys', 'log'. */
 function installPage(I, script, bridge) {
   const doc = root.document, send = m => bridge.send({ ...m, script: script.id });
   I.cleanup = [];
   const live = f => { const g = () => f(); g.live = true; return g; };
   const page = {
-    url: live(() => root.location.href), host: live(() => root.location.hostname), path: live(() => root.location.pathname), title: live(() => doc.title), selection: live(() => String(root.getSelection() || '')), body: live(() => el(doc.body)), dark: live(() => root.matchMedia('(prefers-color-scheme: dark)').matches),
+    url: live(() => root.location.href), host: live(() => root.location.hostname), path: live(() => root.location.pathname), title: live(() => doc.title), selection: live(() => String(root.getSelection() || '')), body: live(() => el(doc.body)), dark: live(() => root.matchMedia('(prefers-color-scheme: dark)').matches), markdown: live(() => root.ThistleKeep.markdown()),
     set_title: a => { doc.title = sArg(a, 0); return null; }, find: a => el(query(doc, sArg(a, 0))), all: a => query(doc, sArg(a, 0), true).map(el),
+    grab: a => { const w = arg(a, 1); if (!(w instanceof Table)) throw type('page.grab needs a table of what to take, like {name: "h3", link: "a@href"}.'); return grab(doc, sArg(a, 0), w); }, csv: a => sheet(arg(a, 0)),
     css: a => { const s = doc.createElement('style'); s.textContent = css(arg(a, 0)); (doc.head || doc.documentElement).append(s); I.cleanup.push(() => s.remove()); return new Host(LISTENER, () => s.remove()); },
     on: a => listen(I, doc, evName(a), a.pos.length > (a.block ? 1 : 2) ? sArg(a, 1) : null, a.block || fnA(a, a.pos.length - 1)),
     // each element that matches now, and every one that turns up later, once each

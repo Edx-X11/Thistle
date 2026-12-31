@@ -32,3 +32,14 @@ ask({ op: 'vault-here' }).then(l => {
 
 // Thistle Legacy says how long it's looked after
 if (browser.runtime.getBrowserInfo) browser.runtime.getBrowserInfo().then(i => { if (parseInt(i.version) < 116) { $('legacy').hidden = false; $('legacy').textContent = new Date() < new Date(2027, 2, 1) ? 'Thistle Legacy. Not supported past March 2027, though it may still get a security update now and then. Use a main build if your computer can run one.' : 'Thistle Legacy has reached end of life. It may still get a security update now and then, but please use a main build if your computer can run one.'; } });
+
+// Markdown and spreadsheets from the page in front. Nothing is read until this opens, and nothing is sent anywhere
+(async () => {
+  if (!browser.downloads || !browser.tabs.executeScript) return; const [t] = await browser.tabs.query({ active: true, currentWindow: true }); if (!t) return;
+  const run = async code => (await browser.tabs.executeScript(t.id, { code }))[0], say = x => { $('kept').textContent = x; }, no = () => say("Thistle can't read this page.");
+  let n; try { await browser.tabs.executeScript(t.id, { file: 'shared/keep.js' }); n = await run('ThistleKeep.tables()'); } catch { return; } // the browser's own pages, and the add-on shop
+  $('keep').hidden = false; $('savecsv').hidden = !n; $('savecsv').textContent = n === 1 ? 'Save its table for a spreadsheet' : `Save its ${Math.min(n, 50)} tables for a spreadsheet`;
+  $('copymd').onclick = async () => { try { await navigator.clipboard.writeText(await run('ThistleKeep.markdown()')); say('Copied.'); } catch { no(); } };
+  $('savemd').onclick = async () => { try { const [name, text] = await run('[ThistleKeep.name(), ThistleKeep.markdown()]'); if (await ask({ op: 'keep', files: [{ name: name + '.md', text, type: 'text/markdown' }] })) say('Saved.'); } catch { no(); } };
+  $('savecsv').onclick = async () => { try { const [name, l] = await run('[ThistleKeep.name(), ThistleKeep.sheets()]'), k = await ask({ op: 'keep', files: l.map((x, i) => ({ name: `${name}${l.length > 1 ? ' ' + (i + 1) : ''}.csv`, text: '\uFEFF' + x, type: 'text/csv' })) }); if (k) say(k === 1 ? 'Saved.' : `Saved ${k} files in Downloads.`); } catch { no(); } };
+})();

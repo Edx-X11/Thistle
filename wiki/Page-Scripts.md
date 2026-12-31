@@ -34,6 +34,23 @@ page.key("alt+t") { page.scroll_to(0) }
 | `page.on(:click, "css") { \|e\| }` | Events. `e.target`, `e.key`, `e.prevent()` |
 | `page.key("ctrl+shift+k") { }` | A shortcut |
 | `page.toast("Hi")` | A small message |
+| `page.grab(".item", {name: "h3", link: "a@href"})` | A list from the page, from 0.1.8. See below |
+| `page.csv(list)`, `page.markdown` | That list as spreadsheet text; the page as Markdown |
+
+## Grabbing a list, from 0.1.8
+
+Say what each item is, then where its parts are. `@name` at the end reads an attribute, so `a@href` is a link's address. A part that isn't there is null.
+
+```rbis
+// @name   Copy the prices
+// @match  *://*.example.com/*
+
+page.key("alt+g") {
+    let list = page.grab(".product", {name: "h3", price: ".price", link: "a@href"})
+    clipboard.copy(page.csv(list))
+    page.toast("Copied. Paste it into a spreadsheet.")
+}
+```
 
 ## Elements
 

@@ -1,6 +1,6 @@
 /* Keeps page scripts, runs them on the pages they match, and does what the page can't: saved values and http. (MIT) */
 'use strict';
-const FILES = ['shared/parser.js', 'shared/interp.js', 'shared/meta.js', 'shared/page-api.js', 'shared/bridge.js'].map(file => ({ file }));
+const FILES = ['shared/parser.js', 'shared/interp.js', 'shared/meta.js', 'shared/keep.js', 'shared/page-api.js', 'shared/bridge.js'].map(file => ({ file }));
 let registered = [], chain = Promise.resolve();
 const logs = [];
 
@@ -57,6 +57,7 @@ async function answer(m, from) {
   if (Object.hasOwn(Past.ops, m.op)) return Past.ops[m.op](m);
   switch (m.op) {
     case 'scripts': return scripts;
+    case 'keep': return keep(m);
     case 'logs': return logs;
     case 'clear-logs': logs.length = 0; return true;
     case 'save': {
@@ -71,6 +72,15 @@ async function answer(m, from) {
     case 'delete': { await browser.storage.local.set({ scripts: scripts.filter(s => s.id !== m.id) }); await browser.storage.local.remove(Object.keys(await browser.storage.local.get(null)).filter(k => k.startsWith(`v:${m.id}:`))); await register(); return true; }
   }
   throw new Error('Unknown request.');
+}
+/** Saves files made from a page, asking where. The popup that asked may be gone by the time they're written. */
+async function keep(m) {
+  let n = 0;
+  for (const f of m.files) {
+    const u = URL.createObjectURL(new Blob([f.text], { type: f.type }));
+    try { await browser.downloads.download({ url: u, filename: f.name, saveAs: m.files.length === 1, conflictAction: 'uniquify' }); n++; } catch (e) { if (!/cancel/i.test(e.message)) throw e; } finally { setTimeout(() => URL.revokeObjectURL(u), 60000); }
+  }
+  return n;
 }
 // a short guide, the first time Thistle opens on a computer
 async function welcome(tries) {
