@@ -22,15 +22,26 @@ final class Tab: ObservableObject, Identifiable {
     let own: Bool
     @Published var title = ""
     @Published var progress = 1.0
+    /// How the page looked when you last left it, for the tab view.
+    @Published var picture: UIImage?
     var watching: [NSKeyValueObservation] = []
     init(web: WKWebView, own: Bool) { self.web = web; self.own = own }
+}
+
+/// The same list as Thistle for Android.
+struct Search: Identifiable, Hashable {
+    let id: String, page: String, ask: String
+    static let all = [Search(id: "DuckDuckGo", page: "https://duckduckgo.com/", ask: "https://duckduckgo.com/?q="), Search(id: "Startpage", page: "https://www.startpage.com/", ask: "https://www.startpage.com/sp/search?query="), Search(id: "Ecosia", page: "https://www.ecosia.org/", ask: "https://www.ecosia.org/search?q="), Search(id: "Brave Search", page: "https://search.brave.com/", ask: "https://search.brave.com/search?q="), Search(id: "Google", page: "https://www.google.com/", ask: "https://www.google.com/search?q="), Search(id: "Bing", page: "https://www.bing.com/", ask: "https://www.bing.com/search?q=")]
+    static var now: Search { all.first { $0.id == UserDefaults.standard.string(forKey: "search") } ?? all[0] }
+    var home: URL { URL(string: page)! }
+    func find(_ s: String) -> URL? { var ok = CharacterSet.alphanumerics; ok.insert(charactersIn: "-._~"); return s.addingPercentEncoding(withAllowedCharacters: ok).flatMap { URL(string: ask + $0) } }
 }
 
 struct Question { let text: String; let choice: Bool; let field: Bool; let done: (String?) -> Void }
 
 @MainActor
 final class Browser: NSObject, ObservableObject {
-    static let home = URL(string: "https://duckduckgo.com/")!
+    static var home: URL { Search.now.home }
     @Published var tabs: [Tab] = []
     @Published var now: Tab?
     @Published var shown = ""
@@ -61,6 +72,7 @@ final class Browser: NSObject, ObservableObject {
         if own { u.addScriptMessageHandler(Bridge(store: store, own: true), contentWorld: .page, name: "thistle") }
         else { if let blocker { u.add(blocker) }; addScripts(to: u) }
         let web = WKWebView(frame: .zero, configuration: c)
+        if !own { web.pageZoom = CGFloat(UserDefaults.standard.object(forKey: "size") as? Int ?? 100) / 100 }
         web.navigationDelegate = self; web.uiDelegate = self; web.allowsBackForwardNavigationGestures = true
         let t = Tab(web: web, own: own)
         t.watching = [
@@ -85,7 +97,16 @@ final class Browser: NSObject, ObservableObject {
         let t = make(own: true); show(t); t.web.loadHTMLString(html, baseURL: base)
     }
 
-    func show(_ t: Tab) { now = t; refresh() }
+    func show(_ t: Tab) { if now?.id != t.id { snap() }; now = t; refresh() }
+    /// Keeps a picture of the page on screen.
+    func snap(then done: @escaping () -> Void = {}) {
+        guard let t = now, t.web.window != nil, t.web.bounds.width > 0 else { return done() }
+        let c = WKSnapshotConfiguration(); c.snapshotWidth = 360; c.afterScreenUpdates = false
+        t.web.takeSnapshot(with: c) { [weak t] i, _ in if let i { t?.picture = i }; done() }
+    }
+    func closeAll() { for t in tabs { t.web.stopLoading() }; tabs = []; now = nil; open(Self.home) }
+    func size(_ p: Int) { UserDefaults.standard.set(p, forKey: "size"); for t in tabs where !t.own { t.web.pageZoom = CGFloat(p) / 100 } }
+    func forget() async { await WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) }
     func close(_ t: Tab) { t.web.stopLoading(); tabs.removeAll { $0.id == t.id }; if now?.id == t.id { now = tabs.last }; if tabs.isEmpty { open(Self.home) }; refresh() }
     private func refresh() { guard let t = now else { shown = ""; return }; shown = t.own ? t.title : (t.web.url?.scheme == "http" ? "Not secure: " : "") + (t.web.url?.host() ?? "") }
 
@@ -94,7 +115,7 @@ final class Browser: NSObject, ObservableObject {
         guard !s.isEmpty else { return }
         var url = s.range(of: "^https?://", options: [.regularExpression, .caseInsensitive]) != nil ? URL(string: s) : nil
         if url == nil, !s.contains(" "), s.range(of: #"^[\w-]+(\.[\w-]+)+(:\d+)?([/?#].*)?$"#, options: .regularExpression) != nil { url = URL(string: "https://" + s) }
-        if url == nil { var c = URLComponents(string: "https://duckduckgo.com/")!; c.queryItems = [URLQueryItem(name: "q", value: s)]; url = c.url }
+        if url == nil { url = Search.now.find(s) }
         guard let url else { return }
         if let t = now, !t.own { t.web.load(URLRequest(url: url)) } else { open(url) }
     }
