@@ -1,0 +1,273 @@
+*** You are running in headless mode.
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: glxtest: libGL.so.1 missing (t=0.149866) [GFX1-]: glxtest: libGL.so.1 missing
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: glxtest: libGL.so.1 missing (t=0.149866) |[1][GFX1-]: No GPUs detected via PCI
+ (t=0.1499) [GFX1-]: No GPUs detected via PCI
+
+1798696098430	Marionette	INFO	Marionette enabled
+console.error: "Warning: unrecognized command line flag -remote-allow-system-access\n"
+1798696098465	Marionette	INFO	Listening on port 2829
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: glxtest: libGL.so.1 missing (t=0.149866) |[1][GFX1-]: No GPUs detected via PCI
+ (t=0.1499) |[2][GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt (t=0.607215) [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt
+console.error: ({})
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+pages it has: about addons blank blocked buildconfig cache cache-entry certerror certificate checkerboard compat config crashcontent crashgpu crashparent credits debugging devtools-toolbox downloads framecrashed glean home httpsonlyerror ion license logging logins loginsimportreport logo memory messagepreview mozilla neterror networking newtab performance plugins pocket-home pocket-saved pocket-signup pocket-style-guide policies preferences privatebrowsing processes profiles profiling protections reader restartrequired rights robots serviceworkers sessionrestore srcdoc studies support sync-log tabcrashed telemetry thistleview thistleview-next translations unloads url-classifier webrtc welcome welcomeback
+  about:preferences                  SEEN label Twemoji Mozilla
+  about:preferences                  SEEN value Twemoji Mozilla
+  about:preferences                  hidden text Twemoji Mozilla
+  about:preferences                  hidden link https://wiki.mozilla.org/Electrolysis
+  about:preferences                  hidden label Pages Saved to Pocket
+  about:preferences                  hidden text Pages Saved to Pocket
+  about:preferences                  hidden label Suggest Firefox Relay email masks to protect your email address
+  about:preferences                  hidden text Suggest Firefox Relay email masks to protect your email address
+  about:preferences                  hidden link https://support.mozilla.org/1/firefox/115.47.0/Linux/en-US/firefox-relay-integration
+  about:addons                       SEEN placeholder Search addons.mozilla.org
+  about:addons                       hidden text addons.mozilla.org
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+  about:protections                  hidden text Try Mozilla VPN risk-free and see why TechRadar says,
+  about:protections                  hidden text Get Mozilla VPN
+  about:protections                  hidden text Firefox Private Network makes wireless hotspots more secure to protect you from hackers.
+  about:protections                  hidden text Protect your entire device with Mozilla VPN. One tap encrypts all traffic and hides your location.
+  about:protections                  hidden text Using the Mozilla VPN encrypts all your traffic and hides your location — on up to 5 devices. Get the most from your subscription — add it from
+JavaScript warning: resource://gre/modules/Troubleshoot.sys.mjs, line 677: WebGL warning: <Create>: WebglAllowWindowsNativeGl:false restricts context creation on this system.
+JavaScript warning: resource://gre/modules/Troubleshoot.sys.mjs, line 677: Failed to create WebGL context: WebGL creation failed: 
+* WebglAllowWindowsNativeGl:false restricts context creation on this system. ()
+* Exhausted GL driver options. (FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS)
+JavaScript warning: resource://gre/modules/Troubleshoot.sys.mjs, line 677: WebGL warning: <Create>: AllowWebgl2:false restricts context creation on this system.
+JavaScript warning: resource://gre/modules/Troubleshoot.sys.mjs, line 677: Failed to create WebGL context: WebGL creation failed: 
+* AllowWebgl2:false restricts context creation on this system. ()
+  about:support                      SEEN text Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/115.0 Thistle/115.47.0
+  about:support                      SEEN text formautofill@mozilla.org
+  about:support                      SEEN text pictureinpicture@mozilla.org
+  about:support                      SEEN text screenshots@mozilla.org
+  about:support                      SEEN text webcompat@mozilla.org
+  about:support                      SEEN text webcompat-reporter@mozilla.org
+  about:support                      SEEN text addons-search-detection@mozilla.com
+  about:support                      SEEN text bing@search.mozilla.org
+  about:support                      SEEN text ddg@search.mozilla.org
+  about:support                      SEEN text google@search.mozilla.org
+  about:support                      SEEN text wikipedia@search.mozilla.org
+console.error: "update.locale" " file doesn't exist in either the application or GRE directories"
+1798696128435	addons.xpi	ERROR	System addon update list error SyntaxError: The URI is malformed.
+  about:performance                  SEEN text Add-ons Search Detection (addons-search-detection@mozilla.com)
+  about:policies                     SEEN text {"uBlock0@raymondhill.net":{"installation_mode":"normal_installed","install_url":"https://addons.mozilla.org/firefox/downloads/file/5316374/ublock_origin-1.77.4.xpi"},"{b
+  about:policies                     hidden text Disable the feature to save webpages to Pocket.
+  about:policies                     hidden text FirefoxHome
+  about:policies                     hidden text { "Search": { "type": "boolean" }, "TopSites": { "type": "boolean" }, "SponsoredTopSites": { "type": "boolean" }, "Highlights": { "type": "boolean" }, "Pocket": { "type":
+  about:policies                     hidden text FirefoxSuggest
+  about:rights                       SEEN text under the Mozilla Public License 2.0 (MPL).
+  about:rights                       SEEN text Mozilla Project
+  about:rights                       SEEN link http://www.mozilla.org/
+  about:rights                       SEEN link https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html
+  about:rights                       SEEN text Mozilla Public License 2.0
+  about:rights                       SEEN link https://www.mozilla.org/MPL/2.0/FAQ/
+  about:rights                       SEEN text Apple/Mozilla NPRuntime License
+  about:rights                       SEEN text Mozilla Foundation is the license steward. Except as provided in Section 10.3, no one other than the license steward has the right to modify or publish new versions of th
+  about:rights                       SEEN text This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https:
+  about:rights                       SEEN text This Source Code Form is "Incompatible With Secondary Licenses", as defined by the Mozilla Public License, v. 2.0.
+  about:rights                       SEEN text This license applies to various files in the Mozilla codebase, including those in the directory
+  about:rights                       SEEN text This license applies to various files in the Mozilla codebase including, but not limited to:
+  about:rights                       SEEN text Copyright © 2004, Apple Computer, Inc. and The Mozilla Foundation. All rights reserved. Redistribution and use in source and binary forms, with or without modification, a
+  about:rights                       SEEN text mobile/android/geckoview/src/main/java/org/mozilla/gecko/util/StrictModeContext.java
+  about:rights                       SEEN text This license does not apply to any of the code shipped with Firefox, but may apply to blocklists downloaded after installation for use with the tracking protection featur
+  about:rights                       SEEN text 2010 Mozilla Foundation
+  about:rights                       SEEN text Copyright (C) 2006-2008 Jason Evans <jasone@canonware.com>. All rights reserved. Copyright (C) 2007-2017 Mozilla Foundation. Redistribution and use in source and binary f
+  about:rights                       SEEN text Copyright © 2011 Mozilla Foundation Permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted, provided that the
+  about:rights                       SEEN text Copyright © 2010 Mozilla Foundation Permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted, provided that the
+  about:rights                       SEEN text Copyright (C) 2009 Mozilla Corporation Copyright (C) 1998-2007 Marti Maria Permission is hereby granted, free of charge, to any person obtaining a copy of this software a
+  about:rights                       SEEN text This license applies to various files in the Mozilla codebase.
+  about:credits                      hidden link https://www.mozilla.org/media/css/credits.c692c6a20a28.css
+  about:credits                      SEEN text Mozilla project
+  about:telemetry                    SEEN text This page shows the information about performance, hardware, usage and customizations collected by Telemetry. This information is submitted to Mozilla to help improve Thi
+  about:telemetry                    SEEN link https://firefox-source-docs.mozilla.org/toolkit/components/telemetry/telemetry/concepts/pings.html
+  about:telemetry                    SEEN text Firefox Data Documentation
+  about:telemetry                    SEEN link https://docs.telemetry.mozilla.org/
+  about:telemetry                    SEEN text Firefox Telemetry client documentation
+  about:telemetry                    SEEN link https://firefox-source-docs.mozilla.org/toolkit/components/telemetry/telemetry/index.html
+  about:telemetry                    SEEN text allow you to visualize the data Mozilla receives via Telemetry.
+  about:telemetry                    SEEN link https://telemetry.mozilla.org/
+  about:telemetry                    SEEN link https://probes.telemetry.mozilla.org/
+JavaScript error: , line 0: AbortError: Actor 'ShieldFrame' destroyed before query 'Shield:GetStudiesEnabled' was resolved
+JavaScript error: resource://gre/modules/XULStore.sys.mjs, line 60: Error: Can't find profile directory.
+  about:mozilla                      SEEN text under the Mozilla Public License 2.0 (MPL).
+  about:mozilla                      SEEN text Mozilla Project
+  about:mozilla                      SEEN link http://www.mozilla.org/
+  about:mozilla                      SEEN link https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html
+  about:mozilla                      SEEN text Mozilla Public License 2.0
+  about:mozilla                      SEEN link https://www.mozilla.org/MPL/2.0/FAQ/
+  about:mozilla                      SEEN text Apple/Mozilla NPRuntime License
+  about:mozilla                      SEEN text Mozilla Foundation is the license steward. Except as provided in Section 10.3, no one other than the license steward has the right to modify or publish new versions of th
+  about:mozilla                      SEEN text This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https:
+  about:mozilla                      SEEN text This Source Code Form is "Incompatible With Secondary Licenses", as defined by the Mozilla Public License, v. 2.0.
+  about:mozilla                      SEEN text This license applies to various files in the Mozilla codebase, including those in the directory
+  about:mozilla                      SEEN text This license applies to various files in the Mozilla codebase including, but not limited to:
+  about:mozilla                      SEEN text Copyright © 2004, Apple Computer, Inc. and The Mozilla Foundation. All rights reserved. Redistribution and use in source and binary forms, with or without modification, a
+  about:mozilla                      SEEN text mobile/android/geckoview/src/main/java/org/mozilla/gecko/util/StrictModeContext.java
+  about:mozilla                      SEEN text This license does not apply to any of the code shipped with Firefox, but may apply to blocklists downloaded after installation for use with the tracking protection featur
+  about:mozilla                      SEEN text 2010 Mozilla Foundation
+  about:mozilla                      SEEN text Copyright (C) 2006-2008 Jason Evans <jasone@canonware.com>. All rights reserved. Copyright (C) 2007-2017 Mozilla Foundation. Redistribution and use in source and binary f
+  about:mozilla                      SEEN text Copyright © 2011 Mozilla Foundation Permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted, provided that the
+  about:mozilla                      SEEN text Copyright © 2010 Mozilla Foundation Permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted, provided that the
+  about:mozilla                      SEEN text Copyright (C) 2009 Mozilla Corporation Copyright (C) 1998-2007 Marti Maria Permission is hereby granted, free of charge, to any person obtaining a copy of this software a
+  about:mozilla                      SEEN text This license applies to various files in the Mozilla codebase.
+console.error: "Only http://, https:// and file:// URLs can be loaded in about:reader. Tried to load: about:reader."
+1798696173061	Marionette	WARN	Ignoring event 'DOMContentLoaded' because document has an invalid readyState of 'complete'.
+  about:glean                        SEEN link https://firefox-source-docs.mozilla.org/toolkit/components/glean/user/instrumentation_tests.html
+  about:glean                        SEEN link https://firefox-source-docs.mozilla.org/toolkit/components/glean/dev/preferences.html
+  about:glean                        SEEN text MOZILLA_OFFICIAL
+  about:glean                        SEEN link http://firefox-source-docs.mozilla.org/toolkit/components/glean/dev/testing.html#logging
+  about:glean                        SEEN link https://dictionary.telemetry.mozilla.org/
+1798696181032	Marionette	WARN	Ignoring event 'pageshow' because document has an invalid readyState of 'uninitialized'.
+settings: ['paneGeneral', 'paneHome', 'paneSearch', 'panePrivacy'] ['paneGeneral', 'paneHome', 'paneSearch', 'panePrivacy', 'paneContainers', 'paneSearchResults']
+  settings general                   SEEN label Twemoji Mozilla
+  settings general                   SEEN value Twemoji Mozilla
+  settings general                   hidden text Twemoji Mozilla
+  settings general                   hidden link https://wiki.mozilla.org/Electrolysis
+  settings general                   hidden label Pages Saved to Pocket
+  settings general                   hidden text Pages Saved to Pocket
+  settings general                   hidden label Suggest Firefox Relay email masks to protect your email address
+  settings general                   hidden text Suggest Firefox Relay email masks to protect your email address
+  settings general                   hidden link https://support.mozilla.org/1/firefox/115.47.0/Linux/en-US/firefox-relay-integration
+  settings home                      hidden label Twemoji Mozilla
+  settings home                      hidden value Twemoji Mozilla
+  settings home                      hidden text Twemoji Mozilla
+  settings home                      hidden link https://wiki.mozilla.org/Electrolysis
+  settings home                      hidden label Pages Saved to Pocket
+  settings home                      hidden text Pages Saved to Pocket
+  settings home                      hidden label Suggest Firefox Relay email masks to protect your email address
+  settings home                      hidden text Suggest Firefox Relay email masks to protect your email address
+  settings home                      hidden link https://support.mozilla.org/1/firefox/115.47.0/Linux/en-US/firefox-relay-integration
+  settings search                    hidden label Twemoji Mozilla
+  settings search                    hidden value Twemoji Mozilla
+  settings search                    hidden text Twemoji Mozilla
+  settings search                    hidden link https://wiki.mozilla.org/Electrolysis
+  settings search                    hidden label Pages Saved to Pocket
+  settings search                    hidden text Pages Saved to Pocket
+  settings search                    hidden label Suggest Firefox Relay email masks to protect your email address
+  settings search                    hidden text Suggest Firefox Relay email masks to protect your email address
+  settings search                    hidden link https://support.mozilla.org/1/firefox/115.47.0/Linux/en-US/firefox-relay-integration
+  settings privacy                   hidden label Twemoji Mozilla
+  settings privacy                   hidden value Twemoji Mozilla
+  settings privacy                   hidden text Twemoji Mozilla
+  settings privacy                   hidden link https://wiki.mozilla.org/Electrolysis
+  settings privacy                   hidden label Pages Saved to Pocket
+  settings privacy                   hidden text Pages Saved to Pocket
+  settings privacy                   hidden label Suggest Firefox Relay email masks to protect your email address
+  settings privacy                   hidden text Suggest Firefox Relay email masks to protect your email address
+  settings privacy                   hidden link https://support.mozilla.org/1/firefox/115.47.0/Linux/en-US/firefox-relay-integration
+  settings containers                hidden label Twemoji Mozilla
+  settings containers                hidden value Twemoji Mozilla
+  settings containers                hidden text Twemoji Mozilla
+  settings containers                hidden link https://wiki.mozilla.org/Electrolysis
+  settings containers                hidden label Pages Saved to Pocket
+  settings containers                hidden text Pages Saved to Pocket
+  settings containers                hidden label Suggest Firefox Relay email masks to protect your email address
+  settings containers                hidden text Suggest Firefox Relay email masks to protect your email address
+  settings containers                hidden link https://support.mozilla.org/1/firefox/115.47.0/Linux/en-US/firefox-relay-integration
+  settings searchResults             SEEN label Twemoji Mozilla
+  settings searchResults             SEEN value Twemoji Mozilla
+  settings searchResults             hidden text Twemoji Mozilla
+  settings searchResults             hidden link https://wiki.mozilla.org/Electrolysis
+  settings searchResults             hidden label Pages Saved to Pocket
+  settings searchResults             hidden text Pages Saved to Pocket
+  settings searchResults             hidden label Suggest Firefox Relay email masks to protect your email address
+  settings searchResults             hidden text Suggest Firefox Relay email masks to protect your email address
+  settings searchResults             hidden link https://support.mozilla.org/1/firefox/115.47.0/Linux/en-US/firefox-relay-integration
+JavaScript warning: https://archive.org/includes/jquery-1.10.2.min.js, line 2: Using //@ to indicate sourceMappingURL pragmas is deprecated. Use //# instead
+console.error: ({})
+JavaScript error: resource://gre/modules/TelemetryUtils.sys.mjs, line 143: TypeError: date is undefined
+  closed menus                       SEEN menu main-context-menu-save-link-to-pocket: Save Link to Pocket
+  closed menus                       SEEN menu main-context-menu-save-to-pocket: Save Page to Pocket
+  About Thistle                      SEEN text for RBIndustries. Its engine comes from the open-source Firefox project and its
+1798696244173	Marionette	INFO	Stopped listening on port 2829
+Exiting due to channel error.
+Exiting due to channel error.
+Exiting due to channel error.
+Exiting due to channel error.
+Exiting due to channel error.
+Exiting due to channel error.
+  shop: Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/115.0 Thistle/115.47.0 | Firefox Browser Add-ons Extensions Themes More… Firefox Add-ons BlogEx
+
+addresses it still knows:
+    browser.chrome.errorReporter.infoURL = https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/nightly-error-collection
+    browser.contentblocking.report.endpoint_url = https://monitor.firefox.com/user/breach-stats?includeResolved=true
+    browser.contentblocking.report.monitor.home_page_url = https://monitor.firefox.com/user/dashboard
+    browser.contentblocking.report.monitor.preferences_url = https://monitor.firefox.com/user/preferences
+    browser.contentblocking.report.proxy_extension.url = https://fpn.firefox.com/browser?utm_source=firefox-desktop&utm_medium=referral&utm_campaign=about-protections&
+    browser.dictionaries.download.url = https://addons.mozilla.org/%LOCALE%/firefox/language-tools/
+    browser.newtabpage.activity-stream.asrouter.providers.snippets = {"id":"snippets","enabled":false,"type":"remote","url":"https://snippets.cdn.mozilla.net/%STARTPAGE_VERSION%/%
+    browser.newtabpage.activity-stream.discoverystream.config = {"api_key_pref":"extensions.pocket.oAuthConsumerKey","collapsible":true,"enabled":true,"show_spocs":false,"har
+    browser.newtabpage.activity-stream.discoverystream.endpointSpocsClear = https://spocs.getpocket.com/user
+    browser.newtabpage.activity-stream.discoverystream.endpoints = https://getpocket.cdn.mozilla.net/,https://firefox-api-proxy.cdn.mozilla.net/,https://spocs.getpocket.com/
+    browser.newtabpage.activity-stream.feeds.section.topstories.options = {"api_key_pref":"extensions.pocket.oAuthConsumerKey","hidden":true,"provider_icon":"chrome://global/skin/icons
+    browser.newtabpage.activity-stream.fxaccounts.endpoint = https://accounts.firefox.com/
+    browser.newtabpage.activity-stream.telemetry.structuredIngestion.endpoint = https://incoming.telemetry.mozilla.org/submit
+    browser.privatebrowsing.vpnpromourl = https://vpn.mozilla.org/?utm_source=firefox-browser&utm_medium=firefox-%CHANNEL%-browser&utm_campaign=private-
+    browser.safebrowsing.provider.google.reportMalwareMistakeURL = https://%LOCALE%.malware-error.mozilla.com/?url=
+    browser.safebrowsing.provider.google.reportPhishMistakeURL = https://%LOCALE%.phish-error.mozilla.com/?url=
+    browser.safebrowsing.provider.google4.reportMalwareMistakeURL = https://%LOCALE%.malware-error.mozilla.com/?url=
+    browser.safebrowsing.provider.google4.reportPhishMistakeURL = https://%LOCALE%.phish-error.mozilla.com/?url=
+    browser.safebrowsing.provider.mozilla.gethashURL = https://shavar.services.mozilla.com/gethash?client=SAFEBROWSING_ID&appver=%MAJOR_VERSION%&pver=2.2
+    browser.safebrowsing.provider.mozilla.updateURL = https://shavar.services.mozilla.com/downloads?client=SAFEBROWSING_ID&appver=%MAJOR_VERSION%&pver=2.2
+    browser.safebrowsing.reportPhishURL = https://%LOCALE%.phish-report.mozilla.com/?url=
+    browser.search.searchEnginesURL = https://addons.mozilla.org/%LOCALE%/firefox/search-engines/
+    browser.uitour.themeOrigin = https://addons.mozilla.org/%LOCALE%/firefox/themes/
+    captivedetect.canonicalContent = <meta http-equiv="refresh" content="0;url=https://support.mozilla.org/kb/captive-portal"/>
+    captivedetect.canonicalURL = http://detectportal.firefox.com/canonical.html
+    devtools.performance.recording.ui-base-url = https://profiler.firefox.com
+    devtools.remote.adb.extensionURL = https://ftp.mozilla.org/pub/labs/devtools/adb-extension/#OS#/adb-extension-latest-#OS#.xpi
+    extensions.abuseReport.amoDetailsURL = https://services.addons.mozilla.org/api/v4/addons/addon/
+    extensions.abuseReport.url = https://services.addons.mozilla.org/api/v4/abuse/report/addon/
+    extensions.blocklist.addonItemURL = https://addons.mozilla.org/%LOCALE%/%APP%/blocked-addon/%addonID%/%addonVersion%/
+    extensions.blocklist.detailsURL = https://blocked.cdn.mozilla.net/
+    extensions.blocklist.itemURL = https://blocked.cdn.mozilla.net/%blockID%.html
+    extensions.getAddons.discovery.api_url = https://services.addons.mozilla.org/api/v4/discovery/?lang=%LOCALE%&edition=%DISTRIBUTION%
+    extensions.getAddons.get.url = https://services.addons.mozilla.org/api/v4/addons/search/?guid=%IDS%&lang=%LOCALE%
+    extensions.getAddons.langpacks.url = https://services.addons.mozilla.org/api/v4/addons/language-tools/?app=firefox&type=language&appversion=%VERSIO
+    extensions.getAddons.link.url = https://addons.mozilla.org/%LOCALE%/firefox/
+    extensions.getAddons.search.browseURL = https://addons.mozilla.org/%LOCALE%/firefox/search?q=%TERMS%&platform=%OS%&appver=%VERSION%
+    extensions.recommendations.privacyPolicyUrl = https://www.mozilla.org/privacy/firefox/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_content=pri
+    extensions.recommendations.themeRecommendationUrl = https://color.firefox.com/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_content=theme-footer-link
+    extensions.systemAddon.update.url = https://aus5.mozilla.org/update/3/SystemAddons/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERS
+    extensions.update.background.url = https://versioncheck-bg.addons.mozilla.org/update/VersionCheck.php?reqVersion=%REQ_VERSION%&id=%ITEM_ID%&versi
+    extensions.update.url = https://versioncheck.addons.mozilla.org/update/VersionCheck.php?reqVersion=%REQ_VERSION%&id=%ITEM_ID%&version=
+    identity.fxaccounts.auth.uri = https://api.accounts.firefox.com/v1
+    identity.fxaccounts.remote.oauth.uri = https://oauth.accounts.firefox.com/v1
+    identity.fxaccounts.remote.profile.uri = https://profile.accounts.firefox.com/v1
+    identity.fxaccounts.remote.root = https://accounts.firefox.com/
+    identity.fxaccounts.service.monitorLoginUrl = https://monitor.firefox.com/
+    identity.mobilepromo.android = https://www.mozilla.org/firefox/android/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_campaign=
+    identity.mobilepromo.ios = https://www.mozilla.org/firefox/ios/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_campaign=
+    identity.sendtabpromo.url = https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/send-tab
+    identity.sync.tokenserver.uri = https://token.services.mozilla.com/1.0/sync/1.5
+    lightweightThemes.getMoreURL = https://addons.mozilla.org/%LOCALE%/firefox/themes
+    media.gmp-manager.url = https://aus5.mozilla.org/update/3/GMP/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/%DIS
+    network.connectivity-service.IPv4.url = http://detectportal.firefox.com/success.txt?ipv4
+    network.connectivity-service.IPv6.url = http://detectportal.firefox.com/success.txt?ipv6
+    network.trr_ui.skip_reason_learn_more_url = https://firefox-source-docs.mozilla.org/networking/dns/trr-skip-reasons.html#
+    security.certerrors.mitm.priming.endpoint = https://mitmdetection.services.mozilla.com/
+    signon.firefoxRelay.base_url = https://relay.firefox.com/api/v1/
+    signon.firefoxRelay.learn_more_url = https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/firefox-relay-integration
+    signon.firefoxRelay.manage_url = https://relay.firefox.com
+    signon.firefoxRelay.privacy_policy_url = https://www.mozilla.org/%LOCALE%/privacy/subscription-services/
+    signon.firefoxRelay.terms_of_service_url = https://www.mozilla.org/%LOCALE%/about/legal/terms/subscription-services/
+    signon.management.page.breachAlertUrl = https://monitor.firefox.com/breach-details/
+    toolkit.coverage.endpoint.base = https://coverage.mozilla.org
+    toolkit.crashreporter.infoURL = https://www.mozilla.org/legal/privacy/firefox.html#crash-reporter
+    toolkit.datacollection.infoURL = https://www.mozilla.org/legal/privacy/firefox.html
+    webchannel.allowObject.urlWhitelist = https://content.cdn.mozilla.net https://install.mozilla.org
+    webextensions.storage.sync.serverURL = https://webextensions.settings.services.mozilla.com/v1
+    xpinstall.signatures.devInfoURL = https://wiki.mozilla.org/Addons/Extension_Signing
+
+1 places a person would see it:
+  add-on shop                        SEEN Download Firefox instead of an install button
