@@ -1,0 +1,19 @@
+name: Freeze
+on: { push: { branches: [android-freeze] } }
+permissions: { contents: read, actions: read }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { url: ['https://www.startpage.com/do/search?q=loch+lomond+weather', 'https://www.startpage.com/', 'https://duckduckgo.com/?q=loch+lomond+weather', 'https://example.org/'] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: try-android, path: apk, run-id: 53000831068, github-token: '${{ github.token }}' }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/.config/.android/avd" PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"; I="system-images;android-28;google_apis;x86_64"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true; sdkmanager "$I" emulator platform-tools >/dev/null; echo no | avdmanager create avd -n try -k "$I" -d pixel_5 --force
+          emulator -avd try -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 >/tmp/emu.log 2>&1 &
+          timeout 400 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'; sleep 20
+          timeout 1000 python3 -u tests/freeze.py apk/*.apk thistle '${{ matrix.url }}'
