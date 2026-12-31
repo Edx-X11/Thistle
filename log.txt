@@ -1,0 +1,416 @@
+[3050] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+*** You are running in headless mode.
+1798696112350	Marionette	INFO	Marionette enabled
+1798696112422	Marionette	INFO	Listening on port 2829
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt (t=0.983096) [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+pages it has: about addons aichatcontent asrouter blank blocked buildconfig cache cache-entry certerror certificate checkerboard compat config crashcontent crashextensions crashgpu crashparent credits debugging deleteprofile devtools-toolbox downloads editprofile fingerprintingprotection framecrashed glean home httpsonlyerror keyboard license logging logins loginsimportreport logo memory messagepreview mozilla neterror networking newprofile newtab opentabs pdf performance policies preferences privatebrowsing processes profilemanager profiles profiling protections reader restartrequired restricted rights robots serviceworkers sessionrestore settings srcdoc support sync-log tabcrashed telemetry thistleview translations unloads url-classifier webauthn webrtc welcome welcomeback
+  about:addons                       SEEN placeholder Search addons.mozilla.org
+  about:addons                       SEEN text Search addons.mozilla.org
+  about:addons                       SEEN title Search addons.mozilla.org
+  about:addons                       SEEN aria-label Search addons.mozilla.org
+  about:addons                       hidden text addons.mozilla.org
+  about:logins                       hidden link https://support.mozilla.org/1/firefox/114.0.1/Darwin/en-CA/lockwise-alerts
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: resource:///modules/backup/BackupService.sys.mjs, line 4408: NotAllowedError: PathUtils.join: PathUtils does not support empty paths
+  about:protections                  hidden text Try Mozilla VPN risk-free and see why TechRadar says, “its speed, simplicity and low monthly price make it worth a look.”
+  about:protections                  hidden text Get Mozilla VPN
+  about:protections                  hidden text Protect your entire device with Mozilla VPN. One tap encrypts all traffic and hides your location.
+  about:protections                  hidden text Using the Mozilla VPN encrypts all your traffic and hides your location — on up to 5 devices. Get the most from your subscription — add it from the
+JavaScript warning: resource://gre/modules/Troubleshoot.sys.mjs, line 709: Failed to create WebGL context: WebGL creation failed: 
+* WebglAllowWindowsNativeGl:false restricts context creation on this system. ()
+* Exhausted GL driver options. (FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS)
+JavaScript warning: resource://gre/modules/Troubleshoot.sys.mjs, line 709: Failed to create WebGL context: WebGL creation failed: 
+* AllowWebgl2:false restricts context creation on this system. ()
+  about:support                      SEEN text Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0 Thistle/153.9.0
+  about:support                      SEEN text addons-search-detection@mozilla.com
+  about:support                      SEEN text formautofill@mozilla.org
+  about:support                      SEEN text ipp-activator@mozilla.com
+  about:support                      SEEN text newtab@mozilla.org
+  about:support                      SEEN text pictureinpicture@mozilla.org
+  about:support                      SEEN text webcompat@mozilla.org
+  about:support                      SEEN text firefox-compact-dark@mozilla.org
+  about:support                      SEEN text firefox-compact-light@mozilla.org
+  about:support                      SEEN text default-theme@mozilla.org
+  about:support                      SEEN text firefox-alpenglow@mozilla.org
+  about:policies                     SEEN text "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+  about:policies                     SEEN text "https://addons.mozilla.org/firefox/downloads/latest/ruffle_rs/latest.xpi"
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/3rdparty/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/aicontrols/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/alloweddomainsforapps/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/allowfileselectiondialogs/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/appautoupdate/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/appupdatepin/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/appupdateurl/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/authentication/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/autofilladdressenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/autofillcreditcardenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/autolaunchprotocolsfromorigins/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/backgroundappupdate/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/blockaboutaddons/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/blockaboutconfig/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/blockaboutprofiles/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/blockaboutsupport/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/bookmarks/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/browserdatabackup/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/captiveportal/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/certificates/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/clearonshutdown/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/containers/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/contentanalysis/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/cookies/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/defaultbrowsersettingenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/defaultdownloaddirectory/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/defaultserialguardsetting/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableaccounts/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableappupdate/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablebuiltinpdfviewer/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disabledciphers/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disabledefaultbrowseragent/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disabledevelopertools/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableencryptedclienthello/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablefeedbackcommands/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablefirefoxaccounts/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablefirefoxscreenshots/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablefirefoxstudies/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableforgetbutton/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableformhistory/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablemacosuserpolicies/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablemasterpasswordcreation/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablepasswordreveal/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableprivatebrowsing/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableprofileimport/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableprofilerefresh/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableremoteimprovements/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disableremotesettingsandacceptsecurityconsequences/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablesafemode/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablesecuritybypass/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablesetdesktopbackground/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablesystemaddonupdate/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disabletelemetry/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/disablethirdpartymoduleblocking/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/displaybookmarkstoolbar/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/displaymenubar/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/dnsoverhttps/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/dontcheckdefaultbrowser/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/downloaddirectory/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/enabletrackingprotection/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/encryptedmediaextensions/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/exemptdomainfiletypepairsfromfiletypedownloadwarnings/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/extensions/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/extensionsettings/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/extensionupdate/
+  about:policies                     hidden text FirefoxHome
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/firefoxhome/
+  about:policies                     hidden text { "Search": { "type": "boolean" }, "Weather": { "type": "boolean" }, "TopSites": { "type": "boolean" }, "SponsoredTopSites": { "type": "boolean" }, "Highlights": { "type"
+  about:policies                     hidden text FirefoxSuggest
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/firefoxsuggest/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/generativeai/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/gotointranetsiteforsinglewordentryinaddressbar/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/handlers/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/hardwareacceleration/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/homepage/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/httpallowlist/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/httpsonlymode/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/installaddonspermission/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/ipprotectionavailable/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/legacyprofiles/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/legacysamesitecookiebehaviorenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/legacysamesitecookiebehaviorenabledfordomainlist/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/localfilelinks/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/localnetworkaccess/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/managedbookmarks/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/manualappupdateonly/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/microsoftentrasso/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/networkprediction/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/newtabpage/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/nodefaultbookmarks/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/offertosavelogins/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/offertosaveloginsdefault/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/overridefirstrunpage/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/overridepostupdatepage/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/passwordmanagerenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/passwordmanagerexceptions/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/pdfjs/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/permissions/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/pictureinpicture/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/popupblocking/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/postquantumkeyagreementenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/preferences/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/primarypassword/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/printingenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/privatebrowsingmodeavailability/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/promptfordownloadlocation/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/proxy/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/relaunchrequired/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/requestedlocales/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/sanitizeonshutdown/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/searchbar/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/searchengines/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/searchsuggestenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/securitydevices/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/showhomebutton/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/sitepolicies/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/skiptermsofuse/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/sslversionmax/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/sslversionmin/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/startdownloadsintempdirectory/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/supportmenu/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/translateenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/usermessaging/
+  about:policies                     hidden text { "WhatsNew": { "type": "boolean" }, "ExtensionRecommendations": { "type": "boolean" }, "FeatureRecommendations": { "type": "boolean" }, "UrlbarInterventions": { "type": 
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/usesystemprintdialog/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/visualsearchenabled/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/websitefilter/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/windowssso/
+  about:policies                     hidden link https://firefox-admin-docs.mozilla.org/reference/policies/xsltenabled/
+  about:rights                       SEEN text under the Mozilla Public License 2.0 (MPL).
+  about:rights                       SEEN text Mozilla Project
+  about:rights                       SEEN link http://www.mozilla.org/
+  about:rights                       SEEN link https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html
+  about:rights                       SEEN text Mozilla Public License 2.0
+  about:rights                       SEEN link https://www.mozilla.org/MPL/2.0/FAQ/
+  about:rights                       SEEN text Mozilla Foundation is the license steward. Except as provided in Section 10.3, no one other than the license steward has the right to modify or publish new versions of th
+  about:rights                       SEEN text This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https:
+  about:rights                       SEEN text This Source Code Form is "Incompatible With Secondary Licenses", as defined by the Mozilla Public License, v. 2.0.
+  about:rights                       SEEN text This license applies to various files in the Mozilla codebase, including those in the directory
+  about:rights                       SEEN text This license applies to various files in the Mozilla codebase including, but not limited to:
+  about:rights                       SEEN text This license does not apply to any of the code shipped with Firefox, but may apply to blocklists downloaded after installation for use with the tracking protection featur
+  about:rights                       SEEN text 2010 Mozilla Foundation
+  about:rights                       SEEN text Copyright (C) 2006-2008 Jason Evans <jasone@canonware.com>. All rights reserved. Copyright (C) 2007-2017 Mozilla Foundation. Redistribution and use in source and binary f
+  about:rights                       SEEN text Copyright © 2011 Mozilla Foundation Permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted, provided that the
+  about:rights                       SEEN text Copyright © 2010 Mozilla Foundation Permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted, provided that the
+  about:rights                       SEEN text Copyright (C) 2009 Mozilla Corporation Copyright (C) 1998-2007 Marti Maria Permission is hereby granted, free of charge, to any person obtaining a copy of this software a
+  about:rights                       SEEN text This license applies to various files in the Mozilla codebase.
+console.error: [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIURI.host]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/asrouter/ASRouterTriggerListeners.sys.mjs :: checkURLMatch :: line 94"  data: no]
+  about:credits                      hidden link https://www.mozilla.org/media/css/credits.c692c6a20a28.css
+  about:credits                      SEEN text Mozilla project
+  about:telemetry                    SEEN text This page shows the information about performance, hardware, usage and customizations collected by Telemetry. This information is submitted to Mozilla to help improve Thi
+  about:telemetry                    SEEN link https://firefox-source-docs.mozilla.org/toolkit/components/telemetry/telemetry/concepts/pings.html
+  about:telemetry                    SEEN text Firefox Data Documentation
+  about:telemetry                    SEEN link https://docs.telemetry.mozilla.org/
+  about:telemetry                    SEEN text Firefox Telemetry client documentation
+  about:telemetry                    SEEN link https://firefox-source-docs.mozilla.org/toolkit/components/telemetry/telemetry/index.html
+  about:telemetry                    SEEN text allow you to visualize the data Mozilla receives via Telemetry.
+  about:telemetry                    SEEN link https://telemetry.mozilla.org/
+  about:telemetry                    SEEN link https://probes.telemetry.mozilla.org/
+  about:mozilla                      SEEN text under the Mozilla Public License 2.0 (MPL).
+  about:mozilla                      SEEN text Mozilla Project
+  about:mozilla                      SEEN link http://www.mozilla.org/
+  about:mozilla                      SEEN link https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html
+  about:mozilla                      SEEN text Mozilla Public License 2.0
+  about:mozilla                      SEEN link https://www.mozilla.org/MPL/2.0/FAQ/
+  about:mozilla                      SEEN text Mozilla Foundation is the license steward. Except as provided in Section 10.3, no one other than the license steward has the right to modify or publish new versions of th
+  about:mozilla                      SEEN text This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https:
+  about:mozilla                      SEEN text This Source Code Form is "Incompatible With Secondary Licenses", as defined by the Mozilla Public License, v. 2.0.
+  about:mozilla                      SEEN text This license applies to various files in the Mozilla codebase, including those in the directory
+  about:mozilla                      SEEN text This license applies to various files in the Mozilla codebase including, but not limited to:
+  about:mozilla                      SEEN text This license does not apply to any of the code shipped with Firefox, but may apply to blocklists downloaded after installation for use with the tracking protection featur
+  about:mozilla                      SEEN text 2010 Mozilla Foundation
+  about:mozilla                      SEEN text Copyright (C) 2006-2008 Jason Evans <jasone@canonware.com>. All rights reserved. Copyright (C) 2007-2017 Mozilla Foundation. Redistribution and use in source and binary f
+  about:mozilla                      SEEN text Copyright © 2011 Mozilla Foundation Permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted, provided that the
+  about:mozilla                      SEEN text Copyright © 2010 Mozilla Foundation Permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted, provided that the
+  about:mozilla                      SEEN text Copyright (C) 2009 Mozilla Corporation Copyright (C) 1998-2007 Marti Maria Permission is hereby granted, free of charge, to any person obtaining a copy of this software a
+  about:mozilla                      SEEN text This license applies to various files in the Mozilla codebase.
+console.error: "Only http://, https:// and file:// URLs can be loaded in about:reader. Tried to load: about:reader."
+1798696187709	Marionette	WARN	Ignoring event 'DOMContentLoaded' because document has an invalid readyState of 'complete'.
+JavaScript error: resource:///actors/ProfilesParent.sys.mjs, line 171: TypeError: can't access property "toContentSafeObject", (intermediate value).currentProfile is null
+JavaScript error: resource:///actors/ProfilesParent.sys.mjs, line 310: TypeError: can't access property "theme", (intermediate value).currentProfile is null
+JavaScript error: resource:///actors/ProfilesParent.sys.mjs, line 310: TypeError: can't access property "theme", (intermediate value).currentProfile is null
+JavaScript error: resource:///modules/profiles/SelectableProfileService.sys.mjs, line 522: Error: Cannot create a store without a toolkit profile.
+console.warn: "Key element" <key id="key_duplicateTab" command="Browser:DuplicateTab"> "is missing \"key\" and \"keycode\" attributes necessary to define a shortcut"
+console.warn: "Key element" <key id="key_addTabSplitView" command="Browser:AddTabSplitView"> "is missing \"key\" and \"keycode\" attributes necessary to define a shortcut"
+console.warn: "Key element" <key id="key_separateTabSplitView" command="Browser:SeparateTabSplitView"> "is missing \"key\" and \"keycode\" attributes necessary to define a shortcut"
+JavaScript error: chrome://browser/content/profiles/edit-profile-card.mjs, line 237: TypeError: can't access property "value", this.nameInput is null
+JavaScript error: chrome://browser/content/profiles/edit-profile-card.mjs, line 237: TypeError: can't access property "value", this.nameInput is null
+  about:glean                        SEEN link https://firefox-source-docs.mozilla.org/toolkit/components/glean/user/instrumentation_tests.html
+  about:glean                        SEEN link https://firefox-source-docs.mozilla.org/toolkit/components/glean/dev/preferences.html
+  about:glean                        SEEN text MOZILLA_OFFICIAL
+  about:glean                        hidden link https://firefox-source-docs.mozilla.org/toolkit/components/glean/user/instrumentation_tests.html
+  about:glean                        hidden link http://firefox-source-docs.mozilla.org/toolkit/components/glean/dev/testing.html#logging
+  about:glean                        hidden link https://profiler.firefox.com/
+  about:glean                        hidden link https://dictionary.telemetry.mozilla.org/
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "customHomepage" not found
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+settings: ['paneSync', 'paneHome', 'paneSearch', 'panePrivacy', 'panePasswordsAutofill', 'paneAppearance', 'paneDownloads', 'paneTabsBrowsing', 'paneAccessibility', 'paneLanguages', 'paneAi', 'panePermissionsData', 'paneAbout', 'addonsButton', 'helpButton'] ['paneHome', 'paneSearch', 'panePrivacy', 'paneSearchResults', 'paneAbout', 'paneAccessibility', 'paneAppearance', 'paneAi', 'paneDownloads', 'paneConnectionSecurity', 'paneDnsOverHttps', 'paneEtp', 'paneEtpCustomize', 'paneExperimental', 'paneHistory', 'paneLanguages', 'paneManageAddresses', 'paneManageMemories', 'paneManagePayments', 'paneProfiles', 'panePermissionsData', 'panePersonalizeSmartWindow', 'panePasswordsAutofill', 'paneSync', 'paneMoreFromMozilla', 'paneTabsBrowsing', 'paneTranslations', 'paneContainers', 'paneCustomHomepage']
+  settings home                      hidden text Twemoji Mozilla
+  settings home                      hidden value Twemoji Mozilla
+  settings home                      hidden label Twemoji Mozilla
+  settings home                      hidden link https://www.mozilla.org/legal/privacy/firefox.html
+  settings home                      hidden label Get even more protection outside Thistle with Mozilla VPN
+  settings home                      hidden text Get even more protection outside Thistle with Mozilla VPN
+  settings home                      hidden label Suggest Firefox Relay email masks
+  settings home                      hidden text Suggest Firefox Relay email masks
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+  settings privacy                   hidden label Get even more protection outside Thistle with Mozilla VPN
+  settings privacy                   hidden text Get even more protection outside Thistle with Mozilla VPN
+  settings privacy                   SEEN label Suggest Firefox Relay email masks
+  settings privacy                   SEEN text Suggest Firefox Relay email masks
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+  settings accessibility             hidden text Twemoji Mozilla
+  settings accessibility             hidden value Twemoji Mozilla
+  settings accessibility             hidden label Twemoji Mozilla
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+  settings permissionsData           hidden link https://www.mozilla.org/legal/privacy/firefox.html
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+console.warn: BackupService: "There was an error while trying to get the Document's directory" [Exception... "Component returned failure code: 0x80004005 (NS_ERROR_FAILURE) [nsIProperties.get]"  nsresult: "0x80004005 (NS_ERROR_FAILURE)"  location: "JS frame :: resource:///modules/backup/BackupService.sys.mjs :: get docsDirFolderPath :: line 1299"  data: no]
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "customHomepage" not found
+JavaScript error: chrome://browser/content/preferences/config/SettingGroupManager.mjs, line 16: Error: Setting group "homepage" not found
+JavaScript warning: https://archive.org/includes/jquery-1.10.2.min.js, line 2: Using //@ to indicate sourceMappingURL pragmas is deprecated. Use //# instead
+console.error: [Exception... "Component returned failure code: 0x80040111 (NS_ERROR_NOT_AVAILABLE) [nsIContentSniffer.getMIMETypeFromContent]"  nsresult: "0x80040111 (NS_ERROR_NOT_AVAILABLE)"  location: "JS frame :: resource:///modules/FaviconLoader.sys.mjs :: onStopRequest :: line 360"  data: no]
+JavaScript warning: https://en.wikipedia.org/w/load.php?lang=en&modules=ext.centralNotice.bannerHistoryLogger%2CchoiceData%2Cdisplay%2CgeoIP%2CimpressionDiet%2CkvStore%2ClargeBannerLimit%2ClegacySupport%2CstartUp%7Cext.centralauth.ForeignApi%2Ccentralautologin%7Cext.checkUser.clientHints%7Cext.cite.ux-enhancements%7Cext.cx.eventlogging.campaigns%7Cext.cx.model%7Cext.cx.uls.quick.actions%7Cext.echo.centralauth%7Cext.eventLogging%2Ckartographer%2CnavigationTiming%2Cpopups%2CreaderExperiments%2FpreferredSources%2CtestKitchen%2CwikimediaEvents%7Cext.eventLogging.metricsPlatform%7Cext.kartographer.link%2Clinkbox%2Cutil%7Cext.phonos.init%7Cext.quicksurveys.init%2Clib%7Cext.readingLists.bookmark.anonymous%7Cext.scribunto.logs%7Cext.uls.interface%2Cpreferences%2Cwebfonts%7Cext.uls.rewrite.entrypoints%7Cext.urlShortener.toolbar%7Cext.wikimediaCustomizations.discordSurvey%2Cdonor%2CdonorAccountCreation%7Cext.wikimediaEvents.testKitchen%7Cjquery%2Coojs%2Csite%7Cjquery.client%2CmakeCollapsible%2Cspinner%2CtextSelection%7Cjquery.spinner.styles%7Cmediawiki.ForeignApi%2CString%2CTitle%2Capi%2Cbase%2Ccldr%2Ccookie%2Cexperiments%2CjqueryMsg%2Clanguage%2Crouter%2Cstorage%2Ctoc%2Cuser%2Cutil%2CvisibleTimeout%7Cmediawiki.ForeignApi.core%7Cmediawiki.editfont.styles%7Cmediawiki.libs.pluralruleparser%7Cmediawiki.page.media%2Cready%7Cmediawiki.page.watch.ajax%7Cmmv.bootstrap%7Cmw.cx.SiteMapper%7Cskins.vector.clientPreferences%2Cjs%7Cskins.vector.icons.js%7Cwikibase.client.vector-2022%7Cwikibase.databox.fromWikidata&skin=vector-2022&version=1c53g, line 106: Script terminated by timeout at:
+ext.eventLogging/BackgroundQueue.js/BackgroundQueue/queue.flush@https://en.wikipedia.org/w/load.php?lang=en&modules=ext.centralNotice.bannerHistoryLogger%2CchoiceData%2Cdisplay%2CgeoIP%2CimpressionDiet%2CkvStore%2ClargeBannerLimit%2ClegacySupport%2CstartUp%7Cext.centralauth.ForeignApi%2Ccentralautologin%7Cext.checkUser.clientHints%7Cext.cite.ux-enhancements%7Cext.cx.eventlogging.campaigns%7Cext.cx.model%7Cext.cx.uls.quick.actions%7Cext.echo.centralauth%7Cext.eventLogging%2Ckartographer%2CnavigationTiming%2Cpopups%2CreaderExperiments%2FpreferredSources%2CtestKitchen%2CwikimediaEvents%7Cext.eventLogging.metricsPlatform%7Cext.kartographer.link%2Clinkbox%2Cutil%7Cext.phonos.init%7Cext.quicksurveys.init%2Clib%7Cext.readingLists.bookmark.anonymous%7Cext.scribunto.logs%7Cext.uls.interface%2Cpreferences%2Cwebfonts%7Cext.uls.rewrite.entrypoints%7Cext.urlShortener.toolbar%7Cext.wikimediaCustomizations.discordSurvey%2Cdonor%2CdonorAccountCreation%7Cext.wikimediaEvents.testKitchen%7Cjquery%2Coojs%2Csite%7Cjquery.client%2CmakeCollapsible%2Cspinner%2CtextSelection%7Cjquery.spinner.styles%7Cmediawiki.ForeignApi%2CString%2CTitle%2Capi%2Cbase%2Ccldr%2Ccookie%2Cexperiments%2CjqueryMsg%2Clanguage%2Crouter%2Cstorage%2Ctoc%2Cuser%2Cutil%2CvisibleTimeout%7Cmediawiki.ForeignApi.core%7Cmediawiki.editfont.styles%7Cmediawiki.libs.pluralruleparser%7Cmediawiki.page.media%2Cready%7Cmediawiki.page.watch.ajax%7Cmmv.bootstrap%7Cmw.cx.SiteMapper%7Cskins.vector.clientPreferences%2Cjs%7Cskins.vector.icons.js%7Cwikibase.client.vector-2022%7Cwikibase.databox.fromWikidata&skin=vector-2022&version=1c53g:106:515
+ext.eventLogging/BackgroundQueue.js/BackgroundQueue/<@https://en.wikipedia.org/w/load.php?lang=en&modules=ext.centralNotice.bannerHistoryLogger%2CchoiceData%2Cdisplay%2CgeoIP%2CimpressionDiet%2CkvStore%2ClargeBannerLimit%2ClegacySupport%2CstartUp%7Cext.centralauth.ForeignApi%2Ccentralautologin%7Cext.checkUser.clientHints%7Cext.cite.ux-enhancements%7Cext.cx.eventlogging.campaigns%7Cext.cx.model%7Cext.cx.uls.quick.actions%7Cext.echo.centralauth%7Cext.eventLogging%2Ckartographer%2CnavigationTiming%2Cpopups%2CreaderExperiments%2FpreferredSources%2CtestKitchen%2CwikimediaEvents%7Cext.eventLogging.metricsPlatform%7Cext.kartographer.link%2Clinkbox%2Cutil%7Cext.phonos.init%7Cext.quicksurveys.init%2Clib%7Cext.readingLists.bookmark.anonymous%7Cext.scribunto.logs%7Cext.uls.interface%2Cpreferences%2Cwebfonts%7Cext.uls.rewrite.entrypoints%7Cext.urlShortener.toolbar%7Cext.wikimediaCustomizations.discordSurvey%2Cdonor%2CdonorAccountCreation%7Cext.wikimediaEvents.testKitchen%7Cjquery%2Coojs%2Csite%7Cjquery.client%2CmakeCollapsible%2Cspinner%2CtextSelection%7Cjquery.spinner.styles%7Cmediawiki.ForeignApi%2CString%2CTitle%2Capi%2Cbase%2Ccldr%2Ccookie%2Cexperiments%2CjqueryMsg%2Clanguage%2Crouter%2Cstorage%2Ctoc%2Cuser%2Cutil%2CvisibleTimeout%7Cmediawiki.ForeignApi.core%7Cmediawiki.editfont.styles%7Cmediawiki.libs.pluralruleparser%7Cmediawiki.page.media%2Cready%7Cmediawiki.page.watch.ajax%7Cmmv.bootstrap%7Cmw.cx.SiteMapper%7Cskins.vector.clientPreferences%2Cjs%7Cskins.vector.icons.js%7Cwikibase.client.vector-2022%7Cwikibase.databox.fromWikidata&skin=vector-2022&version=1c53g:106:583
+
+[fluent-dom] An element named "count" wasn't found in the source.
+[fluent-dom] An element named "count" wasn't found in the source.
+  About Thistle                      SEEN text for RBIndustries. Its engine comes from the open-source Firefox project and its
+JavaScript warning: https://archive.org/offshoot_assets/esm-Lm6eiPiq.js, line 473: Script terminated by timeout at:
+r@https://archive.org/offshoot_assets/esm-Lm6eiPiq.js:473:5704
+
+  shop: Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0 Thistle/153.9.0 | Firefox Browser Add-ons Extensions Themes More… Firefox Add-ons BlogExt
+
+addresses it still knows:
+    browser.backup.template.fallback-download.aurora = https://www.firefox.com/channel/desktop/?utm_medium=firefox-desktop&utm_source=html-backup
+    browser.backup.template.fallback-download.beta = https://www.firefox.com/channel/desktop/?utm_medium=firefox-desktop&utm_source=html-backup
+    browser.backup.template.fallback-download.esr =  https://www.firefox.com/download/all/desktop-esr/?utm_medium=firefox-desktop&utm_source=html-backup
+    browser.backup.template.fallback-download.nightly = https://www.firefox.com/channel/desktop/?utm_medium=firefox-desktop&utm_source=html-backup
+    browser.backup.template.fallback-download.release = https://www.firefox.com/?utm_medium=firefox-desktop&utm_source=html-backup
+    browser.contentblocking.report.endpoint_url = https://monitor.firefox.com/user/breach-stats?includeResolved=true
+    browser.contentblocking.report.monitor.home_page_url = https://monitor.firefox.com/user/dashboard
+    browser.contentblocking.report.monitor.preferences_url = https://monitor.firefox.com/user/preferences
+    browser.dictionaries.download.url = https://addons.mozilla.org/%LOCALE%/firefox/language-tools/
+    browser.ipProtection.guardian.endpoint = https://vpn.mozilla.org/
+    browser.ml.modelHubRootUrl = https://model-hub.mozilla.org/
+    browser.newtabpage.activity-stream.fxaccounts.endpoint = https://accounts.firefox.com/
+    browser.newtabpage.trainhopAddon.xpiBaseURL = https://archive.mozilla.org/pub/system-addons/newtab/
+    browser.safebrowsing.provider.google.reportMalwareMistakeURL = https://%LOCALE%.malware-error.mozilla.com/?url=
+    browser.safebrowsing.provider.google.reportPhishMistakeURL = https://%LOCALE%.phish-error.mozilla.com/?url=
+    browser.safebrowsing.provider.google4.reportMalwareMistakeURL = https://%LOCALE%.malware-error.mozilla.com/?url=
+    browser.safebrowsing.provider.google4.reportPhishMistakeURL = https://%LOCALE%.phish-error.mozilla.com/?url=
+    browser.safebrowsing.provider.google5.reportMalwareMistakeURL = https://%LOCALE%.malware-error.mozilla.com/?url=
+    browser.safebrowsing.provider.google5.reportPhishMistakeURL = https://%LOCALE%.phish-error.mozilla.com/?url=
+    browser.safebrowsing.provider.mozilla.gethashURL = https://shavar.services.mozilla.com/gethash?client=SAFEBROWSING_ID&appver=%MAJOR_VERSION%&pver=2.2
+    browser.safebrowsing.reportPhishURL = https://%LOCALE%.phish-report.mozilla.com/?url=
+    browser.search.searchEnginesURL = https://addons.mozilla.org/%LOCALE%/firefox/search-engines/
+    browser.smartwindow.firstrun.explainerURL = https://www.firefox.com/en-US/smart-window/?v=product
+    browser.smartwindow.worldcup.endpointURL = https://merino.services.mozilla.com
+    browser.urlbar.merino.ohttpConfigURL = https://ohttp-gateway-merino.services.mozilla.com/ohttp-configs
+    browser.urlbar.merino.weather.hourlyEndpointURL = https://merino.services.mozilla.com/api/v1/weather/hourly-forecasts
+    browser.urlbar.merino.weather.reportEndpointURL = https://merino.services.mozilla.com/api/v1/suggest
+    captivedetect.canonicalContent = <meta http-equiv="refresh" content="0;url=https://support.mozilla.org/kb/captive-portal"/>
+    captivedetect.canonicalURL = http://detectportal.firefox.com/canonical.html
+    devtools.performance.recording.ui-base-url = https://profiler.firefox.com
+    devtools.remote.adb.extensionURL = https://ftp.mozilla.org/pub/labs/devtools/adb-extension/#OS#/adb-extension-latest-#OS#.xpi
+    extensions.abuseReport.amoFormURL = https://addons.mozilla.org/%LOCALE%/firefox/feedback/addon/%addonID%/
+    extensions.addonAbuseReport.url = https://services.addons.mozilla.org/api/v5/abuse/report/addon/
+    extensions.blocklist.addonItemURL = https://addons.mozilla.org/%LOCALE%/firefox/blocked-addon/%addonID%/%addonVersion%/
+    extensions.blocklist.detailsURL = https://blocked.cdn.mozilla.net/
+    extensions.blocklist.itemURL = https://blocked.cdn.mozilla.net/%blockID%.html
+    extensions.getAddons.browserMappings.url = https://services.addons.mozilla.org/api/v5/addons/browser-mappings/?browser=%BROWSER%
+    extensions.getAddons.discovery.api_url = https://services.addons.mozilla.org/api/v4/discovery/?lang=%LOCALE%&edition=%DISTRIBUTION%
+    extensions.getAddons.get.url = https://services.addons.mozilla.org/api/v4/addons/search/?guid=%IDS%&lang=%LOCALE%
+    extensions.getAddons.langpacks.url = https://services.addons.mozilla.org/api/v4/addons/language-tools/?app=firefox&type=language&appversion=%VERSIO
+    extensions.getAddons.link.url = https://addons.mozilla.org/%LOCALE%/firefox/
+    extensions.getAddons.search.browseURL = https://addons.mozilla.org/%LOCALE%/firefox/search?q=%TERMS%&platform=%OS%&appver=%VERSION%
+    extensions.recommendations.privacyPolicyUrl = https://www.mozilla.org/privacy/firefox/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_content=pri
+    extensions.recommendations.themeRecommendationUrl = https://color.firefox.com/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_content=theme-footer-link
+    extensions.systemAddon.update.url = https://aus5.mozilla.org/update/3/SystemAddons/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERS
+    extensions.update.background.url = https://versioncheck-bg.addons.mozilla.org/update/VersionCheck.php?reqVersion=%REQ_VERSION%&id=%ITEM_ID%&versi
+    extensions.update.url = https://versioncheck.addons.mozilla.org/update/VersionCheck.php?reqVersion=%REQ_VERSION%&id=%ITEM_ID%&version=
+    identity.fxaccounts.auth.uri = https://api.accounts.firefox.com/v1
+    identity.fxaccounts.remote.oauth.uri = https://oauth.accounts.firefox.com/v1
+    identity.fxaccounts.remote.profile.uri = https://profile.accounts.firefox.com/v1
+    identity.fxaccounts.remote.root = https://accounts.firefox.com/
+    identity.mobilepromo.android = https://www.mozilla.org/firefox/android/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_campaign=
+    identity.mobilepromo.ios = https://www.mozilla.org/firefox/ios/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_campaign=
+    identity.sendtab.deviceissues.url = https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/send-tab#w_i-dont-see-my-device-listed
+    identity.sendtabpromo.url = https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/send-tab
+    identity.sync.tokenserver.uri = https://token.services.mozilla.com/1.0/sync/1.5
+    lightweightThemes.getMoreURL = https://addons.mozilla.org/%LOCALE%/firefox/themes
+    media.gmp-manager.url = https://aus5.mozilla.org/update/3/GMP/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/%DIS
+    network.connectivity-service.IPv4.url = http://detectportal.firefox.com/success.txt?ipv4
+    network.connectivity-service.IPv6.url = http://detectportal.firefox.com/success.txt?ipv6
+    network.trr_ui.skip_reason_learn_more_url = https://firefox-source-docs.mozilla.org/networking/dns/trr-skip-reasons.html#
+    pdfjs.altTextLearnMoreUrl = https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/pdf-alt-text
+    pdfjs.commentLearnMoreUrl = https://support.mozilla.org/%LOCALE%/kb/view-pdf-files-firefox-or-choose-another-viewer#w_add-a-comment-to-a-p
+    security.certerrors.mitm.priming.endpoint = https://mitmdetection.services.mozilla.com/
+    signon.firefoxRelay.base_url = https://relay.firefox.com/api/v1/
+    signon.firefoxRelay.learn_more_url = https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/firefox-relay-integration
+    signon.firefoxRelay.manage_url = https://relay.firefox.com/accounts/profile/?utm_medium=firefox-desktop&utm_source=modal&utm_campaign=limit&utm
+    signon.firefoxRelay.privacy_policy_url = https://www.mozilla.org/%LOCALE%/privacy/subscription-services/
+    signon.firefoxRelay.terms_of_service_url = https://www.mozilla.org/%LOCALE%/about/legal/terms/subscription-services/
+    signon.management.page.breachAlertUrl = https://monitor.firefox.com/breach-details/
+    toolkit.coverage.endpoint.base = https://coverage.mozilla.org
+    toolkit.datacollection.infoURL = https://www.mozilla.org/legal/privacy/firefox.html1798696330004	Marionette	INFO	Stopped listening on port 2829
+console.error: (new TypeError("can't access property \"store\", lazy.AboutNewTab.activityStream is null", "resource:///modules/AboutHomeStartupCache.sys.mjs", 406))
+console.error: "Error in processing browser-idle-startup for QuickSuggest.init"
+console.error: (new Error("SharedDataMap: in shutdown", "resource://nimbus/lib/SharedDataMap.sys.mjs", 247))
+JavaScript error: resource://nimbus/lib/SharedDataMap.sys.mjs, line 247: Error: SharedDataMap: in shutdown
+Exiting due to channel error.
+Exiting due to channel error.
+Exiting due to channel error.
+Exiting due to channel error.
+Exiting due to channel error.
+Exiting due to channel error.
+Exiting due to channel error.
+
+    toolkit.telemetry.dap.helper.url = https://dap.services.mozilla.com
+    webextensions.storage.sync.serverURL = https://webextensions.settings.services.mozilla.com/v1
+
+0 places a person would see it:
+
+all ours
