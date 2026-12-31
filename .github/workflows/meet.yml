@@ -1,0 +1,21 @@
+name: Two computers in one room
+# A released Thistle on a Mac and on a Windows PC, on separate networks, meet in the Patch
+on:
+  workflow_dispatch: { inputs: { version: { description: A released version, required: true } } }
+permissions: { contents: read }
+jobs:
+  meet:
+    name: '${{ matrix.me }}'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults: { run: { shell: bash } }
+    strategy: { fail-fast: false, matrix: { include: [{ me: mac, them: windows, os: macos-latest, file: '-macos-arm64.dmg' }, { me: windows, them: mac, os: windows-latest, file: '-windows-x64.zip' }] } }
+    env: { PYTHONUTF8: '1', GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          mkdir try got; gh release download "v${{ inputs.version }}" -p "thistle-${{ inputs.version }}${{ matrix.file }}" -D got
+          if [ ${{ matrix.me }} = mac ]; then hdiutil attach got/*.dmg -nobrowse -mountpoint dmg; cp -R dmg/*.app try/; exe="$(ls -d try/*.app)/Contents/MacOS/thistle"; else python -m zipfile -e got/*.zip try; exe=try/thistle/thistle.exe; fi
+          python -u tests/meet.py "$exe" "#meet${{ github.run_id }}" ${{ matrix.me }} ${{ matrix.them }}
