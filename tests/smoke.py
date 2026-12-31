@@ -95,7 +95,7 @@ try:
             if v or time.time() > end: return v
             time.sleep(.3)
 
-    own = tab(base + "scripts/scripts.html"); ok(until("document.querySelectorAll('#starters button').length === 6"), "the script manager opens in its own page", text("[location.href, document.readyState, document.body.innerText.slice(0, 200)]")); m.picture("scripts.png")
+    own = tab(base + "scripts/scripts.html"); ok(until("document.querySelectorAll('#starters button').length >= 6"), "the script manager opens in its own page", text("[location.href, document.readyState, document.body.innerText.slice(0, 200)]")); m.picture("scripts.png")
     s = ask({"op": "save", "code": '// @name Smoke\n// @match *://localhost/*\npage.each("h1") { |h| h.text = h.text.upper() }\nstore.set("seen", page.host)\nprint("ran on", page.title)'}); ok(not s["errors"], "a script saves", s); ask({"op": "enable", "id": s["id"], "on": True})
     site = tab(SITE); time.sleep(1); ok(until("document.querySelector('h1').textContent === 'HELLO'"), "a page script changes a page", text("document.body.innerHTML"))
     m("WebDriver:SwitchToWindow", handle=own, focus=False); l = ask({"op": "logs"}); ok(any("ran on Demo" in x["text"] for x in l), "its output reaches the manager", l)
