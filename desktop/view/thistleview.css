@@ -1,0 +1,38 @@
+/* Thistle View, in E_DX Rose. (MIT) */
+:root { color-scheme: light dark; --page: light-dark(#fbf5f6, #160c12); --card: light-dark(#ffffff, #24131b); --line: light-dark(#e4ccd1, #43242f); --text: light-dark(#24131b, #f1dfe3); --dim: light-dark(#6e4a55, #c9a6ae); --rose: light-dark(#a8475a, #e7a3ad); }
+@media not (prefers-color-scheme: dark) { :root { --page: #fbf5f6; --card: #fff; --line: #e4ccd1; --text: #24131b; --dim: #6e4a55; --rose: #a8475a; } }
+@media (prefers-color-scheme: dark) { :root { --page: #160c12; --card: #24131b; --line: #43242f; --text: #f1dfe3; --dim: #c9a6ae; --rose: #e7a3ad; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 20px clamp(16px, 4vw, 48px) 14px; background: var(--page); }
+h1 { margin: 0; font-size: 1.7rem; }
+h2 { margin: 26px 0 12px; font-size: 1.05rem; }
+main { padding: 0 clamp(16px, 4vw, 48px) 60px; }
+#open h2 { margin-top: 6px; }
+input, button { font: inherit; color: inherit; }
+#find { width: min(100%, 320px); padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 16px; }
+.tab { position: relative; min-width: 0; }
+.go, .new { display: grid; width: 100%; height: 100%; padding: 0; overflow: hidden; text-align: start; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; }
+.go:hover, .new:hover { border-color: var(--rose); }
+.here .go { border-color: var(--rose); box-shadow: 0 0 0 1px var(--rose); }
+:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+.shot { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; background: var(--page); border-bottom: 1px solid var(--line); overflow: hidden; }
+.shot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shot img { width: 40px; height: 40px; }
+.name { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 2px 9px; align-items: center; padding: 9px 38px 10px 11px; }
+.name img { width: 16px; height: 16px; }
+.name b, .name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name b { font-weight: 600; }
+.name small { grid-column: 2; color: var(--dim); }
+.shut { position: absolute; right: 6px; bottom: 14px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; font-size: 18px; line-height: 1; cursor: pointer; }
+.shut:hover { background: var(--line); }
+.new { place-items: center; align-content: center; min-height: 150px; border-style: dashed; color: var(--dim); }
+#closed { margin: 0 0 14px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+#closed button { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 6px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: start; cursor: pointer; }
+#closed button:hover { background: var(--card); }
+#closed img { width: 16px; height: 16px; }
+#closed span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#closed small, #none { color: var(--dim); }
+#history { padding: 7px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); cursor: pointer; }

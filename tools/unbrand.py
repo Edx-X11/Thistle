@@ -137,13 +137,15 @@ def run(T):
             if f.name == "AboutRedirector.cpp": new = new.replace('{"firefoxview', '{"thistleview')
             if f.name == "components.conf": new = new.replace("'firefoxview", "'thistleview")
             if new != old: f.write_text(new, encoding="utf-8", newline="\n"); n_view += 1
+    # ...and shows the tabs as pictures: desktop/view
+    for f in (HERE / "desktop/view").iterdir(): shutil.copy(f, FX / "browser/components/firefoxview" / f.name)
+    swap("browser/components/firefoxview/jar.mn", ("    content/browser/firefoxview/firefoxview.html\n", "    content/browser/firefoxview/firefoxview.html\n    content/browser/firefoxview/thistleview.css\n    content/browser/firefoxview/thistleview.html\n    content/browser/firefoxview/thistleview.js\n"))
+    swap("browser/components/about/AboutRedirector.cpp", ('{"thistleview", "chrome://browser/content/firefoxview/firefoxview.html"', '{"thistleview", "chrome://browser/content/firefoxview/thistleview.html"'))
     if n_view < 10: raise SystemExit(f"Thistle View: only {n_view} files name its address")
     # ---- settings: no accounts, and no "managed by your organization" for the two extensions Thistle brings
     own = 'if (\n    Services.policies.status == Services.policies.ACTIVE &&\n    Object.keys(Services.policies.getActivePolicies() ?? {}).some(p => p != "ExtensionSettings")\n  ) {'
     swap("browser/components/preferences/preferences.js", ("function maybeDisplayPoliciesNotice() {\n  if (Services.policies.status == Services.policies.ACTIVE) {", "function maybeDisplayPoliciesNotice() {\n  " + own))
     if T.LEGACY:
-        # Firefox View's top half is about tabs on other signed-in devices
-        f = FX / "browser/components/firefoxview/firefoxview.css"; f.write_text(f.read_text(encoding="utf-8") + "\n#tab-pickup-container { display: none; }\n", encoding="utf-8")
         swap("browser/base/content/utilityOverlay.js", ('  document.getElementById("feedbackPage").disabled =', '  document.getElementById("helpSwitchDevice").hidden = true;\n  document.getElementById("feedbackPage").disabled ='))
     else:
         swap("browser/components/preferences/preferences.js", ('      "accountDisabled",\n      "account",\n      "sync",\n', ""), ('l10nId: "account-sync-section",\n    iconSrc: "chrome://browser/skin/fxa/avatar-empty.svg"', 'l10nId: "account-sync-section",\n    iconSrc: "chrome://browser/skin/preferences/category-general.svg"'), ('categorySync.iconSrc = "chrome://browser/skin/fxa/avatar-empty.svg"', 'categorySync.iconSrc = "chrome://browser/skin/preferences/category-general.svg"'))

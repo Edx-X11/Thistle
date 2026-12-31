@@ -40,6 +40,19 @@
             "type": "boolean"
           }
         ]
+      },
+      {
+        "name": "tabs",
+        "type": "function",
+        "async": true,
+        "description": "Where tabs are: side or top. Give one to move them.",
+        "parameters": [
+          {
+            "name": "where",
+            "type": "string",
+            "optional": true
+          }
+        ]
       }
     ]
   }

@@ -13,6 +13,8 @@ this.thistleHome = class extends ExtensionAPI {
       // Firefox warns about hidden tabs and offers to disable what hides them. Here that is the browser's own workspaces.
       async calm() { const { ExtensionSettingsStore: S } = ChromeUtils.importESModule('resource://gre/modules/ExtensionSettingsStore.sys.mjs'), id = context.extension.id, type = 'tabHideNotification'; await S.initialize(); if (!(S.getSetting(type, id) || {}).value) await S.addSetting(id, type, id, true, () => false); },
       async bring() { const M = load('MigrationUtils', ['resource:///modules/MigrationUtils.sys.mjs', 'moz-src:///browser/components/migration/MigrationUtils.sys.mjs']); M.showMigrationWizard(context.xulBrowser.ownerGlobal, { entrypoint: M.MIGRATION_ENTRYPOINTS.NEWTAB }); },
+      // tabs down the side or across the top. null: this browser has only the top
+      async tabs(where) { const k = 'sidebar.verticalTabs'; if (Services.prefs.getPrefType(k) !== Services.prefs.PREF_BOOL || parseInt(Services.appinfo.version) < 136) return null; if (where === 'side') Services.prefs.setBoolPref('sidebar.revamp', true); if (where === 'side' || where === 'top') Services.prefs.setBoolPref(k, where === 'side'); return Services.prefs.getBoolPref(k) ? 'side' : 'top'; },
       async main(ask) { const S = load('ShellService', ['moz-src:///browser/components/shell/ShellService.sys.mjs', 'resource:///modules/ShellService.sys.mjs']); if (ask) { try { await S.setDefaultBrowser(false, false); } catch (e) { Cu.reportError(e); } } try { return !!S.isDefaultBrowser(false, false); } catch (e) { return false; } },
     } };
   }
