@@ -1,0 +1,20 @@
+name: Ours
+on: { push: { branches: [film], paths: ['ours/**'] } }
+permissions: { contents: write, actions: read }
+concurrency: { group: "ours-${{ github.sha }}" }
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { system: [linux, legacy-linux-x86] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "RUN=$(cat ours/run)" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with: { pattern: '{built,thistle}-${{ matrix.system }}', merge-multiple: true, path: out0, run-id: '${{ env.RUN }}', github-token: '${{ github.token }}' }
+      - run: |
+          sudo dpkg --add-architecture i386; sudo apt-get update -q >/dev/null; A=$([ ${{ matrix.system }} = linux ] || echo :i386)
+          sudo apt-get install -qy libgtk-3-0t64$A libdbus-glib-1-2$A libasound2t64$A libxt6t64$A libx11-xcb1$A libxtst6$A libpci3$A libstdc++6$A fonts-inter fonts-dejavu >/dev/null
+          mkdir try; tar xf out0/*.tar.* -C try; [ "$(cat ours/refresh 2>/dev/null)" != yes ] || python3 tests/refresh.py try/thistle ${{ matrix.system != 'linux' && '--legacy' || '' }}
+          python3 tests/ours.py "$PWD/try/thistle/thistle" shots 2>&1 | tee log.txt || true
+          mkdir pub && mv shots log.txt pub/ && cd pub && git init -q -b ours-${{ matrix.system }} && git config user.name film && git config user.email film@users.noreply.github.com && git add -A && git commit -qm Look && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ours-${{ matrix.system }}
