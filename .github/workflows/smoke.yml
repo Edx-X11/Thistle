@@ -61,6 +61,13 @@ jobs:
           ls -la "$exe"; echo "EXE=$exe" >> "$GITHUB_ENV"
       - run: python tests/smoke.py "$EXE" shots
         timeout-minutes: 15
+      - if: contains(matrix.system, 'linux')
+        name: Every page and menu is Thistle's own
+        run: sudo apt-get install -qy fonts-inter >/dev/null || true; python3 tests/ours.py "$EXE" pages
+        timeout-minutes: 15
+      - uses: actions/upload-artifact@v4
+        if: always() && contains(matrix.system, 'linux')
+        with: { name: 'pages-${{ matrix.system }}', path: pages, overwrite: true }
       - if: contains(matrix.system, 'windows')
         name: Install and uninstall
         shell: pwsh

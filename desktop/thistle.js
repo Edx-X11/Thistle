@@ -103,3 +103,7 @@ pref("browser.geolocation.warning.infoURL", "https://edx-x11.github.io/Thistle/h
 pref("browser.xr.warning.infoURL", "https://edx-x11.github.io/Thistle/help.html?topic=permission");
 pref("browser.lna.warning.infoURL", "https://edx-x11.github.io/Thistle/help.html?topic=permission");
 pref("browser.search.searchEngineRemoval", "https://edx-x11.github.io/Thistle/help.html");
+
+// Websites hear "Firefox/153.0 Thistle/...". Without the first word many think we're too old or unknown, and the add-on
+// shop shows "Download Firefox" where the install button should be. Only websites see it
+pref("general.useragent.compatMode.firefox", true);
