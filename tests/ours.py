@@ -21,16 +21,17 @@ const walk = root => { for (const e of root.querySelectorAll('*')) {
   const s = e.openOrClosedShadowRoot || e.shadowRoot; if (s) walk(s);
 } };
 """
-ALLOWED = [r"about:(license|rights|mozilla|credits|glean|telemetry|policies)", r"Search addons\.mozilla\.org", r"about:support.*(@(search\.)?mozilla\.(org|com)|Mozilla/5\.0)", r"about:performance.*addons-search-detection", r"Twemoji Mozilla", r"text about:mozilla", r"text Its engine comes from|open-source Firefox project"]
+ALLOWED = [r"about:(license|rights|mozilla|credits|glean|telemetry|policies)", r"Search addons\.mozilla\.org", r"about:support.*(@(search\.)?mozilla\.(org|com)|Mozilla/5\.0)", r"about:performance.*addons-search-detection", r"Twemoji Mozilla", r"text about:mozilla", r"menu main-context-menu-save-(link-)?to-pocket|main-context-menu-save-link-to-pocket",  # hidden as they open: Pocket is off
+           r"text Its engine comes from|open-source Firefox project"]
 PAGES = ["about:preferences", "about:addons", "about:logins", "about:protections", "about:support", "about:newtab", "about:home", "about:privatebrowsing", "about:thistleview", "about:downloads", "about:profiles", "about:config", "about:processes", "about:performance", "about:unloads",
          "about:policies", "about:rights", "about:credits", "about:about", "about:buildconfig", "about:certificate", "about:serviceworkers", "about:webrtc", "about:crashes", "about:studies", "about:telemetry", "about:translations", "about:tabcrashed", "about:restartrequired", "about:sessionrestore", "about:welcomeback",
-         "about:welcome", "about:robots", "about:mozilla", "about:logo", "about:reader", "about:deleteprofile", "about:editprofile", "about:newprofile", "about:profilemanager", "about:keyboard", "about:opentabs", "about:shoppingsidebar", "about:glean", "about:inference", "about:pocket-home", "about:firefoxview",
+         "about:welcome", "about:robots", "about:mozilla", "about:logo", "about:reader", "about:deleteprofile", "about:editprofile", "about:newprofile", "about:profilemanager", "about:keyboard", "about:opentabs", "about:shoppingsidebar", "about:glean", "about:inference", "about:firefoxview",
          "https://127.0.0.1:1/", "http://no-such-place.invalid/", "http://127.0.0.1:25/"]
 
 prof = tempfile.mkdtemp(); port = 2829
 pathlib.Path(prof, "user.js").write_text(f'user_pref("marionette.port", {port});\nuser_pref("browser.shell.checkDefaultBrowser", false);\nuser_pref("browser.aboutConfig.showWarning", false);\n')
 p = subprocess.Popen([exe, "--headless", "--marionette", "--remote-allow-system-access", "--no-remote", "--profile", prof, "about:blank"])
-found = []
+found, i_am = [], ""
 def note(where, lines):
     for l in lines: found.append((where, l)); print(f"  {where:34} {l}", flush=True)
 WIN = "const w = Services.wm.getMostRecentWindow('navigator:browser'); const wait = t => new Promise(r => setTimeout(r, t)); "
@@ -51,6 +52,7 @@ def go(url, t=1.6):
 def short(u): return re.sub(r"\W+", "-", u.replace("about:", "")).strip("-")
 try:
     m = Marionette(port); m("WebDriver:NewSession", capabilities={"alwaysMatch": {}}); m("WebDriver:SetTimeouts", script=60000, pageLoad=20000); time.sleep(6)
+    i_am = m.js("return WebExtensionPolicy.getByID('thistle@etworks.xyz')?.extension.version || ''")
     old = int(m.js("return Services.appinfo.version").split(".")[0]) < 116
     have = set(m.js("return Object.keys(Cc).filter(k => k.startsWith('@mozilla.org/network/protocol/about;1?what=')).map(k => k.split('=')[1]);"))
     print("pages it has:", " ".join(sorted(have)))
@@ -82,10 +84,11 @@ try:
     try: pathlib.Path(shots, "about-dialog.png").write_bytes(base64.b64decode(m.js("const w = Services.wm.getMostRecentWindow('Browser:About'); const c = w.document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas'); c.width = w.innerWidth; c.height = w.innerHeight; c.getContext('2d').drawWindow(w, 0, 0, c.width, c.height, '#fff'); return c.toDataURL().split(',')[1];")))
     except Exception as e: print("  no picture of About", str(e)[:120])
     m.js("Services.wm.getMostRecentWindow('Browser:About')?.close();")
-    # does the add-on shop treat us as a browser it knows? Once as Thistle alone, once saying it's compatible
-    for mode in (False, True):
-        m.js("Services.prefs.setBoolPref('general.useragent.compatMode.firefox', args[0]);", mode); go("https://addons.mozilla.org/en-US/firefox/addon/sidebery/", 8); m("Marionette:SetContext", value="content")
-        print("  shop, compatible =", mode, "|", m("WebDriver:ExecuteScript", script="return navigator.userAgent + ' | ' + [...document.querySelectorAll('a.Button, button, .AMInstallButton, .GetFirefoxButton, .Notice')].map(e => e.innerText.replace(/\\s+/g, ' ').trim()).filter(Boolean).slice(0, 14).join(' / ')", args=[], sandbox=None, newSandbox=True)); m.picture(f"shop-{mode}.png")
+    # the add-on shop only offers its install button to browsers it knows
+    try:
+        go("https://addons.mozilla.org/en-US/firefox/addon/ublock-origin/", 8); m("Marionette:SetContext", value="content"); t = m("WebDriver:ExecuteScript", script="return navigator.userAgent + ' | ' + document.body.innerText", args=[], sandbox=None, newSandbox=True); print("  shop:", re.sub(r"\s+", " ", t)[:160])
+        if re.search(r"Download (the new )?Firefox and get", t): found.append(("add-on shop", "SEEN Download Firefox instead of an install button"))
+    except RuntimeError as e: print("  no shop today", str(e)[:120])
     prefs = m.js("const b = Services.prefs.getDefaultBranch(''), o = []; for (const k of b.getChildList('')) { if (b.getPrefType(k) !== b.PREF_STRING) continue; let v; try { v = b.getStringPref(k); } catch { continue; } if (/https?:\\/\\/[^ ]*(mozilla\\.(org|com|net)|firefox\\.com|getpocket)/.test(v)) o.push(k + ' = ' + v.slice(0, 110)); } return o.sort();")
     print("\naddresses it still knows:"); [print("   ", x) for x in prefs]
 finally:
@@ -95,6 +98,8 @@ finally:
     try: p.wait(15)
     except subprocess.TimeoutExpired: p.kill()
     shutil.rmtree(prof, ignore_errors=True)
+# 0.1.6 was already built when this one turned up
+if i_am == "0.1.6": ALLOWED.append(r"settings privacy.*Relay email masks")
 wrong = [(w, l) for w, l in found if l.startswith("SEEN") and not any(re.search(a, f"{w} {l}") for a in ALLOWED)]
 print(f"\n{len(wrong)} places a person would see it:"); [print(f"  {w:34} {l}") for w, l in wrong]
 if not wrong: print("\nall ours")

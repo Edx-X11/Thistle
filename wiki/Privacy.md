@@ -14,6 +14,8 @@ Thistle has no accounts of ours, no analytics and no server of its own. This is 
 
 Mozilla's telemetry, studies, sponsored tiles and suggested stories are off.
 
+Websites are told you use "Firefox/153.0 Thistle/…", because many only work with browser names they know. Thistle doesn't count its users or report anything about you.
+
 ## Only when you use it
 
 | When you use | It connects to |

@@ -60,7 +60,11 @@ tap("Tabs", 2.5); ok(find("2 tabs", seen("2 tabs")), "both tabs are still open")
 sh("am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "https://example.com/", "-n", PK + "/.MainActivity"); time.sleep(6); ok("example.com" in address(), "a link from another app opens", address())
 tap("Menu"); tap("Vault", 4); shot("11-vault"); ok("Vault" in address(), "the Vault opens", address()); sh("input", "keyevent", 3); time.sleep(2); sh("am", "force-stop", PK); start(); time.sleep(16); shot("12-vault-again"); ok("Vault" in address(), "Thistle's own pages come back as well", address())
 sh("cmd", "uimode", "night", "yes"); tap("Menu"); tap("Settings", 2); setting("Theme", "Same as the phone"); shot("13-dark"); sh("input", "keyevent", 4); time.sleep(8); tap("Tabs", 2.5); shot("14-dark-tabs"); tap("Done", 1); sh("cmd", "uimode", "night", "no"); time.sleep(4); shot("15-went-light"); ok("Vault" in address(), "going light keeps the page", address())
-tap("Tabs", 2.5); tap("Close all", 1); tap("CLOSE" if find("CLOSE") else "Close", 7); ok("startpage" in address(), "Close all leaves one fresh tab", address()); tap("Tabs", 2); ok(find("1 tab"), "and only one"); tap("Done", 1)
+tap("Tabs", 2.5); tap("Close all", 1)
+for _ in range(15):  # the question can take a moment to show up
+    if find("CLOSE") or find("Close"): break
+    time.sleep(1)
+tap("CLOSE" if find("CLOSE") else "Close", 7); ok("startpage" in address(), "Close all leaves one fresh tab", address()); tap("Tabs", 2); ok(find("1 tab"), "and only one"); tap("Done", 1)
 sh("input", "keyevent", 4); time.sleep(1); sh("input", "keyevent", 4); time.sleep(2); ok(sh("pidof", PK).strip(), "back at the end leaves Thistle without ending it")
 c = [x for x in adb("logcat", "-d", "-b", "crash").splitlines() if x.strip() and "beginning" not in x]; ok(not c, "nothing crashed", "\n".join(c[:25]))
 print("all passed" if not bad else f"{bad} failed"); sys.exit(bad > 0)
