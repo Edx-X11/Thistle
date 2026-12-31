@@ -77,3 +77,29 @@ pref("signon.rememberSignons", false); // the Vault keeps logins
 // Location comes from the device; beaconDB (community run, no key) helps where the device can't say
 pref("geo.provider.use_geoclue", true);
 pref("geo.provider.network.url", "https://api.beacondb.net/v1/geolocate");
+
+// Nobody else steers Thistle or hears from it: remote experiments, pages that drive the browser, search suggestions
+// through Mozilla, sponsored tiles, crash reports, and asking Mozilla which country you're in
+pref("app.normandy.api_url", "");
+pref("app.normandy.shieldLearnMoreUrl", "");
+pref("browser.uitour.enabled", false);
+pref("browser.uitour.url", "");
+pref("browser.urlbar.merino.endpointURL", "");
+pref("browser.topsites.contile.enabled", false);
+pref("browser.topsites.contile.endpoint", "");
+pref("browser.newtabpage.activity-stream.unifiedAds.endpoint", "");
+pref("browser.partnerlink.attributionURL", "");
+pref("browser.region.network.url", "");
+pref("browser.region.update.enabled", false);
+pref("breakpad.reportURL", "");
+pref("browser.contentblocking.report.monitor.url", "");
+pref("browser.contentblocking.report.monitor.sign_in_url", "");
+pref("browser.contentblocking.report.manage_devices.url", "");
+pref("browser.contentblocking.report.vpn.url", "");
+pref("browser.contentblocking.report.vpn-promo.url", "");
+pref("browser.contentblocking.report.lockwise.how_it_works.url", "https://edx-x11.github.io/Thistle/help.html?topic=passwords");
+pref("browser.contentblocking.report.monitor.how_it_works.url", "https://edx-x11.github.io/Thistle/help.html?topic=passwords");
+pref("browser.geolocation.warning.infoURL", "https://edx-x11.github.io/Thistle/help.html?topic=location");
+pref("browser.xr.warning.infoURL", "https://edx-x11.github.io/Thistle/help.html?topic=permission");
+pref("browser.lna.warning.infoURL", "https://edx-x11.github.io/Thistle/help.html?topic=permission");
+pref("browser.search.searchEngineRemoval", "https://edx-x11.github.io/Thistle/help.html");
