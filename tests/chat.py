@@ -26,8 +26,12 @@ def said(what, secs=60):
 def box(i):
     """The phone page's text boxes, from the top."""
     l = [n for n in nodes() if n[2].endswith("EditText") and n[5] != PK + ":id/address" and n[3]]; return l[i] if len(l) > abs(i) - (i < 0) else None
-def fill(n, text):
-    sh("input", "tap", (n[3][0] + n[3][2]) // 2, (n[3][1] + n[3][3]) // 2); time.sleep(1.5); sh("input", "keyevent", 123); sh("input", "keyevent", *[67] * 34); sh("input", "text", text.replace(" ", "%s")); time.sleep(1)
+steps = 0
+def fill(i, text):
+    """Taps a box in the page and types in it. The page moves when the keyboard opens, so it looks again before a second tap."""
+    global steps; steps += 1
+    n = box(i); sh("input", "tap", n[3][2] - 40, (n[3][1] + n[3][3]) // 2); time.sleep(3); shot(f"type-{steps}a"); print("     keyboard:", re.findall(r"mInputShown=\w+|mServedView=\S+|inputType=\S+", sh("dumpsys", "input_method"))[:4])
+    sh("input", "keyevent", 123); [sh("input", "keyevent", *[67] * 8) for _ in range(3)]; time.sleep(.5); sh("input", "text", text.replace(" ", "%s")); time.sleep(2); shot(f"type-{steps}b"); n = box(i); print("     box says:", n and n[:3])
 try:
     print("room", room, "| direct connections", "blocked" if far else "allowed"); print(adb("install", "-r", "-g", apk, secs=240)); start(); time.sleep(20)
     m = Marionette(port); m("WebDriver:NewSession", capabilities={"alwaysMatch": {}}); m("WebDriver:SetTimeouts", script=60000); time.sleep(5)
@@ -42,14 +46,14 @@ try:
     log = "document.getElementById('log').innerText"; state = lambda: page("return document.getElementById('state').textContent")
     page(f"document.getElementById('nick').value = 'mac'; document.getElementById('room').value = '{room}'; document.querySelector('#join button.main').click();"); ok(desk("!document.getElementById('chat').hidden", 25), "the desktop goes in", page("return [location.href, document.getElementById('err').textContent, document.getElementById('welcome').hidden, document.getElementById('join').hidden, document.getElementById('nick').value, document.getElementById('nick').validationMessage, document.getElementById('room').validationMessage, typeof RTCPeerConnection, typeof cur]"))
     go("example.com"); tap("Menu"); tap("Patch chat", 5); shot("chat-1"); n = box(0); ok(n, "the phone shows the way in", [x[0] or x[1] for x in nodes()][:30])
-    fill(box(0), "phone"); sh("input", "keyevent", 111); time.sleep(1); fill(box(1), room); shot("chat-2"); sh("input", "keyevent", 66); time.sleep(3); t0 = time.time(); shot("chat-3"); print("     phone shows:", [x[0] or x[1] for x in nodes() if x[0] or x[1]][:40])
+    fill(0, "phone"); fill(1, room); shot("chat-2"); sh("input", "keyevent", 66); time.sleep(3); t0 = time.time(); shot("chat-3"); print("     phone shows:", [x[0] or x[1] for x in nodes() if x[0] or x[1]][:40])
     ok(desk(log + ".includes('phone joined')"), "the desktop sees the phone join", page("return " + log)); ok(said("mac joined"), "the phone sees the desktop"); print(f"     met within {time.time() - t0:.0f} s; desktop says: {state()}")
     say = lambda t: page(f"document.getElementById('text').value = {t!r}; document.querySelector('#send button.main').click();")
     say("hello from the mac"); ok(said("hello from the mac", 30), "a message reaches the phone"); shot("chat-4")
-    fill(box(-1), "hello from the phone"); sh("input", "keyevent", 66); ok(desk(log + ".includes('hello from the phone')", 30), "and one comes back", page("return " + log)); shot("chat-5")
+    fill(-1, "hello from the phone"); sh("input", "keyevent", 66); ok(desk(log + ".includes('hello from the phone')", 30), "and one comes back", page("return " + log)); shot("chat-5")
     time.sleep(15); print("     desktop says:", state()); ok(page("return " + log + ".split('hello from the phone').length") == 2, "once")
     sh("input", "keyevent", 3); time.sleep(45); start(); time.sleep(6); say("are you back"); ok(said("are you back", 40), "it carries on after the phone was put away for a while"); shot("chat-6")
-    fill(box(-1), "back again"); sh("input", "keyevent", 66); ok(desk(log + ".includes('back again')", 40), "both ways", page("return " + log)); print("     desktop says:", state()); print("     desktop log:", page("return " + log).replace("\n", " / ")[-700:])
+    fill(-1, "back again"); sh("input", "keyevent", 66); ok(desk(log + ".includes('back again')", 40), "both ways", page("return " + log)); print("     desktop says:", state()); print("     desktop log:", page("return " + log).replace("\n", " / ")[-700:])
 except Exception as e: ok(False, "it got to the end", repr(e)[:400]); shot("chat-stuck"); print([x[0] or x[1] for x in nodes()][:40])
 finally:
     try: m("Marionette:SetContext", value="chrome"); m("Marionette:Quit", flags=["eForceQuit"])
