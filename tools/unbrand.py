@@ -34,7 +34,53 @@ def words(text, kind):
     return "\n".join(out)
 
 
+def system(T):
+    """What Windows calls it: file types, registered programs, the properties of the .exe. The installer and the program
+    must agree on these names, or Thistle can't become the default browser."""
+    FX, swap, ini = T.FX, T.swap, "browser/installer/windows/nsis/"
+    files = [*(FX / ini).glob("*.ns*"), FX / "toolkit/mozapps/installer/windows/nsis/common.nsh", *(FX / "browser/components/shell").glob("*"), *(FX / "toolkit/mozapps/defaultagent").glob("*"), FX / "browser/components/installerprefs/InstallerPrefs.sys.mjs",
+             FX / "browser/components/BrowserGlue.sys.mjs", FX / "browser/components/protocolhandler/WebProtocolHandlerRegistrar.sys.mjs"]
+    n = 0
+    for f in files:
+        if f.suffix not in (".nsi", ".nsh", ".cpp", ".h", ".mjs", ".js") or not f.exists() or f.name.startswith("test"): continue
+        old = f.read_text(encoding="utf-8", errors="surrogateescape")
+        new = re.sub(r"Firefox(?=(?:HTML|PDF|URL)\b)", "Thistle", old); new = re.sub(r"(Software\\{1,2}Mozilla\\{1,2}|(?<=[\"0])\\?Mozilla\\)Firefox(?=[\\\"\s])", r"\1Thistle", new, flags=re.I)
+        if new != old: f.write_text(new, encoding="utf-8", errors="surrogateescape", newline="\n"); n += 1
+    if n < 7: raise SystemExit(f"only {n} Windows files changed: Firefox has moved them")
+    swap("browser/components/shell/WindowsDefaultBrowser.cpp", ('L"Firefox-"', 'L"Thistle-"'))
+    swap("browser/components/shell/ShellService.sys.mjs", ('      "Firefox", // For', '      "Thistle",\n      "Firefox", // For'))
+    f = FX / ini / "defines.nsi.in"; s = f.read_text(encoding="utf-8")
+    for name in ("AppName", "DDEApplication", "AppRegName", "BrandProductName"):
+        s, k = re.subn(rf'(!define {name}\s+)"Firefox"', r'\1"Thistle"', s)
+        if k != 1: raise SystemExit(f"defines.nsi.in: no {name}")
+    f.write_text(s, encoding="utf-8", newline="\n")
+    # Thistle up to 0.1.5 was registered under Firefox's names. The number at the end is this folder's, so a real Firefox is left alone
+    tidy = "".join(f'  DeleteRegKey {h} "Software\\Classes\\Firefox{k}-$AppUserModelID"\n' for h in ("HKLM", "HKCU") for k in ("HTML", "PDF", "URL")) + "".join(f'  DeleteRegKey {h} "Software\\Clients\\StartMenuInternet\\Firefox-$AppUserModelID"\n  DeleteRegValue {h} "Software\\RegisteredApplications" "Firefox-$AppUserModelID"\n  DeleteRegValue {h} "Software\\Mozilla\\Firefox\\TaskBarIDs" "$INSTDIR"\n' for h in ("HKLM", "HKCU"))
+    a = "  ; On install always add the ThistleHTML-"
+    swap(ini + "installer.nsi", (a, "  ; Thistle up to 0.1.5 used Firefox's names\n" + tidy + "\n" + a))
+    f = FX / "browser/installer/windows/app.tag"; b = f.read_bytes()
+    if b.count(b"Mozilla Firefox") != 1: raise SystemExit("app.tag has changed")
+    f.write_bytes(b.replace(b"Mozilla Firefox", b"Thistle"))
+    f = FX / "browser/app/module.ver"; b = f.read_bytes(); eol = b"\r\n" if b"\r\n" in b else b"\n"
+    b, k = re.subn(rb"(?m)^(WIN32_MODULE_COMPANYNAME=)[^\r\n]*", rb"\1" + T.C["vendor"].encode(), b); b, k2 = re.subn(rb"(?m)^(WIN32_MODULE_COPYRIGHT=)[^\r\n]*", rb"\1Maddie (E_DX) and the open-source contributors; available under the MPL 2 license.", b); b, k3 = re.subn(rb"(?m)^(WIN32_MODULE_TRADEMARKS=)[^\r\n]*", rb"\1" + T.C["vendor"].encode(), b)
+    if (k, k2, k3) != (1, 1, 1): raise SystemExit("module.ver has changed")
+    f.write_bytes(b)
+    f = FX / "config/create_rc.py"; s = f.read_text(encoding="utf-8")
+    for a, b in (('"WIN32_MODULE_COMPANYNAME", "Mozilla Foundation"', f'"WIN32_MODULE_COMPANYNAME", "{T.C["vendor"]}"'), ('"WIN32_MODULE_TRADEMARKS", "Mozilla"', f'"WIN32_MODULE_TRADEMARKS", "{T.C["vendor"]}"')):
+        if s.count(a) != 1: raise SystemExit(f"create_rc.py: no {a}")
+        s = s.replace(a, b)
+    f.write_text(s, encoding="utf-8", newline="\n")
+    f = FX / "browser/app/firefox.exe.manifest"; b = f.read_bytes()
+    if b.count(b"Firefox") < 2: raise SystemExit("firefox.exe.manifest has changed")
+    f.write_bytes(b.replace(b"Firefox", b"Thistle"))
+    f = FX / "widget/windows/WindowsSMTCProvider.cpp"; s = f.read_text(encoding="utf-8"); f.write_text(s.replace('L"Firefox-MediaKeys"', 'L"Thistle-MediaKeys"').replace('L"Firefox Media Keys"', 'L"Thistle Media Keys"'), encoding="utf-8", newline="\n")
+    swap("browser/app/nsBrowserApp.cpp", ('wide_msg, L"Firefox",', 'wide_msg, L"Thistle",'))
+    if not T.LEGACY: swap("browser/installer/package-manifest.in", ("#if defined(DESKTOP_LAUNCHER_ENABLED)\n@BINPATH@/desktop-launcher/desktop-launcher@BIN_SUFFIX@\n#endif\n", ""))  # it would download Firefox
+    print(f"Windows knows it as Thistle: {n} files")
+
+
 def run(T):
+    system(T)
     FX, swap = T.FX, T.swap
     # ---- artwork
     art, n = HERE / "desktop/art", 0
