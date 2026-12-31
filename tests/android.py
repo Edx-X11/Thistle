@@ -67,5 +67,7 @@ for _ in range(15):  # the question can take a moment to show up
     time.sleep(1)
 tap("CLOSE" if find("CLOSE") else "Close", 7); ok("startpage" in address(), "Close all leaves one fresh tab", address()); tap("Tabs", 2); ok(find("1 tab"), "and only one"); tap("Done", 1)
 sh("input", "keyevent", 4); time.sleep(1); sh("input", "keyevent", 4); time.sleep(2); ok(sh("pidof", PK).strip(), "back at the end leaves Thistle without ending it")
-c = [x for x in adb("logcat", "-d", "-b", "crash").splitlines() if x.strip() and "beginning" not in x]; ok(not c, "nothing crashed", "\n".join(c[:25]))
+c = [x for x in adb("logcat", "-d", "-b", "crash").splitlines() if x.strip() and "beginning" not in x]; ours = PK in "\n".join(c)
+if c and not ours: print("     something of Android's own crashed:", c[0][:160])  # the old emulator's display service does, as it starts
+ok(not ours, "Thistle never crashed", "\n".join(c[:25]))
 print("all passed" if not bad else f"{bad} failed"); sys.exit(bad > 0)
