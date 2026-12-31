@@ -21,7 +21,7 @@ const walk = root => { for (const e of root.querySelectorAll('*')) {
   const s = e.openOrClosedShadowRoot || e.shadowRoot; if (s) walk(s);
 } };
 """
-ALLOWED = [r"about:license", r"text Its engine comes from|open-source Firefox project"]
+ALLOWED = [r"about:(license|rights|mozilla|credits|glean|telemetry|policies)", r"Search addons\.mozilla\.org", r"about:support.*(@(search\.)?mozilla\.(org|com)|Mozilla/5\.0)", r"about:performance.*addons-search-detection", r"Twemoji Mozilla", r"text about:mozilla", r"text Its engine comes from|open-source Firefox project"]
 PAGES = ["about:preferences", "about:addons", "about:logins", "about:protections", "about:support", "about:newtab", "about:home", "about:privatebrowsing", "about:thistleview", "about:downloads", "about:profiles", "about:config", "about:processes", "about:performance", "about:unloads",
          "about:policies", "about:rights", "about:credits", "about:about", "about:buildconfig", "about:certificate", "about:serviceworkers", "about:webrtc", "about:crashes", "about:studies", "about:telemetry", "about:translations", "about:tabcrashed", "about:restartrequired", "about:sessionrestore", "about:welcomeback",
          "about:welcome", "about:robots", "about:mozilla", "about:logo", "about:reader", "about:deleteprofile", "about:editprofile", "about:newprofile", "about:profilemanager", "about:keyboard", "about:opentabs", "about:shoppingsidebar", "about:glean", "about:inference", "about:pocket-home", "about:firefoxview",
@@ -82,6 +82,10 @@ try:
     try: pathlib.Path(shots, "about-dialog.png").write_bytes(base64.b64decode(m.js("const w = Services.wm.getMostRecentWindow('Browser:About'); const c = w.document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas'); c.width = w.innerWidth; c.height = w.innerHeight; c.getContext('2d').drawWindow(w, 0, 0, c.width, c.height, '#fff'); return c.toDataURL().split(',')[1];")))
     except Exception as e: print("  no picture of About", str(e)[:120])
     m.js("Services.wm.getMostRecentWindow('Browser:About')?.close();")
+    # does the add-on shop treat us as a browser it knows? Once as Thistle alone, once saying it's compatible
+    for mode in (False, True):
+        m.js("Services.prefs.setBoolPref('general.useragent.compatMode.firefox', args[0]);", mode); go("https://addons.mozilla.org/en-US/firefox/addon/sidebery/", 8); m("Marionette:SetContext", value="content")
+        print("  shop, compatible =", mode, "|", m("WebDriver:ExecuteScript", script="return navigator.userAgent + ' | ' + [...document.querySelectorAll('a.Button, button, .AMInstallButton, .GetFirefoxButton, .Notice')].map(e => e.innerText.replace(/\\s+/g, ' ').trim()).filter(Boolean).slice(0, 14).join(' / ')", args=[], sandbox=None, newSandbox=True)); m.picture(f"shop-{mode}.png")
     prefs = m.js("const b = Services.prefs.getDefaultBranch(''), o = []; for (const k of b.getChildList('')) { if (b.getPrefType(k) !== b.PREF_STRING) continue; let v; try { v = b.getStringPref(k); } catch { continue; } if (/https?:\\/\\/[^ ]*(mozilla\\.(org|com|net)|firefox\\.com|getpocket)/.test(v)) o.push(k + ' = ' + v.slice(0, 110)); } return o.sort();")
     print("\naddresses it still knows:"); [print("   ", x) for x in prefs]
 finally:

@@ -6,7 +6,7 @@ import pathlib, re, shutil
 HERE = pathlib.Path(__file__).resolve().parent.parent
 HELP, REPO, HOME = "https://edx-x11.github.io/Thistle/help.html", "https://github.com/Edx-X11/Thistle", "https://edx-x11.github.io/Thistle/"
 GLYPHS = re.compile(r"(sidebar/(firefox|foxy)|icons/(firefox-view|window-firefox)|preferences/(mozilla-logo|mozilla-16|relay-logo|monitor-logo|vpn-logo|mdn-logo|solo-ai-logo)|logos/|newtab/.*/firefox|Pocket-Glyph)[^/]*\.svg$")
-MOODS = ((re.compile(r"trustpanel-graphic-disabled"), "grey"), (re.compile(r"concern|warning"), "warning"), (re.compile(r"no-connection|security-error|tabs-error"), "offline"), (re.compile(r"trustpanel-graphic-enabled|kit-happy|checkmark"), "happy"))
+MOODS = ((re.compile(r"trustpanel-graphic-disabled|shield-cross"), "grey"), (re.compile(r"concern|warning|shield-alert"), "warning"), (re.compile(r"no-connection|security-error|tabs-error"), "offline"), (re.compile(r"trustpanel-graphic-enabled|kit-happy|checkmark|shield-check"), "happy"))
 # whole phrases first: these would be untrue with only the name changed
 SAYS = [("is backed by the non-profit Mozilla, which administers a completely open certificate authority (CA) store.", "uses a completely open certificate authority (CA) store."),
         ("uses the Mozilla CA store", "uses an open CA store"), ("not in the Mozilla CA store", "not in that store"), ("Mozilla Location", "Location"), ("Mozilla’s policies", "the add-on shop’s policies"), ("automatically installed by Mozilla", "installed automatically"),
@@ -125,6 +125,16 @@ def run(T):
             s, k = re.subn(rf'href="[^"]*"([^>]*data-l10n-id="default-bookmarks-firefox-{key}")', rf'href="{to}"\1', s); n_marks += k
         f.write_text(s, encoding="utf-8", newline="\n")
     if n_marks < 4: raise SystemExit("the default bookmarks have changed")
+    # the terms Mozilla sets for its own Firefox aren't Thistle's: about:rights shows the open-source licences instead
+    f = FX / "browser/components/about/AboutRedirector.cpp"; s = f.read_text(encoding="utf-8")
+    s, k = re.subn(r'\{"rights", "[^"]*",[^}]*\}', '{"rights", "chrome://global/content/license.html",\n     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |\n         nsIAboutModule::MAKE_LINKABLE}', s)
+    if k != 1: raise SystemExit("about:rights has moved")
+    f.write_text(s, encoding="utf-8", newline="\n")
+    f = FX / "docshell/base/nsAboutRedirector.cpp"; s = f.read_text(encoding="utf-8")
+    s, k = re.subn(r'\{"mozilla", "[^"]*",[^}]*\}', '{"mozilla", "chrome://global/content/license.html",\n     nsIAboutModule::URI_SAFE_FOR_UNTRUSTED_CONTENT |\n         nsIAboutModule::HIDE_FROM_ABOUTABOUT}', s)
+    if k != 1: raise SystemExit("about:mozilla has moved")
+    f.write_text(s, encoding="utf-8", newline="\n")
+    f = FX / "browser/components/tabunloader/content/aboutUnloads.html"; s = f.read_text(encoding="utf-8"); f.write_text(s.replace("https://firefox-source-docs.mozilla.org/browser/tabunloader/", HELP + "?topic=memory"), encoding="utf-8", newline="\n")
     # ---- Firefox View is Thistle View, address and all
     n_view = 0
     for d in ("browser", "toolkit", "dom/security"):
@@ -145,7 +155,12 @@ def run(T):
     # ---- settings: no accounts, and no "managed by your organization" for the two extensions Thistle brings
     own = 'if (\n    Services.policies.status == Services.policies.ACTIVE &&\n    Object.keys(Services.policies.getActivePolicies() ?? {}).some(p => p != "ExtensionSettings")\n  ) {'
     swap("browser/components/preferences/preferences.js", ("function maybeDisplayPoliciesNotice() {\n  if (Services.policies.status == Services.policies.ACTIVE) {", "function maybeDisplayPoliciesNotice() {\n  " + own))
+    # Mozilla's e-mail masks need a Mozilla account
+    swap("browser/components/preferences/privacy.js", ('document.getElementById("relayIntegrationBox").hidden =\n      !FirefoxRelay.isAvailable;', 'document.getElementById("relayIntegrationBox").hidden = true;'))
+    # Thistle's own protection isn't an extension to disable
+    swap("browser/components/preferences/extensionControlled.js", ("  // Show the controlling extension row and hide the old label.\n", '  if (elements.button && addon.id == "thistle@etworks.xyz") {\n    elements.button.hidden = true;\n  }\n  // Show the controlling extension row and hide the old label.\n'))
     if T.LEGACY:
+        f = FX / "browser/extensions/screenshots/manifest.json"; f.write_text(f.read_text(encoding="utf-8").replace("Firefox Screenshots", "Thistle Screenshots"), encoding="utf-8", newline="\n")
         swap("browser/base/content/utilityOverlay.js", ('  document.getElementById("feedbackPage").disabled =', '  document.getElementById("helpSwitchDevice").hidden = true;\n  document.getElementById("feedbackPage").disabled ='))
     else:
         swap("browser/components/preferences/preferences.js", ('      "accountDisabled",\n      "account",\n      "sync",\n', ""), ('l10nId: "account-sync-section",\n    iconSrc: "chrome://browser/skin/fxa/avatar-empty.svg"', 'l10nId: "account-sync-section",\n    iconSrc: "chrome://browser/skin/preferences/category-general.svg"'), ('categorySync.iconSrc = "chrome://browser/skin/fxa/avatar-empty.svg"', 'categorySync.iconSrc = "chrome://browser/skin/preferences/category-general.svg"'))
