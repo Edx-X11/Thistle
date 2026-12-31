@@ -1,0 +1,10 @@
+START 1798682895.688898
+2026-12-31 02:09:21.220 xcodebuild[6451:24859] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+MARK ios one 1798682995.967215
+MARK ios patch 1798683068.4761171
+MARK ios tabs 1798683085.295027
+MARK ios end 1798683110.663382
+Test Case '-[Film.Film testFilm]' passed (152.912 seconds).
+Test Suite 'Film' passed at 2026-12-31 02:11:51.908.
+Test Suite 'Film.xctest' passed at 2026-12-31 02:11:51.910.
+Test Suite 'All tests' passed at 2026-12-31 02:11:51.911.
