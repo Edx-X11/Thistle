@@ -157,6 +157,11 @@ def extensions():
 def policies():
     p = (ROOT / "desktop/policies.json").read_text(encoding="utf-8")
     return p.replace("https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi", C["legacy"]["ublock"]) if LEGACY else p  # newer ones need Firefox 128
+def blocker():
+    # uBlock Origin asks for an option that came after Firefox 115, and the old engine then refuses the whole request, so the
+    # blocking that runs inside pages never starts. Let it through: without it, only frames without an address are missed
+    if LEGACY: swap("toolkit/components/extensions/schemas/content_scripts.json", ('          "runAt": {\n            "$ref": "extensionTypes.RunAt",\n            "optional": true,\n            "description": "The soonest', '          "matchOriginAsFallback": {\n            "type": "boolean",\n            "optional": true,\n            "description": "Accepted, and ignored."\n          },\n          "runAt": {\n            "$ref": "extensionTypes.RunAt",\n            "optional": true,\n            "description": "The soonest'))
+
 def defaults():
     # Windows' list of apps shows Thistle's version and not the engine's
     f = FX / "browser/installer/windows/nsis/shared.nsh"; s = f.read_text(encoding="utf-8"); shown = VERSION + (" Legacy" if LEGACY else "")
@@ -174,7 +179,7 @@ def defaults():
 def apply():
     mark = FX / "thistle/.applied"
     if mark.exists(): sys.exit("Thistle is already in this source. For a clean start: git -C {0} checkout . && git -C {0} clean -fd".format(FX.name))
-    branding(); themes(); extensions(); safari(); __import__("unbrand").run(sys.modules[__name__]); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
+    branding(); themes(); extensions(); safari(); blocker(); __import__("unbrand").run(sys.modules[__name__]); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
 
 def build(system):
     can = ("windows", "windows-x86", "macos", "linux-x86") if LEGACY else ("linux", "windows", "macos", "macos-x64", "freebsd")
