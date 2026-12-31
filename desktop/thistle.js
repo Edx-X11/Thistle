@@ -44,6 +44,28 @@ pref("browser.contentblocking.report.hide_vpn_banner", true);
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
 pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
 pref("messaging-system.askForFeedback", false);
+pref("ui.new-webcompat-reporter.enabled", false); // sends broken sites to Mozilla
+pref("browser.preferences.experimental.hidden", true);
+pref("browser.settings-redesign.promo.dismissed", true);
+pref("browser.newtabpage.activity-stream.feeds.snippets", false);
+pref("browser.contentblocking.report.vpn.enabled", false);
+pref("browser.contentblocking.report.proxy.enabled", false);
+pref("extensions.htmlaboutaddons.discover.enabled", false);
+pref("lightweightThemes.recommendedThemes", "[]");
+pref("browser.topsites.useRemoteSetting", false);
+
+// Help, feedback and updates are Thistle's own
+pref("app.support.baseURL", "https://edx-x11.github.io/Thistle/help.html?topic=");
+pref("app.feedback.baseURL", "https://github.com/Edx-X11/Thistle/issues");
+pref("app.releaseNotesURL", "https://github.com/Edx-X11/Thistle/releases");
+pref("app.releaseNotesURL.aboutDialog", "https://github.com/Edx-X11/Thistle/releases");
+pref("app.update.url.manual", "https://github.com/Edx-X11/Thistle/releases/latest");
+pref("app.update.url.details", "https://github.com/Edx-X11/Thistle/releases/latest");
+pref("browser.contentblocking.report.social.url", "https://edx-x11.github.io/Thistle/help.html?topic=tracking");
+pref("browser.contentblocking.report.cookie.url", "https://edx-x11.github.io/Thistle/help.html?topic=tracking");
+pref("browser.contentblocking.report.tracker.url", "https://edx-x11.github.io/Thistle/help.html?topic=tracking");
+pref("browser.contentblocking.report.fingerprinter.url", "https://edx-x11.github.io/Thistle/help.html?topic=tracking");
+pref("browser.contentblocking.report.cryptominer.url", "https://edx-x11.github.io/Thistle/help.html?topic=tracking");
 
 // Safer by default
 pref("dom.security.https_only_mode", true);

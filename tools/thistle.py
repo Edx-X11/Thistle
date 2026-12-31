@@ -174,7 +174,7 @@ def defaults():
 def apply():
     mark = FX / "thistle/.applied"
     if mark.exists(): sys.exit("Thistle is already in this source. For a clean start: git -C {0} checkout . && git -C {0} clean -fd".format(FX.name))
-    branding(); themes(); extensions(); safari(); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
+    branding(); themes(); extensions(); safari(); __import__("unbrand").run(sys.modules[__name__]); defaults(); mark.write_text(VERSION); print("Thistle", VERSION, "is in", FX)
 
 def build(system):
     can = ("windows", "windows-x86", "macos", "linux-x86") if LEGACY else ("linux", "windows", "macos", "macos-x64", "freebsd")
