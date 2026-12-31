@@ -58,6 +58,9 @@ def system(T):
     tidy = "".join(f'  DeleteRegKey {h} "Software\\Classes\\Firefox{k}-$AppUserModelID"\n' for h in ("HKLM", "HKCU") for k in ("HTML", "PDF", "URL")) + "".join(f'  DeleteRegKey {h} "Software\\Clients\\StartMenuInternet\\Firefox-$AppUserModelID"\n  DeleteRegValue {h} "Software\\RegisteredApplications" "Firefox-$AppUserModelID"\n  DeleteRegValue {h} "Software\\Mozilla\\Firefox\\TaskBarIDs" "$INSTDIR"\n' for h in ("HKLM", "HKCU"))
     a = "  ; On install always add the ThistleHTML-"
     swap(ini + "installer.nsi", (a, "  ; Thistle up to 0.1.5 used Firefox's names\n" + tidy + "\n" + a))
+    f = FX / ini / "shared.nsh"; s = f.read_text(encoding="utf-8", errors="surrogateescape")
+    if s.count('"Publisher" "Mozilla"') != 1: raise SystemExit("shared.nsh: no publisher")
+    f.write_text(s.replace('"Publisher" "Mozilla"', f'"Publisher" "{T.C["vendor"]}"'), encoding="utf-8", errors="surrogateescape", newline="\n")
     f = FX / "browser/installer/windows/app.tag"; b = f.read_bytes()
     if b.count(b"Mozilla Firefox") != 1: raise SystemExit("app.tag has changed")
     f.write_bytes(b.replace(b"Mozilla Firefox", b"Thistle"))
