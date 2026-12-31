@@ -162,6 +162,7 @@ def run(T):
     f = FX / "browser/components/preferences/privacy.inc.xhtml"
     if f.read_text(encoding="utf-8").count('id="relayIntegrationBox"') != 1: raise SystemExit("the e-mail masks row has moved")
     f = FX / "browser/themes/shared/preferences/preferences.css"; f.write_text(f.read_text(encoding="utf-8") + "\n#relayIntegrationBox {\n  display: none !important;\n}\n", encoding="utf-8", newline="\n")
+    if not T.LEGACY: swap("browser/components/preferences/config/privacy.mjs", ('  visible: () => {\n    return lazy.FirefoxRelay.isAvailable;', '  visible: () => {\n    return false;'))
     # Thistle's own protection isn't an extension to disable
     swap("browser/components/preferences/extensionControlled.js", ("  // Show the controlling extension row and hide the old label.\n", '  if (elements.button && addon.id == "thistle@etworks.xyz") {\n    elements.button.hidden = true;\n  }\n  // Show the controlling extension row and hide the old label.\n'))
     if T.LEGACY:

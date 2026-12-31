@@ -99,7 +99,7 @@ finally:
     except subprocess.TimeoutExpired: p.kill()
     shutil.rmtree(prof, ignore_errors=True)
 # 0.1.6 was already built when this one turned up
-if i_am == "0.1.6": ALLOWED.append(r"settings privacy.*Relay email masks")
+if i_am == "0.1.6" and "--released" in sys.argv: ALLOWED.append(r"settings privacy.*Relay email masks")
 wrong = [(w, l) for w, l in found if l.startswith("SEEN") and not any(re.search(a, f"{w} {l}") for a in ALLOWED)]
 print(f"\n{len(wrong)} places a person would see it:"); [print(f"  {w:34} {l}") for w, l in wrong]
 if not wrong: print("\nall ours")
