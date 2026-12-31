@@ -1,0 +1,14 @@
+wss://relay.primal.net up: 1 1 heard 12 of 12; first after 177 ms 
+wss://nos.lol up: 1 1 heard 12 of 12; first after 187 ms 
+wss://relay.snort.social up: 1 1 heard 12 of 12; first after 112 ms 
+wss://nostr.mom up: 1 1 heard 12 of 12; first after 223 ms 
+wss://relay.nostr.net up: 1 1 heard 12 of 12; first after 583 ms 
+wss://nostr.data.haus up: 1 1 heard 12 of 12; first after 204 ms 
+wss://nostr.oxtr.dev up: 1 1 heard 0 of 12; first after - ms ["OK","23451b38b9d9cb5d9c36ae64605a17ab9bb10cfc14699d0ec150621e987bf741",false,"blocked"] ["OK","bd95188afaf1f9b140f8ef2ac2554d3ef5620452e54ab16bc7ac7d1a4a384e98",false,"blocked"]
+wss://relay.nostr.place up: 1 1 heard 0 of 12; first after - ms ["OK","d08facf87a19fe43917b5411d0148a46d53a10a2515a1417d5196579d3272f14",false,"pow: insufficient leading-zero bits"] ["OK","09ee42efbf209175b2b75629f718ca0b826e68522aa670abc25453c9fa01520f",false,"po
+wss://purplerelay.com up: 1 1 heard 12 of 12; first after 178 ms 
+wss://offchain.pub up: 1 1 heard 12 of 12; first after 141 ms 
+wss://nostr.bitcoiner.social up: 1 1 heard 12 of 12; first after 78 ms 
+B saw A after 2027 ms
+A saw B after 2343 ms
+heard [ 'from the phone', 'from the mac', 'from the phone', 'from the mac' ] members 1 1
