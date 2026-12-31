@@ -3,19 +3,22 @@ package xyz.etworks.thistle;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.Patterns;
 import android.view.Gravity;
 import android.view.View;
-import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
@@ -28,6 +31,10 @@ import org.mozilla.geckoview.GeckoRuntimeSettings;
 import org.mozilla.geckoview.GeckoSession;
 import org.mozilla.geckoview.GeckoView;
 import org.mozilla.geckoview.WebResponse;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,6 +52,9 @@ public final class MainActivity extends Activity {
         GeckoSession session;
         String url = "", title = "";
         boolean back, forward;
+        /** Brought back from last time, and not loaded until someone looks at it. */
+        boolean asleep;
+        Bitmap shot;
     }
 
     private static final int PERMISSIONS = 1;
@@ -55,49 +65,125 @@ public final class MainActivity extends Activity {
     private Button count;
     private ProgressBar progress;
     private LinearLayout bar;
+    private FrameLayout root;
+    private TabGrid grid;
+    private int theme;
+    private boolean dark, top;
     private Prompts prompts;
     private GeckoSession.PermissionDelegate.Callback asking;
+
+    static GeckoRuntime runtime() { return runtime; }
+
+    @Override protected void attachBaseContext(Context base) { super.attachBaseContext(base); Prefs.dress(this, base); }
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        theme = Prefs.theme(this);
         prompts = new Prompts(this);
         buildScreen();
         if (runtime == null) {
-            ContentBlocking.Settings blocking = new ContentBlocking.Settings.Builder()
-                    .enhancedTrackingProtectionLevel(ContentBlocking.EtpLevel.STRICT)
-                    .cookieBehavior(ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS).build();
-            runtime = GeckoRuntime.create(getApplicationContext(), new GeckoRuntimeSettings.Builder()
-                    .contentBlocking(blocking)
-                    .allowInsecureConnections(GeckoRuntimeSettings.HTTPS_ONLY)
-                    .globalPrivacyControlEnabled(true)
-                    .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM).build());
+            GeckoRuntimeSettings settings = new GeckoRuntimeSettings.Builder()
+                    .contentBlocking(new ContentBlocking.Settings.Builder().cookieBehavior(ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS).build())
+                    .globalPrivacyControlEnabled(true).build();
+            Prefs.apply(this, settings);
+            runtime = GeckoRuntime.create(getApplicationContext(), settings);
         }
         ready("thistle", "thistle@etworks.xyz");
         ready("weather", "weather@thistle.etworks.xyz");
-        open(link(getIntent()));
+        if (android.os.Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
+        boolean again = state != null && restore(state.getString("tabs")) || state == null && Prefs.keep(this) && restore(Prefs.of(this).getString("tabs", null));
+        String link = state == null ? link(getIntent()) : null; // a link that opened the app isn't opened twice
+        if (link != null) open(link); else if (!again) open(Prefs.home(this));
+    }
+
+    // ---------------------------------------------------------------- tabs that are still there next time
+
+    private String saved() {
+        JSONArray l = new JSONArray();
+        try {
+            for (Tab t : tabs) { String u = kept(t.url); if (!u.isEmpty()) l.put(new JSONObject().put("url", u).put("title", t.title).put("now", t == now)); }
+        } catch (JSONException e) { return "[]"; }
+        return l.toString();
+    }
+
+    /** Thistle's own pages get a new address on every phone, so they're kept by name. */
+    private static String kept(String url) {
+        for (Map.Entry<String, String> p : PAGES.entrySet()) if (url.startsWith(p.getValue())) return "own:" + p.getKey() + "/" + url.substring(p.getValue().length()).split("[?#]")[0];
+        return url.startsWith("own:") || url.matches("(?i)https?://.*") ? url : "";
+    }
+
+    private boolean restore(String text) {
+        try {
+            JSONArray l = new JSONArray(text == null ? "[]" : text);
+            Tab front = null;
+            for (int i = 0; i < l.length(); i++) {
+                JSONObject o = l.getJSONObject(i);
+                Tab t = make();
+                t.asleep = true; t.url = o.getString("url"); t.title = o.optString("title");
+                if (o.optBoolean("now") || front == null) front = t;
+            }
+            if (front != null) show(front);
+            return front != null;
+        } catch (JSONException e) { return false; }
+    }
+
+    /** Loads a tab that was brought back. One of Thistle's own pages may have to wait for its extension. */
+    private void wake(Tab t) {
+        if (!t.asleep) return;
+        String url = t.url;
+        if (url.startsWith("own:")) {
+            int cut = url.indexOf('/');
+            String base = PAGES.get(url.substring(4, cut));
+            if (base == null) return; // ready() comes back to it
+            url = base + url.substring(cut + 1);
+        }
+        t.asleep = false;
+        t.session.loadUri(url);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); out.putString("tabs", saved()); }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        Prefs.of(this).edit().putString("tabs", Prefs.keep(this) ? saved() : null).apply();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (Prefs.theme(this) != theme) recreate(); // only a new screen can take a theme that isn't the phone's
+        else if (Prefs.top(this) != top) rebuild();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (Prefs.dark(this) != dark) rebuild(); // the phone went light or dark
     }
 
     private void ready(String folder, String id) {
         runtime.getWebExtensionController().ensureBuiltIn("resource://android/assets/" + folder + "/", id).accept(
-                ext -> { if (ext != null) PAGES.put(folder, ext.metaData.baseUrl); },
+                ext -> { if (ext != null) { PAGES.put(folder, ext.metaData.baseUrl); if (now != null) wake(now); } },
                 e -> say("Couldn't start " + folder + ": " + (e == null ? "" : e.getMessage())));
     }
 
     private static String link(Intent i) {
         Uri u = i == null ? null : i.getData();
-        return u != null && ("http".equals(u.getScheme()) || "https".equals(u.getScheme())) ? u.toString() : "https://duckduckgo.com/";
+        return u != null && ("http".equals(u.getScheme()) || "https".equals(u.getScheme())) ? u.toString() : null;
     }
 
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (i.getData() != null) open(link(i));
+        String u = link(i);
+        if (u != null) { hideGrid(); open(u); }
     }
 
     // ---------------------------------------------------------------- the screen
 
-    private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
+    private int dp(int n) { return Ui.dp(this, n); }
 
     private Button button(String text, String label, View.OnClickListener f) {
         Button b = new Button(this, null, android.R.attr.borderlessButtonStyle);
@@ -106,52 +192,62 @@ public final class MainActivity extends Activity {
         return b;
     }
 
+    /** New colours or a moved bar, around the same open pages. */
+    private void rebuild() {
+        hideGrid();
+        view.releaseSession();
+        buildScreen();
+        if (now != null) { view.setSession(now.session); refresh(); }
+    }
+
     private void buildScreen() {
+        dark = Prefs.dark(this); top = Prefs.top(this);
         LinearLayout all = new LinearLayout(this);
         all.setOrientation(LinearLayout.VERTICAL);
         all.setBackgroundColor(getColor(R.color.bg));
-        all.setOnApplyWindowInsetsListener((v, in) -> {
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
-                v.setPadding(s.left, s.top, s.right, s.bottom);
-                return WindowInsets.CONSUMED;
-            }
-            return v.onApplyWindowInsets(in);
-        });
         view = new GeckoView(this);
-        all.addView(view, new LinearLayout.LayoutParams(-1, 0, 1));
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        all.addView(progress, new LinearLayout.LayoutParams(-1, dp(3)));
 
-        bar = new LinearLayout(this); // at the bottom, where a thumb reaches
+        bar = new LinearLayout(this); // at the bottom unless Settings says otherwise, where a thumb reaches
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(8), dp(6), 0, dp(6));
         address = new EditText(this);
+        address.setId(R.id.address);
         address.setSingleLine(true); address.setTextSize(16); address.setSelectAllOnFocus(true); address.setHint("Search or type an address");
         address.setTextColor(getColor(R.color.ink)); address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI); address.setImeOptions(EditorInfo.IME_ACTION_GO);
         android.graphics.drawable.GradientDrawable field = new android.graphics.drawable.GradientDrawable();
         field.setColor(getColor(R.color.panel)); field.setCornerRadius(dp(12));
         address.setBackground(field); address.setPadding(dp(14), dp(11), dp(14), dp(11));
-        address.setOnEditorActionListener((v, a, e) -> { go(address.getText().toString()); return true; });
+        address.setOnEditorActionListener((v, a, e) -> { if (e == null || e.getAction() == android.view.KeyEvent.ACTION_DOWN) go(address.getText().toString()); return true; }); // a real Enter key also reports being let go
         address.setOnFocusChangeListener((v, on) -> { if (now != null) address.setText(on ? now.url : shown(now)); if (on) address.post(address::selectAll); });
         bar.addView(address, new LinearLayout.LayoutParams(0, -2, 1));
         count = button("1", "Tabs", v -> showTabs());
-        bar.addView(count);
-        bar.addView(button("\u22ee", "Menu", this::showMenu));
-        all.addView(bar, new LinearLayout.LayoutParams(-1, -2));
-        setContentView(all);
+        count.setTextSize(14); count.setPadding(0, 0, 0, 0); count.setTypeface(null, android.graphics.Typeface.BOLD);
+        count.setBackground(new android.graphics.drawable.InsetDrawable(Ui.box(this, R.color.bg, 7, R.color.ink, 2), dp(11)));
+        bar.addView(count, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        bar.addView(Ui.icon(this, R.drawable.more, "Menu", this::showMenu), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout.LayoutParams page = new LinearLayout.LayoutParams(-1, 0, 1), line = new LinearLayout.LayoutParams(-1, dp(3)), row = new LinearLayout.LayoutParams(-1, -2);
+        if (Prefs.top(this)) { all.addView(bar, row); all.addView(progress, line); all.addView(view, page); }
+        else { all.addView(view, page); all.addView(progress, line); all.addView(bar, row); }
+        root = new FrameLayout(this);
+        root.setBackgroundColor(getColor(R.color.bg));
+        root.addView(all);
+        Ui.insets(root); Ui.bars(this);
+        setContentView(root);
     }
 
     /** The site's name, not the whole address: that's the part that says who you're talking to. */
     private static String shown(Tab t) {
         Uri u = Uri.parse(t.url);
         if ("moz-extension".equals(u.getScheme())) return t.title.isEmpty() ? "Thistle" : t.title;
+        if ("own".equals(u.getScheme())) return t.title.isEmpty() ? "Thistle" : t.title;
         String h = u.getHost();
         return h == null ? t.url : ("http".equals(u.getScheme()) ? "Not secure: " : "") + h;
     }
 
     private void refresh() {
         count.setText(String.valueOf(tabs.size()));
+        count.setContentDescription("Tabs");
         if (now != null && !address.hasFocus()) address.setText(shown(now));
     }
 
@@ -160,15 +256,16 @@ public final class MainActivity extends Activity {
         if (s.isEmpty() || now == null) return;
         String url = s.matches("(?i)https?://.*") ? s
                 : !s.contains(" ") && (Patterns.WEB_URL.matcher(s).matches() || s.startsWith("localhost")) ? "https://" + s
-                : "https://duckduckgo.com/?q=" + Uri.encode(s);
-        address.clearFocus();
+                : Prefs.search(this, s);
+        view.requestFocus();
         ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(address.getWindowToken(), 0);
         now.session.loadUri(url);
     }
 
     private void showMenu(View at) {
+        picture(null); // the menu can lead to another tab, and this is the last look at this one
         PopupMenu m = new PopupMenu(this, at);
-        item(m, "New tab", () -> open("https://duckduckgo.com/"));
+        item(m, "New tab", () -> open(Prefs.home(this)));
         if (now != null && now.forward) item(m, "Forward", () -> now.session.goForward());
         item(m, "Reload", () -> { if (now != null) now.session.reload(); });
         item(m, "Share", () -> { if (now != null) startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, now.url), null)); });
@@ -177,6 +274,7 @@ public final class MainActivity extends Activity {
         item(m, "Weather", () -> page("weather", "panel.html"));
         item(m, "Vault", () -> page("thistle", "vault/vault.html"));
         item(m, "Page scripts", () -> page("thistle", "scripts/scripts.html"));
+        item(m, "Settings", () -> startActivity(new Intent(this, SettingsActivity.class)));
         m.show();
     }
 
@@ -187,16 +285,55 @@ public final class MainActivity extends Activity {
     private void page(String ext, String path) {
         String base = PAGES.get(ext);
         if (base == null) { say("Still starting. Try again in a moment."); return; }
-        for (Tab t : tabs) if (t.url.startsWith(base + path)) { show(t); return; }
+        for (Tab t : tabs) if (t.url.startsWith(base + path) || t.url.equals("own:" + ext + "/" + path)) { show(t); return; }
         open(base + path);
     }
 
+    /** A picture of the page in front, for its card. */
+    private void picture(Runnable then) {
+        Tab t = now;
+        boolean[] done = {false};
+        Runnable once = () -> { if (!done[0]) { done[0] = true; if (then != null) then.run(); } };
+        if (t == null || t.asleep) { once.run(); return; }
+        try {
+            view.capturePixels().accept(b -> {
+                if (b != null && b.getWidth() > 0) { int w = Math.min(b.getWidth(), dp(220)); t.shot = Bitmap.createScaledBitmap(b, w, Math.max(1, Math.round(b.getHeight() * (w / (float) b.getWidth()))), true); if (grid != null) grid.update(); }
+                once.run();
+            }, e -> once.run());
+        } catch (RuntimeException e) { once.run(); return; }
+        view.postDelayed(once, 350); // a page that won't be drawn doesn't hold the tabs up
+    }
+
     private void showTabs() {
-        String[] names = new String[tabs.size()];
-        for (int i = 0; i < names.length; i++) names[i] = (tabs.get(i) == now ? "\u2022 " : "") + (tabs.get(i).title.isEmpty() ? shown(tabs.get(i)) : tabs.get(i).title);
-        new AlertDialog.Builder(this).setTitle("Tabs").setItems(names, (d, i) -> show(tabs.get(i)))
-                .setPositiveButton("New tab", (d, i) -> open("https://duckduckgo.com/"))
-                .setNegativeButton("Close this tab", (d, i) -> close(now)).show();
+        view.requestFocus();
+        ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(address.getWindowToken(), 0);
+        picture(() -> {
+            if (grid != null || isFinishing()) return;
+            grid = new TabGrid(this, new TabGrid.Tabs() {
+                @Override public int count() { return tabs.size(); }
+                @Override public String title(int i) { Tab t = tabs.get(i); return t.title.isEmpty() ? shown(t) : t.title; }
+                @Override public String site(int i) { String s = shown(tabs.get(i)).replaceFirst("^Not secure: ", ""); return s.replaceFirst("^www\\.", ""); }
+                @Override public Bitmap shot(int i) { return tabs.get(i).shot; }
+                @Override public int now() { return tabs.indexOf(now); }
+                @Override public void pick(int i) { hideGrid(); show(tabs.get(i)); }
+                @Override public void close(int i) { boolean last = tabs.size() == 1; MainActivity.this.close(tabs.get(i)); if (last) hideGrid(); else grid.update(); }
+                @Override public void closeAll() {
+                    new AlertDialog.Builder(MainActivity.this).setMessage(tabs.size() == 1 ? "Close this tab?" : "Close all " + tabs.size() + " tabs?").setNegativeButton("Cancel", null)
+                            .setPositiveButton("Close", (d, w) -> { hideGrid(); List<Tab> old = new ArrayList<>(tabs); open(Prefs.home(MainActivity.this)); for (Tab t : old) MainActivity.this.close(t); }).show();
+                }
+                @Override public void add() { hideGrid(); open(Prefs.home(MainActivity.this)); }
+                @Override public void done() { hideGrid(); }
+            });
+            root.addView(grid, new FrameLayout.LayoutParams(-1, -1));
+            root.getChildAt(0).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        });
+    }
+
+    private boolean hideGrid() {
+        if (grid == null) return false;
+        root.removeView(grid); grid = null;
+        root.getChildAt(0).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        return true;
     }
 
     private void say(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
@@ -213,9 +350,11 @@ public final class MainActivity extends Activity {
     private void show(Tab t) {
         if (now != null && now != t) runtime.getWebExtensionController().setTabActive(now.session, false);
         now = t;
+        if (t.asleep && !t.session.isOpen()) t.session.open(runtime);
         view.releaseSession();
         view.setSession(t.session);
         runtime.getWebExtensionController().setTabActive(t.session, true);
+        wake(t);
         refresh();
     }
 
@@ -225,7 +364,7 @@ public final class MainActivity extends Activity {
         tabs.remove(t);
         if (now == t) { view.releaseSession(); now = null; }
         t.session.close();
-        if (tabs.isEmpty()) open("https://duckduckgo.com/"); else if (now == null) show(tabs.get(Math.max(0, i - 1)));
+        if (tabs.isEmpty()) open(Prefs.home(this)); else if (now == null) show(tabs.get(Math.max(0, i - 1)));
         refresh();
     }
 
@@ -237,7 +376,7 @@ public final class MainActivity extends Activity {
         s.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
             @Override public void onCanGoBack(GeckoSession x, boolean can) { t.back = can; }
             @Override public void onCanGoForward(GeckoSession x, boolean can) { t.forward = can; }
-            @Override public void onLocationChange(GeckoSession x, String url, List<GeckoSession.PermissionDelegate.ContentPermission> p, Boolean gesture) { t.url = url == null ? "" : url; if (t == now) refresh(); }
+            @Override public void onLocationChange(GeckoSession x, String url, List<GeckoSession.PermissionDelegate.ContentPermission> p, Boolean gesture) { if (t.asleep) return; t.url = url == null ? "" : url; if (t == now) refresh(); }
             @Override public GeckoResult<GeckoSession> onNewSession(GeckoSession x, String uri) {
                 Tab n = make(); // Gecko opens it and loads the page itself
                 view.post(() -> { if (tabs.contains(n)) show(n); });
@@ -248,7 +387,7 @@ public final class MainActivity extends Activity {
             @Override public void onProgressChange(GeckoSession x, int p) { if (t == now) progress.setProgress(p >= 100 ? 0 : p); }
         });
         s.setContentDelegate(new GeckoSession.ContentDelegate() {
-            @Override public void onTitleChange(GeckoSession x, String title) { t.title = title == null ? "" : title; if (t == now) refresh(); }
+            @Override public void onTitleChange(GeckoSession x, String title) { if (t.asleep) return; t.title = title == null ? "" : title; if (t == now) refresh(); }
             @Override public void onCloseRequest(GeckoSession x) { close(t); }
             @Override public void onCrash(GeckoSession x) { recover(t); }
             @Override public void onKill(GeckoSession x) { recover(t); }
@@ -299,13 +438,17 @@ public final class MainActivity extends Activity {
         prompts.picked(code, result == RESULT_OK ? data : null);
     }
 
+    /** Android 12 and older. Newer ones call back() themselves. */
     @Override
     @SuppressWarnings("deprecation")
-    public void onBackPressed() {
-        if (address.hasFocus()) address.clearFocus();
+    public void onBackPressed() { back(); }
+
+    private void back() {
+        if (hideGrid()) return;
+        if (address.hasFocus()) view.requestFocus();
         else if (now != null && now.back) now.session.goBack();
         else if (tabs.size() > 1) close(now);
-        else super.onBackPressed();
+        else moveTaskToBack(true);
     }
 
     @Override
