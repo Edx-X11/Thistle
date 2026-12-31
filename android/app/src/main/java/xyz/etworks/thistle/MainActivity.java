@@ -197,7 +197,7 @@ public final class MainActivity extends Activity {
         hideGrid();
         view.releaseSession();
         buildScreen();
-        if (now != null) { view.setSession(now.session); refresh(); }
+        if (now != null) { view.setSession(now.session); Ui.straighten(view); refresh(); }
     }
 
     private void buildScreen() {
@@ -352,7 +352,7 @@ public final class MainActivity extends Activity {
         now = t;
         if (t.asleep && !t.session.isOpen()) t.session.open(runtime);
         view.releaseSession();
-        view.setSession(t.session);
+        view.setSession(t.session); Ui.straighten(view);
         runtime.getWebExtensionController().setTabActive(t.session, true);
         wake(t);
         refresh();

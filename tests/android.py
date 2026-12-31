@@ -41,6 +41,7 @@ def setting(row, pick): tap(row, 1); tap(pick, 1.5)
 
 print("Android", sh("getprop", "ro.build.version.release").strip()); print(adb("install", "-r", "-g", sys.argv[1], secs=240)); start(); time.sleep(22); shot("1-start"); ok("duckduckgo" in address(), "it opens the search page", address())
 go("example.com"); ok("example.com" in address(), "typing opens a site and replaces the old address", address())
+l = nodes(); k = next((k for k, n in enumerate(l) if n[2].endswith("WebView")), 0); ok(k and l[k][3][1] == l[k - 1][3][1], "screen readers are told where the page really is", [n[3] for n in l[max(0, k - 1):k + 2]])
 tap("Menu"); tap("New tab", 7); go("etworks.xyz", 9); shot("2-page"); tap("Tabs", 2.5); l = nodes(); shot("3-tabs"); names = [n[0] or n[1] for n in l]
 ok(find("2 tabs", l), "the tabs screen counts them", names); ok(sum(n[1].startswith("Close ") for n in l) == 2, "each tab has a close button", names); ok(find("Example Domain", l), "tabs have their titles", names)
 tap("Example Domain", 2); ok("example.com" in address(), "pressing a card opens that tab", address())

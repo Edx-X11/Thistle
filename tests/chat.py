@@ -24,8 +24,9 @@ def said(what, secs=60):
         time.sleep(1)
     return False
 def box(i):
-    """The phone page's text boxes, from the top."""
-    l = [n for n in nodes() if n[2].endswith("EditText") and n[5] != PK + ":id/address" and n[3]]; return l[i] if len(l) > abs(i) - (i < 0) else None
+    """The phone page's text boxes, from the top. 0.1.6 and older report web pages one status bar too low."""
+    l = nodes(); k = next((k for k, n in enumerate(l) if n[2].endswith("WebView")), 0); low = l[k][3][1] - l[k - 1][3][1] if k else 0
+    l = [(*n[:3], [n[3][0], n[3][1] - low, n[3][2], n[3][3] - low], *n[4:]) for n in l[k:] if n[2].endswith("EditText") and n[5] != PK + ":id/address" and n[3]]; return l[i] if len(l) > abs(i) - (i < 0) else None
 steps = 0
 def fill(i, text):
     """Taps a box in the page and types in it. The page moves when the keyboard opens, so it looks again before a second tap."""

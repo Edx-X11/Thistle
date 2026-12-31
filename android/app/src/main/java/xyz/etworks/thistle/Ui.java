@@ -54,4 +54,43 @@ final class Ui {
             return in.consumeSystemWindowInsets();
         });
     }
+
+    /** GeckoView tells screen readers that everything on a page is lower than it is, by as much as the page is from the
+     *  top of the screen, so their highlight is drawn in the wrong place. This moves it back, and does nothing if the page is already where it should be. */
+    static void straighten(View page) {
+        if (android.os.Build.VERSION.SDK_INT < 29) return;
+        View.AccessibilityDelegate was = page.getAccessibilityDelegate();
+        if (was == null || was instanceof Straight) return;
+        page.setAccessibilityDelegate(new Straight(was));
+    }
+
+    private static final class Straight extends View.AccessibilityDelegate {
+        private final View.AccessibilityDelegate was;
+        Straight(View.AccessibilityDelegate was) { this.was = was; }
+        @Override public android.view.accessibility.AccessibilityNodeProvider getAccessibilityNodeProvider(View v) {
+            android.view.accessibility.AccessibilityNodeProvider p = was.getAccessibilityNodeProvider(v);
+            return p == null ? null : new android.view.accessibility.AccessibilityNodeProvider() {
+                @Override public android.view.accessibility.AccessibilityNodeInfo createAccessibilityNodeInfo(int id) { return right(p.createAccessibilityNodeInfo(id)); }
+                private android.view.accessibility.AccessibilityNodeInfo right(android.view.accessibility.AccessibilityNodeInfo n) {
+                    android.view.accessibility.AccessibilityNodeInfo page = n == null ? null : p.createAccessibilityNodeInfo(HOST_VIEW_ID);
+                    if (page == null) return n;
+                    android.graphics.Rect r = new android.graphics.Rect(); int[] at = new int[2];
+                    page.getBoundsInScreen(r); v.getLocationOnScreen(at);
+                    if (r.left != 2 * at[0] || r.top != 2 * at[1]) return n; // right already, or wrong in a way this doesn't know
+                    n.getBoundsInScreen(r); r.offset(-at[0], -at[1]); n.setBoundsInScreen(r);
+                    return n;
+                }
+                @Override public boolean performAction(int id, int action, android.os.Bundle with) { return p.performAction(id, action, with); }
+                @Override public android.view.accessibility.AccessibilityNodeInfo findFocus(int focus) { return right(p.findFocus(focus)); }
+                @Override public java.util.List<android.view.accessibility.AccessibilityNodeInfo> findAccessibilityNodeInfosByText(String text, int id) { return p.findAccessibilityNodeInfosByText(text, id); }
+            };
+        }
+        @Override public void sendAccessibilityEvent(View v, int type) { was.sendAccessibilityEvent(v, type); }
+        @Override public void sendAccessibilityEventUnchecked(View v, android.view.accessibility.AccessibilityEvent e) { was.sendAccessibilityEventUnchecked(v, e); }
+        @Override public boolean dispatchPopulateAccessibilityEvent(View v, android.view.accessibility.AccessibilityEvent e) { return was.dispatchPopulateAccessibilityEvent(v, e); }
+        @Override public void onPopulateAccessibilityEvent(View v, android.view.accessibility.AccessibilityEvent e) { was.onPopulateAccessibilityEvent(v, e); }
+        @Override public void onInitializeAccessibilityEvent(View v, android.view.accessibility.AccessibilityEvent e) { was.onInitializeAccessibilityEvent(v, e); }
+        @Override public void onInitializeAccessibilityNodeInfo(View v, android.view.accessibility.AccessibilityNodeInfo n) { was.onInitializeAccessibilityNodeInfo(v, n); }
+        @Override public boolean performAccessibilityAction(View v, int action, android.os.Bundle with) { return was.performAccessibilityAction(v, action, with); }
+    }
 }
