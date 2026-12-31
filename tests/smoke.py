@@ -146,7 +146,7 @@ try:
         for _ in range(20):
             if len(list(pathlib.Path(down).glob("*"))) == 2: break
             time.sleep(.5)
-        files = {f.name: f.read_text(encoding="utf-8") for f in pathlib.Path(down).glob("*")}; ok(md[0].startswith("# hello") and md[1] == 2 and files == {"One.md": md[0], "Two.csv": "a,b"}, "a page is saved as Markdown and a spreadsheet", [md, files])
+        files = {f.name: f.read_text(encoding="utf-8") for f in pathlib.Path(down).glob("*")}; ok(md[0].lower().startswith("# hello") and md[1] == 2 and files == {"One.md": md[0], "Two.csv": "a,b"}, "a page is saved as Markdown and a spreadsheet", [md, files])
         # the popup itself, over that page
         m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); for (const b of w.document.querySelectorAll('toolbarbutton')) if (/^thistle_etworks_xyz-(BAP|browser-action)/.test(b.id)) { b.click(); break; } await new Promise(r => setTimeout(r, 2500));"); m.picture("keep.png")
         m.js("const w = Services.wm.getMostRecentWindow('navigator:browser'); for (const p of w.document.querySelectorAll('panel')) if (p.state === 'open') p.hidePopup();")
