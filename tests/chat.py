@@ -32,7 +32,7 @@ def fill(i, text):
     """Taps a box in the page and types in it. The page moves when the keyboard opens, so it looks again before a second tap."""
     global steps; steps += 1
     n = box(i); print("     box at", n[3]); sh("input", "tap", n[3][2] - 40, (n[3][1] + n[3][3]) // 2); time.sleep(3); shot(f"type-{steps}a"); print("     keyboard:", re.findall(r"mInputShown=\w+|mServedView=\S+|inputType=\S+", sh("dumpsys", "input_method"))[:4])
-    sh("input", "keyevent", 123); [sh("input", "keyevent", *[67] * 8) for _ in range(3)]; time.sleep(.5); sh("input", "text", text.replace(" ", "%s")); time.sleep(2); shot(f"type-{steps}b"); n = box(i); print("     box says:", n and n[:4])
+    sh("input", "keyevent", 123); [sh("input", "keyevent", *[67] * 8) for _ in range(3)]; time.sleep(.5); sh("input", "text", text.replace("#", "\\#").replace(" ", "%s")); time.sleep(2); shot(f"type-{steps}b"); n = box(i); print("     box says:", n and n[:4])
 try:
     print("room", room, "| direct connections", "blocked" if far else "allowed"); print(adb("install", "-r", "-g", apk, secs=240)); start(); time.sleep(20)
     m = Marionette(port); m("WebDriver:NewSession", capabilities={"alwaysMatch": {}}); m("WebDriver:SetTimeouts", script=60000); time.sleep(5)
