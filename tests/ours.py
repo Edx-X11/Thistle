@@ -67,6 +67,9 @@ try:
     print("settings:", cats, more)
     for c in dict.fromkeys(cats + more):
         k = re.sub(r"^pane", "", str(c)); k = k[:1].lower() + k[1:]; go("about:preferences#" + k, 2.2); look("settings " + k, "set-" + k)
+    # the shield as a person sees it, with a few real pages open
+    for u in ("https://etworks.xyz/", "https://en.wikipedia.org/wiki/Loch_Lomond", "https://archive.org/"): m.js(WIN + "w.gBrowser.selectedTab = w.gBrowser.addTrustedTab(args[0]);", u); time.sleep(6)
+    m.js(WIN + "w.FirefoxViewHandler.openTab(); await wait(7000);"); m.picture("real-view.png")
     # menus and panels
     m("Marionette:SetContext", value="chrome")
     def chrome(where, name=None): note(where, m.js(WIN + "const document = w.document;" + WALK + "walk(document); return out.filter(l => l.startsWith('SEEN'));")); name and m.picture(name + ".png")
