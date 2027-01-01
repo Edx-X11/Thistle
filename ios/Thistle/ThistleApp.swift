@@ -68,7 +68,11 @@ struct BrowserView: View {
                 Menu {
                     Button("New tab") { browser.open(Browser.home) }
                     Button("Reload") { browser.now?.web.reload() }
-                    if let u = browser.now?.web.url, u.host != Pages.host { ShareLink(item: u) }
+                    if let u = browser.now?.web.url, u.host != Pages.host {
+                        ShareLink(item: u)
+                        if let t = browser.now { Button(t.desktop ? "Phone version" : "Desktop version") { browser.desktop(t) } }
+                    }
+                    Button("Find in page") { browser.find() }
                     Divider()
                     ForEach(Pages.menu, id: \.path) { p in Button(p.name) { browser.page(p.path) } }
                     Divider()

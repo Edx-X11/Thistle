@@ -50,6 +50,27 @@ tap("Tabs", 2.5); tap("Close Example Domain", 1.5); ok(find("1 tab"), "closing o
 
 go("example.com"); go("example.org"); sh("input", "keyevent", 4); time.sleep(3); ok("example.com" in address(), "back goes to the page before", address())
 
+# a page of our own: links that belong to other apps, holding a link, finding words, bookmarks, a PDF and a page that isn't there
+import http.server, threading, functools, tempfile
+site = tempfile.mkdtemp(); pathlib.Path(site, "t.html").write_text("""<!doctype html><meta name=viewport content="width=device-width"><title>Test page</title><body style="font:24px sans-serif;margin:24px"><p><a href="tel:+441410000000">Ring us</a></p><p style="margin:60px 0"><a href="two.html">Second page</a></p><p>heather heather heather</p><p id=w></p><script>w.textContent = /Android/.test(navigator.userAgent) ? "as a phone" : "as a computer"</script>"""); pathlib.Path(site, "two.html").write_text("<!doctype html><title>Number two</title><h1>Two</h1>")
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 8077), functools.partial(Quiet, directory=site)).serve_forever, daemon=True).start(); adb("reverse", "tcp:8077", "tcp:8077")
+front = lambda: " ".join(x for x in sh("dumpsys", "activity", "activities").splitlines() if "ResumedActivity" in x)
+go("http://localhost:8077/t.html"); l = seen("Ring us", "as a phone"); ok(find("as a phone", l), "the test page opens", [n[0] for n in l]); at = find("Second page", l)
+tap("Ring us", 4); ok(PK not in front() and "ial" in front(), "a phone number opens the phone app", front()); start(); time.sleep(2)
+if at: x, y = at[3][0] + 40, (at[3][1] + at[3][3]) // 2; sh("input", "swipe", x, y, x, y, 1200); time.sleep(2)
+l = seen("Copy link"); shot("3b-held"); ok(all(find(x, l) for x in ("Open in new tab", "Open in the background", "Copy link", "Share link")), "holding a link offers what to do with it", [n[0] for n in l]); tap("Open in the background", 4); tap("Tabs", 2.5); l = seen("Number two"); ok(find("Number two", l), "and opens it behind this page", [n[0] or n[1] for n in l]); tap("Close Number two", 1.5); tap("Test page", 2)
+tap("Menu"); shot("3c-menu"); tap("Find in page", 2); sh("input", "text", "heather"); time.sleep(2); l = seen("1 of 3"); shot("3d-find"); ok(find("1 of 3", l), "find counts the words", [n[0] for n in l]); tap("Next", 1.5); ok(find("2 of 3", seen("2 of 3")), "and goes to the next"); tap("Previous", 1.5); ok(find("1 of 3", seen("1 of 3")), "and back"); tap("Close find", 1); ok(find("bar"), "closing find brings the address bar back")
+tap("Menu"); tap("Desktop version", 4); ok(find("as a computer", seen("as a computer")), "a site can be asked for its computer version"); tap("Menu"); tap("Phone version", 4); ok(find("as a phone", seen("as a phone")), "and for its phone version again")
+tap("Menu"); tap("Add bookmark", 1); tap("Menu"); ok(find("Remove bookmark"), "the page is bookmarked"); tap("Bookmarks", 2); l = seen("Test page"); shot("3e-bookmarks"); ok(find("Test page", l), "bookmarks list it", [n[0] for n in l]); tap("Test page", 4); ok("localhost" in address(), "and open it", address()); tap("Menu"); tap("Bookmarks", 2); tap("Remove Test page", 1.5); tap("OK", 1); ok(not find("Remove Test page"), "and it can be removed"); sh("input", "keyevent", 4); time.sleep(1.5)
+tap("Menu"); tap("Save as PDF", 6); there = lambda: sh("ls", "-R", "/sdcard/Download", f"/sdcard/Android/data/{PK}/files")
+for _ in range(10):
+    if "Test page.pdf" in there(): break
+    time.sleep(1)
+ok("Test page.pdf" in there(), "a page is saved as a PDF", there()[:300])
+go("https://nosuchsite.invalid"); l = seen("Can't find nosuchsite.invalid"); shot("3f-oops"); ok(any("find nosuchsite.invalid" in n[0] for n in l), "a page that isn't there says so", [n[0] for n in l]); go("example.com"); ok("example.com" in address(), "and the next page opens", address())
+
 tap("Menu"); tap("Settings", 2); l = seen("Theme"); shot("4-settings"); ok(all(find(x, l) for x in ("Look", "Theme", "Address bar", "Text size on websites", "Keep my tabs")), "settings open", [n[0] for n in l])
 setting("Address bar", "At the top"); setting("Theme", "Light"); shot("5-light"); setting("Search with", "Bing"); ok(find("Bing"), "the search engine changes"); setting("Text size on websites", "130%")
 sh("input", "swipe", 500, 1500, 500, 300, 400); time.sleep(1.5); shot("6-settings-end"); ok(find("Clear browsing data", seen("Clear browsing data")), "clearing is there")

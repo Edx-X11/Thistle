@@ -13,6 +13,7 @@
                 <data android:scheme="http" /><data android:scheme="https" />
             </intent-filter>
         </activity>
+        <activity android:name=".Bookmarks" android:label="Bookmarks" android:exported="false" />
         <activity android:name=".SettingsActivity" android:label="Settings" android:exported="false" />
     </application>
 </manifest>

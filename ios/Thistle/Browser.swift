@@ -24,6 +24,8 @@ final class Tab: ObservableObject, Identifiable {
     @Published var progress = 1.0
     /// How the page looked when you last left it, for the tab view.
     @Published var picture: UIImage?
+    /// Ask websites for the version they give computers.
+    @Published var desktop = false
     var watching: [NSKeyValueObservation] = []
     init(web: WKWebView, own: Bool) { self.web = web; self.own = own }
 }
@@ -73,7 +75,7 @@ final class Browser: NSObject, ObservableObject {
         else { if let blocker { u.add(blocker) }; addScripts(to: u) }
         let web = WKWebView(frame: .zero, configuration: c)
         if !own { web.pageZoom = CGFloat(UserDefaults.standard.object(forKey: "size") as? Int ?? 100) / 100 }
-        web.navigationDelegate = self; web.uiDelegate = self; web.allowsBackForwardNavigationGestures = true
+        web.navigationDelegate = self; web.uiDelegate = self; web.allowsBackForwardNavigationGestures = true; web.isFindInteractionEnabled = true
         let t = Tab(web: web, own: own)
         t.watching = [
             web.observe(\.title) { [weak self, weak t] w, _ in Task { @MainActor in t?.title = w.title ?? ""; self?.refresh() } },
@@ -97,6 +99,8 @@ final class Browser: NSObject, ObservableObject {
         let t = make(own: true); show(t); t.web.loadHTMLString(html, baseURL: base)
     }
 
+    func find() { now?.web.findInteraction?.presentFindNavigator(showingReplace: false) }
+    func desktop(_ t: Tab) { t.desktop.toggle(); objectWillChange.send(); t.web.reload() }
     func show(_ t: Tab) { if now?.id != t.id { snap() }; now = t; refresh() }
     /// Keeps a picture of the page on screen.
     func snap(then done: @escaping () -> Void = {}) {
@@ -138,7 +142,11 @@ final class Browser: NSObject, ObservableObject {
 }
 
 extension Browser: WKNavigationDelegate, WKUIDelegate {
-    func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction) async -> WKNavigationActionPolicy {
+    func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, preferences p: WKWebpagePreferences) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
+        p.preferredContentMode = tabs.first { $0.web === w }?.desktop == true ? .desktop : .recommended
+        return (await policy(w, a), p)
+    }
+    private func policy(_ w: WKWebView, _ a: WKNavigationAction) async -> WKNavigationActionPolicy {
         let own = tabs.first { $0.web === w }?.own ?? false
         guard let url = a.request.url else { return .cancel }
         if own { // Thistle's pages never become a website: links open in a new tab

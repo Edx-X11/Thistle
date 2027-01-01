@@ -34,6 +34,16 @@ final class Downloads {
         }).start()).setNegativeButton("Cancel", (d, w) -> { try { r.body.close(); } catch (IOException ignored) { } }).show();
     }
 
+    /** Something Thistle made itself, so there's nothing to ask. */
+    static void keep(Activity on, String name, String type, InputStream from) {
+        new Thread(() -> {
+            String said = "Saved " + name + " to Downloads";
+            try (InputStream in = from) { write(on, name, type, in); } catch (IOException e) { said = "Couldn't save " + name; }
+            String text = said;
+            on.runOnUiThread(() -> Toast.makeText(on, text, Toast.LENGTH_LONG).show());
+        }).start();
+    }
+
     private static void write(Activity on, String name, String type, InputStream in) throws IOException {
         if (Build.VERSION.SDK_INT < 29) { // older Android: the app's own Downloads folder needs no permission
             File dir = on.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);

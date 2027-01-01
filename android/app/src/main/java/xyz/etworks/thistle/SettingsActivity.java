@@ -160,7 +160,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private void clear() {
-        new AlertDialog.Builder(this).setTitle("Clear browsing data?").setMessage("This signs you out of websites. Your Vault, feeds and page scripts stay, and so do your open tabs.").setNegativeButton("Cancel", null)
+        new AlertDialog.Builder(this).setTitle("Clear browsing data?").setMessage("This signs you out of websites. Your bookmarks, Vault, feeds and page scripts stay, and so do your open tabs.").setNegativeButton("Cancel", null)
                 .setPositiveButton("Clear", (d, w) -> {
                     if (MainActivity.runtime() == null) return;
                     // websites only: the extensions keep what they've saved

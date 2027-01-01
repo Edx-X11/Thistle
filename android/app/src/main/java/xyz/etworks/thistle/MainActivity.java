@@ -28,7 +28,10 @@ import org.mozilla.geckoview.ContentBlocking;
 import org.mozilla.geckoview.GeckoResult;
 import org.mozilla.geckoview.GeckoRuntime;
 import org.mozilla.geckoview.GeckoRuntimeSettings;
+import org.mozilla.geckoview.AllowOrDeny;
 import org.mozilla.geckoview.GeckoSession;
+import org.mozilla.geckoview.GeckoSessionSettings;
+import org.mozilla.geckoview.WebRequestError;
 import org.mozilla.geckoview.GeckoView;
 import org.mozilla.geckoview.WebResponse;
 
@@ -51,7 +54,7 @@ public final class MainActivity extends Activity {
     private static final class Tab {
         GeckoSession session;
         String url = "", title = "";
-        boolean back, forward;
+        boolean back, forward, desktop;
         /** Brought back from last time, and not loaded until someone looks at it. */
         boolean asleep;
         Bitmap shot;
@@ -64,7 +67,7 @@ public final class MainActivity extends Activity {
     private EditText address;
     private Button count;
     private ProgressBar progress;
-    private LinearLayout bar;
+    private LinearLayout bar, finder;
     private FrameLayout root;
     private TabGrid grid;
     private int theme;
@@ -194,7 +197,7 @@ public final class MainActivity extends Activity {
 
     /** New colours or a moved bar, around the same open pages. */
     private void rebuild() {
-        hideGrid();
+        hideGrid(); hideFind();
         view.releaseSession();
         buildScreen();
         if (now != null) { view.setSession(now.session); Ui.straighten(view); refresh(); }
@@ -265,10 +268,23 @@ public final class MainActivity extends Activity {
     private void showMenu(View at) {
         picture(null); // the menu can lead to another tab, and this is the last look at this one
         PopupMenu m = new PopupMenu(this, at);
+        boolean site = now != null && now.url.matches("(?i)https?://.*");
         item(m, "New tab", () -> open(Prefs.home(this)));
         if (now != null && now.forward) item(m, "Forward", () -> now.session.goForward());
         item(m, "Reload", () -> { if (now != null) now.session.reload(); });
-        item(m, "Share", () -> { if (now != null) startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, now.url), null)); });
+        if (site) {
+            Tab t = now;
+            boolean kept = Bookmarks.has(this, t.url);
+            item(m, kept ? "Remove bookmark" : "Add bookmark", () -> { if (kept) Bookmarks.remove(this, t.url); else Bookmarks.add(this, t.url, t.title); say(kept ? "Bookmark removed" : "Bookmark added"); });
+        }
+        item(m, "Bookmarks", () -> startActivity(new Intent(this, Bookmarks.class)));
+        if (now != null) item(m, "Find in page", this::showFind);
+        if (site) {
+            Tab t = now;
+            item(m, t.desktop ? "Phone version" : "Desktop version", () -> desktop(t));
+            item(m, "Save as PDF", () -> pdf(t));
+        }
+        item(m, "Share", () -> { if (now != null) share(now.url); });
         item(m, "Patch chat", () -> page("thistle", "patch/patch.html"));
         item(m, "Feeds", () -> page("thistle", "feeds/feeds.html"));
         item(m, "Weather", () -> page("weather", "panel.html"));
@@ -277,6 +293,92 @@ public final class MainActivity extends Activity {
         item(m, "Settings", () -> startActivity(new Intent(this, SettingsActivity.class)));
         m.show();
     }
+
+    private void desktop(Tab t) {
+        t.desktop = !t.desktop;
+        GeckoSessionSettings s = t.session.getSettings();
+        s.setUserAgentMode(t.desktop ? GeckoSessionSettings.USER_AGENT_MODE_DESKTOP : GeckoSessionSettings.USER_AGENT_MODE_MOBILE);
+        s.setViewportMode(t.desktop ? GeckoSessionSettings.VIEWPORT_MODE_DESKTOP : GeckoSessionSettings.VIEWPORT_MODE_MOBILE);
+        t.session.reload();
+    }
+
+    private void pdf(Tab t) {
+        String name = (t.title.isEmpty() ? shown(t) : t.title).replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").trim();
+        String file = (name.length() > 80 ? name.substring(0, 80).trim() : name.isEmpty() ? "Page" : name) + ".pdf";
+        t.session.saveAsPdf().accept(in -> { if (in == null) say("Couldn't make a PDF of this page."); else Downloads.keep(this, file, "application/pdf", in); }, e -> say("Couldn't make a PDF of this page."));
+    }
+
+    // ---------------------------------------------------------------- find in page
+
+    private void showFind() {
+        if (finder != null || now == null) return;
+        Tab t = now;
+        finder = new LinearLayout(this);
+        finder.setGravity(Gravity.CENTER_VERTICAL); finder.setBackgroundColor(getColor(R.color.bg)); finder.setPadding(dp(8), dp(6), 0, dp(6)); finder.setClickable(true);
+        EditText words = new EditText(this);
+        words.setSingleLine(true); words.setTextSize(16); words.setHint("Find in page"); words.setTextColor(getColor(R.color.ink)); words.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        words.setBackground(Ui.box(this, R.color.panel, 12, 0, 0)); words.setPadding(dp(14), dp(11), dp(14), dp(11));
+        android.widget.TextView said = Ui.text(this, "", 14, R.color.ink);
+        said.setPadding(dp(10), 0, dp(2), 0); said.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        t.session.getFinder().setDisplayFlags(GeckoSession.FINDER_DISPLAY_HIGHLIGHT_ALL);
+        java.util.function.BiConsumer<String, Integer> look = (s, flags) -> t.session.getFinder().find(s, flags).accept(r -> {
+            if (r == null || s != null && !words.getText().toString().equals(s)) return; // an answer to something typed earlier
+            said.setText(!r.found ? "None" : r.total > 0 ? r.current + " of " + r.total : ""); }, e -> { });
+        words.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable s) { if (s.length() == 0) { t.session.getFinder().clear(); said.setText(""); } else look.accept(s.toString(), 0); }
+        });
+        words.setOnEditorActionListener((v, a, e) -> { if ((e == null || e.getAction() == android.view.KeyEvent.ACTION_DOWN) && words.length() > 0) look.accept(null, 0); return true; });
+        finder.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+        finder.addView(said);
+        finder.addView(Ui.icon(this, R.drawable.up, "Previous", v -> { if (words.length() > 0) look.accept(null, GeckoSession.FINDER_FIND_BACKWARDS); }), new LinearLayout.LayoutParams(dp(44), dp(48)));
+        finder.addView(Ui.icon(this, R.drawable.down, "Next", v -> { if (words.length() > 0) look.accept(null, 0); }), new LinearLayout.LayoutParams(dp(44), dp(48)));
+        finder.addView(Ui.icon(this, R.drawable.close, "Close find", v -> hideFind()), new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout all = (LinearLayout) root.getChildAt(0);
+        all.addView(finder, all.indexOfChild(bar), new LinearLayout.LayoutParams(-1, -2));
+        bar.setVisibility(View.GONE);
+        words.requestFocus();
+        words.postDelayed(() -> ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(words, 0), 150);
+    }
+
+    private boolean hideFind() {
+        if (finder == null) return false;
+        ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(finder.getWindowToken(), 0);
+        ((LinearLayout) root.getChildAt(0)).removeView(finder);
+        finder = null; bar.setVisibility(View.VISIBLE);
+        for (Tab t : tabs) if (t.session.isOpen()) t.session.getFinder().clear();
+        view.requestFocus();
+        return true;
+    }
+
+    // ---------------------------------------------------------------- pressing and holding something
+
+    private void held(GeckoSession.ContentDelegate.ContextElement e) {
+        String link = e.linkUri, pic = e.type == GeckoSession.ContentDelegate.ContextElement.TYPE_IMAGE ? e.srcUri : null;
+        List<String> names = new ArrayList<>(); List<Runnable> does = new ArrayList<>();
+        java.util.function.BiConsumer<String, Runnable> can = (n, f) -> { names.add(n); does.add(f); };
+        if (link != null && link.matches("(?i)https?://.*")) {
+            can.accept("Open in new tab", () -> open(link));
+            can.accept("Open in the background", () -> { behind(link); say("Opened behind this page"); });
+        }
+        if (link != null && !link.toLowerCase(java.util.Locale.ROOT).startsWith("javascript:")) {
+            can.accept("Copy link", () -> copy(link.replaceFirst("(?i)^(mailto|tel):", "")));
+            can.accept("Share link", () -> share(link));
+        }
+        if (pic != null && pic.matches("(?i)https?://.*")) {
+            can.accept("Open picture", () -> open(pic));
+            can.accept("Copy picture's address", () -> copy(pic));
+        }
+        if (names.isEmpty()) return;
+        String title = link != null ? link : e.altText != null && !e.altText.isEmpty() ? e.altText : pic;
+        new AlertDialog.Builder(this).setTitle(title.length() > 120 ? title.substring(0, 120) + "\u2026" : title).setItems(names.toArray(new String[0]), (d, i) -> does.get(i).run()).show();
+    }
+
+    private void copy(String s) { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("link", s)); if (android.os.Build.VERSION.SDK_INT < 33) say("Copied"); }
+    private void share(String s) { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, s), null)); }
+
+    private void behind(String url) { Tab t = make(); t.url = url; t.session.open(runtime); t.session.loadUri(url); refresh(); }
 
     private static void item(PopupMenu m, String title, Runnable f) {
         m.getMenu().add(title).setOnMenuItemClickListener(i -> { f.run(); return true; });
@@ -348,6 +450,7 @@ public final class MainActivity extends Activity {
     }
 
     private void show(Tab t) {
+        if (t != now) hideFind();
         if (now != null && now != t) runtime.getWebExtensionController().setTabActive(now.session, false);
         now = t;
         if (t.asleep && !t.session.isOpen()) t.session.open(runtime);
@@ -377,6 +480,12 @@ public final class MainActivity extends Activity {
             @Override public void onCanGoBack(GeckoSession x, boolean can) { t.back = can; }
             @Override public void onCanGoForward(GeckoSession x, boolean can) { t.forward = can; }
             @Override public void onLocationChange(GeckoSession x, String url, List<GeckoSession.PermissionDelegate.ContentPermission> p, Boolean gesture) { if (t.asleep) return; t.url = url == null ? "" : url; if (t == now) refresh(); }
+            @Override public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession x, LoadRequest r) {
+                if (!Links.elsewhere(r.uri)) return GeckoResult.allow();
+                if (t == now) Links.open(MainActivity.this, prompts, r.uri, r.hasUserGesture, u -> t.session.loadUri(u));
+                return GeckoResult.deny();
+            }
+            @Override public GeckoResult<String> onLoadError(GeckoSession x, String uri, WebRequestError e) { return GeckoResult.fromValue(Oops.page(uri, e)); }
             @Override public GeckoResult<GeckoSession> onNewSession(GeckoSession x, String uri) {
                 Tab n = make(); // Gecko opens it and loads the page itself
                 view.post(() -> { if (tabs.contains(n)) show(n); });
@@ -388,11 +497,12 @@ public final class MainActivity extends Activity {
         });
         s.setContentDelegate(new GeckoSession.ContentDelegate() {
             @Override public void onTitleChange(GeckoSession x, String title) { if (t.asleep) return; t.title = title == null ? "" : title; if (t == now) refresh(); }
+            @Override public void onContextMenu(GeckoSession x, int left, int down, ContextElement e) { if (t == now) held(e); }
             @Override public void onCloseRequest(GeckoSession x) { close(t); }
             @Override public void onCrash(GeckoSession x) { recover(t); }
             @Override public void onKill(GeckoSession x) { recover(t); }
             @Override public void onFullScreen(GeckoSession x, boolean on) {
-                bar.setVisibility(on ? View.GONE : View.VISIBLE); progress.setVisibility(on ? View.GONE : View.VISIBLE);
+                hideFind(); bar.setVisibility(on ? View.GONE : View.VISIBLE); progress.setVisibility(on ? View.GONE : View.VISIBLE);
                 if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
             }
             @Override public void onExternalResponse(GeckoSession x, WebResponse r) { Downloads.save(MainActivity.this, r); }
@@ -444,7 +554,7 @@ public final class MainActivity extends Activity {
     public void onBackPressed() { back(); }
 
     private void back() {
-        if (hideGrid()) return;
+        if (hideGrid() || hideFind()) return;
         if (address.hasFocus()) view.requestFocus();
         else if (now != null && now.back) now.session.goBack();
         else if (tabs.size() > 1) close(now);
