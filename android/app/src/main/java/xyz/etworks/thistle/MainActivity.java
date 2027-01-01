@@ -301,6 +301,7 @@ public final class MainActivity extends Activity {
     private void fill(Tab t) {
         String base = PAGES.get("thistle");
         if (base == null) { say("Still starting. Try again in a moment."); return; }
+        ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(view.getWindowToken(), 0); // or Back would only close the keyboard
         open(base + "vault/fill.html?for=" + Uri.encode(t.url));
         now.from = t;
     }
