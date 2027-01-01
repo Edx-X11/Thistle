@@ -61,6 +61,10 @@ Nearly everything is there, on the toolbar.
 | Vault | [Passwords](The-Vault) |
 | Workspaces, Protection, Memory | [Keeping tabs in order](Workspaces) |
 
+## Look up an address
+
+Select an address on any page, right-click it, and choose **Find on Thistle Maps**. A link to Google Maps, Apple Maps or OpenStreetMap has **Open on Thistle Maps**.
+
 ## Keep a page, from 0.1.8
 
 Press the Thistle button on any website and look under **Keep this page**. You can copy or save it as Markdown, which note apps such as Obsidian read, or save its tables for a spreadsheet. **Save as a picture** draws the whole page from top to bottom, even the part you can't see.

@@ -32,7 +32,8 @@
     "<all_urls>",
     "theme",
     "topSites",
-    "bookmarks"
+    "bookmarks",
+    "menus"
   ],
   "background": {
     "scripts": [
@@ -47,6 +48,7 @@
       "mood/mood.js",
       "past/archive.js",
       "background.js",
+      "maps.js",
       "chrome/convert.js",
       "chrome/update.js"
     ]
