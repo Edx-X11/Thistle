@@ -10,7 +10,9 @@ Export your passwords as CSV from your old browser or password manager, press **
 
 ## Filling in
 
-On desktop, press the Thistle button on a sign-in page. Logins are only offered on the site they were saved for, over HTTPS. **Save this page's login** keeps what you've typed. On Android and iOS, open the Vault and copy.
+On desktop, press the Thistle button on a sign-in page. Logins are only offered on the site they were saved for, over HTTPS. **Save this page's login** keeps what you've typed. 
+
+On a phone, from 0.1.8, press **Fill password** in the menu on a sign-in page, unlock the Vault and pick a login. You go straight back to the page with it filled in. The same screen can save what you've typed. On iPhone the Vault locks again as soon as that screen closes.
 
 ## Passkeys
 

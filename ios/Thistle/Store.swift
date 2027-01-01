@@ -38,6 +38,8 @@ final class Store {
 @MainActor
 final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     private let store: Store, own: Bool
+    /// Runs code in the page that Fill password was pressed on. Only that one page of Thistle's is given this.
+    var run: ((String) async -> Any?)?
     init(store: Store, own: Bool) { self.store = store; self.own = own }
 
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) async -> (Any?, String?) {
@@ -52,6 +54,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         case "set":
             guard let v = b["values"] as? [String: Any] else { return (nil, "bad values") }
             do { try store.set(v.mapValues { $0 as? String }); return (true, nil) } catch { return (nil, "Couldn't save: \(error.localizedDescription)") }
+        case "run":
+            guard let run, let code = b["code"] as? String else { return (nil, "not allowed") }
+            return (await run(code) ?? NSNull(), nil)
         case "logs": return (store.logs, nil)
         case "clear-logs": store.clearLogs(); return (true, nil)
         case "fetch":

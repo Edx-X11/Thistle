@@ -10,7 +10,7 @@
   };
   const net = globalThis.fetch.bind(globalThis);
   globalThis.browser = {
-    storage: { local }, tabs: {}, browserAction: {}, contentScripts: { register: async () => ({ unregister() {} }) },
+    storage: { local }, tabs: { query: async () => { const u = new URLSearchParams(location.search).get('for'); return u ? [{ id: 1, url: u, active: true }] : []; }, executeScript: async (id, o) => [await app({ op: 'run', code: o.code })] }, browserAction: {}, contentScripts: { register: async () => ({ unregister() {} }) },
     runtime: { getURL: p => location.origin + '/' + p, getManifest: () => ({ version: '0' }), onMessage: { addListener: f => L.push(f) },
       sendMessage: async m => { if (m.op === 'logs' || m.op === 'clear-logs') return app(m); for (const f of L) { const r = await f(m, { url: location.origin + '/' }); if (r !== undefined) return r; } return null; } },
   };

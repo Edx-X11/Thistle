@@ -13,7 +13,7 @@ def page(src, extra=(), files=None):
     html = html[:first] + head + html[first:]
     return re.sub(r'<script src="([^"]+)"></script>', lambda m: script(read(d / m[1])), html)
 starters = {f"starters/{p.name}": read(p) for p in sorted((E / "scripts/starters").glob("*.rbis"))}
-made = {"patch.html": page(E / "patch/patch.html"), "feeds.html": page(E / "feeds/feeds.html"), "vault.html": page(E / "vault/vault.html", BACK), "scripts.html": page(E / "scripts/scripts.html", BACK, starters), "weather.html": page(W / "panel.html"),
+made = {"patch.html": page(E / "patch/patch.html"), "feeds.html": page(E / "feeds/feeds.html"), "vault.html": page(E / "vault/vault.html", BACK), "fill.html": page(E / "vault/fill.html", BACK), "scripts.html": page(E / "scripts/scripts.html", BACK, starters), "weather.html": page(W / "panel.html"),
         "engine.js": "\n".join(read(E / f"shared/{n}.js") for n in ("parser", "interp", "meta", "keep", "page-api", "bridge"))}
 # trackers.json: the best-known trackers and ad servers, for WebKit's own blocker
 HOSTS = "doubleclick.net googlesyndication.com googleadservices.com google-analytics.com googletagmanager.com googletagservices.com adservice.google.com connect.facebook.net facebook.com/tr amazon-adsystem.com adnxs.com criteo.com criteo.net taboola.com outbrain.com scorecardresearch.com quantserve.com hotjar.com mixpanel.com segment.io segment.com fullstory.com clarity.ms bat.bing.com ads-twitter.com analytics.tiktok.com pubmatic.com rubiconproject.com openx.net casalemedia.com moatads.com chartbeat.com newrelic.com nr-data.net adsrvr.org bluekai.com demdex.net krxd.net mathtag.com smartadserver.com teads.tv sharethrough.com zedo.com yieldmo.com branch.io appsflyer.com adjust.com".split()

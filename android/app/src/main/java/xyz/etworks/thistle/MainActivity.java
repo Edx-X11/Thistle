@@ -58,6 +58,8 @@ public final class MainActivity extends Activity {
         /** Brought back from last time, and not loaded until someone looks at it. */
         boolean asleep;
         Bitmap shot;
+        /** The tab it was opened from, to go back to when it closes. */
+        Tab from;
     }
 
     private static final int PERMISSIONS = 1;
@@ -112,7 +114,7 @@ public final class MainActivity extends Activity {
 
     /** Thistle's own pages get a new address on every phone, so they're kept by name. */
     private static String kept(String url) {
-        for (Map.Entry<String, String> p : PAGES.entrySet()) if (url.startsWith(p.getValue())) return "own:" + p.getKey() + "/" + url.substring(p.getValue().length()).split("[?#]")[0];
+        for (Map.Entry<String, String> p : PAGES.entrySet()) if (url.startsWith(p.getValue() + "vault/fill.html")) return ""; else if (url.startsWith(p.getValue())) return "own:" + p.getKey() + "/" + url.substring(p.getValue().length()).split("[?#]")[0];
         return url.startsWith("own:") || url.matches("(?i)https?://.*") ? url : "";
     }
 
@@ -277,6 +279,7 @@ public final class MainActivity extends Activity {
             boolean kept = Bookmarks.has(this, t.url);
             item(m, kept ? "Remove bookmark" : "Add bookmark", () -> { if (kept) Bookmarks.remove(this, t.url); else Bookmarks.add(this, t.url, t.title); say(kept ? "Bookmark removed" : "Bookmark added"); });
         }
+        if (site) { Tab t = now; item(m, "Fill password", () -> fill(t)); }
         item(m, "Bookmarks", () -> startActivity(new Intent(this, Bookmarks.class)));
         if (now != null) item(m, "Find in page", this::showFind);
         if (site) {
@@ -292,6 +295,14 @@ public final class MainActivity extends Activity {
         item(m, "Page scripts", () -> page("thistle", "scripts/scripts.html"));
         item(m, "Settings", () -> startActivity(new Intent(this, SettingsActivity.class)));
         m.show();
+    }
+
+    /** The Vault's page for signing in. It fills the page it came from, and then asks to be closed. */
+    private void fill(Tab t) {
+        String base = PAGES.get("thistle");
+        if (base == null) { say("Still starting. Try again in a moment."); return; }
+        open(base + "vault/fill.html?for=" + Uri.encode(t.url));
+        now.from = t;
     }
 
     private void desktop(Tab t) {
@@ -467,7 +478,7 @@ public final class MainActivity extends Activity {
         tabs.remove(t);
         if (now == t) { view.releaseSession(); now = null; }
         t.session.close();
-        if (tabs.isEmpty()) open(Prefs.home(this)); else if (now == null) show(tabs.get(Math.max(0, i - 1)));
+        if (tabs.isEmpty()) open(Prefs.home(this)); else if (now == null) show(t.from != null && tabs.contains(t.from) ? t.from : tabs.get(Math.max(0, i - 1)));
         refresh();
     }
 
@@ -482,12 +493,17 @@ public final class MainActivity extends Activity {
             @Override public void onLocationChange(GeckoSession x, String url, List<GeckoSession.PermissionDelegate.ContentPermission> p, Boolean gesture) { if (t.asleep) return; t.url = url == null ? "" : url; if (t == now) refresh(); }
             @Override public GeckoResult<AllowOrDeny> onLoadRequest(GeckoSession x, LoadRequest r) {
                 if (!Links.elsewhere(r.uri)) return GeckoResult.allow();
+                if (r.uri.equalsIgnoreCase("thistle:done")) { // only Thistle's own pages can say this
+                    String base = PAGES.get("thistle");
+                    if (base != null && t.url.startsWith(base)) view.post(() -> close(t));
+                    return GeckoResult.deny();
+                }
                 if (t == now) Links.open(MainActivity.this, prompts, r.uri, r.hasUserGesture, u -> t.session.loadUri(u));
                 return GeckoResult.deny();
             }
             @Override public GeckoResult<String> onLoadError(GeckoSession x, String uri, WebRequestError e) { return GeckoResult.fromValue(Oops.page(uri, e)); }
             @Override public GeckoResult<GeckoSession> onNewSession(GeckoSession x, String uri) {
-                Tab n = make(); // Gecko opens it and loads the page itself
+                Tab n = make(); n.from = t; // Gecko opens it and loads the page itself
                 view.post(() -> { if (tabs.contains(n)) show(n); });
                 return GeckoResult.fromValue(n.session);
             }

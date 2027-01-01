@@ -82,6 +82,7 @@ struct BrowserView: View {
                     if let u = browser.now?.web.url, u.host != Pages.host {
                         ShareLink(item: u)
                         if let t = browser.now {
+                            Button("Fill password") { browser.fill(t) }
                             Button(marks.has(u) ? "Remove bookmark" : "Add bookmark") { let had = marks.has(u); marks.flip(u, t.title); say(had ? "Bookmark removed" : "Bookmark added") }
                             Button(t.desktop ? "Phone version" : "Desktop version") { browser.desktop(t) }
                             Button("Save as PDF") { say(PDF.save(t.web, t.title).map { "Saved \($0) in Files" } ?? "Couldn't make a PDF of this page.") }

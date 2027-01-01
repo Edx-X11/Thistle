@@ -28,6 +28,8 @@ final class Tab: ObservableObject, Identifiable {
     @Published var desktop = false
     /// Brought back from last time, and not loaded until someone looks at it.
     var waiting: URL?
+    /// The tab it was opened from, to go back to when it closes.
+    weak var from: Tab?
     var watching: [NSKeyValueObservation] = []
     init(web: WKWebView, own: Bool) { self.web = web; self.own = own }
 }
@@ -73,7 +75,7 @@ final class Browser: NSObject, ObservableObject {
     /// Thistle's own pages are kept by name, because they're made again rather than loaded.
     func remember() {
         guard Self.keeps else { return UserDefaults.standard.removeObject(forKey: "tabs") }
-        let l = tabs.compactMap { t -> Kept? in guard let u = place(t), ["http", "https"].contains(u.scheme ?? "") else { return nil }; return Kept(url: t.own ? "own:" + u.lastPathComponent : u.absoluteString, title: t.title, now: t.id == now?.id) }
+        let l = tabs.compactMap { t -> Kept? in guard let u = place(t), !(t.own && u.lastPathComponent == "fill"), ["http", "https"].contains(u.scheme ?? "") else { return nil }; return Kept(url: t.own ? "own:" + u.lastPathComponent : u.absoluteString, title: t.title, now: t.id == now?.id) }
         UserDefaults.standard.set(try? JSONEncoder().encode(l), forKey: "tabs")
     }
     private func comeBack() -> Bool {
@@ -93,13 +95,13 @@ final class Browser: NSObject, ObservableObject {
 
     // MARK: tabs
 
-    private func make(own: Bool, from given: WKWebViewConfiguration? = nil) -> Tab {
+    private func make(own: Bool, from given: WKWebViewConfiguration? = nil, run: ((String) async -> Any?)? = nil) -> Tab {
         let c = given ?? WKWebViewConfiguration()
         if given == nil { c.allowsInlineMediaPlayback = true }
         let u = WKUserContentController()
         c.userContentController = u
         c.upgradeKnownHostsToHTTPS = true
-        if own { u.addScriptMessageHandler(Bridge(store: store, own: true), contentWorld: .page, name: "thistle") }
+        if own { let b = Bridge(store: store, own: true); b.run = run; u.addScriptMessageHandler(b, contentWorld: .page, name: "thistle") }
         else { if let blocker { u.add(blocker) }; addScripts(to: u) }
         let web = WKWebView(frame: .zero, configuration: c)
         if !own { web.pageZoom = CGFloat(UserDefaults.standard.object(forKey: "size") as? Int ?? 100) / 100 }
@@ -129,6 +131,14 @@ final class Browser: NSObject, ObservableObject {
 
     func find() { now?.web.findInteraction?.presentFindNavigator(showingReplace: false) }
     func desktop(_ t: Tab) { t.desktop.toggle(); objectWillChange.send(); t.web.reload() }
+    /// The Vault's page for signing in. It fills the page it came from, and then asks to be closed.
+    func fill(_ t: Tab) {
+        guard !t.own, let u = t.web.url, let html = Pages.text("fill.html") else { return }
+        var c = URLComponents(string: "https://\(Pages.host)/fill")!; c.queryItems = [URLQueryItem(name: "for", value: u.absoluteString)]
+        c.percentEncodedQuery = c.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        let f = make(own: true, run: { [weak t] code in try? await t?.web.evaluateJavaScript(code, in: nil, contentWorld: .defaultClient) })
+        f.from = t; show(f); f.web.loadHTMLString(html, baseURL: c.url!)
+    }
     func show(_ t: Tab) { if now?.id != t.id { snap() }; now = t; if let u = t.waiting { t.waiting = nil; t.web.load(URLRequest(url: u)) }; refresh() }
     /// Keeps a picture of the page on screen.
     func snap(then done: @escaping () -> Void = {}) {
@@ -139,7 +149,7 @@ final class Browser: NSObject, ObservableObject {
     func closeAll() { for t in tabs { t.web.stopLoading() }; tabs = []; now = nil; open(Self.home) }
     func size(_ p: Int) { UserDefaults.standard.set(p, forKey: "size"); for t in tabs where !t.own { t.web.pageZoom = CGFloat(p) / 100 } }
     func forget() async { await WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) }
-    func close(_ t: Tab) { t.web.stopLoading(); tabs.removeAll { $0.id == t.id }; if now?.id == t.id { now = tabs.last }; if tabs.isEmpty { open(Self.home) }; refresh() }
+    func close(_ t: Tab) { t.web.stopLoading(); tabs.removeAll { $0.id == t.id }; if now?.id == t.id { now = nil; if let b = t.from, tabs.contains(where: { $0.id == b.id }) { show(b) } else if let l = tabs.last { show(l) } }; if tabs.isEmpty { open(Self.home) }; refresh() }
     private func refresh() { guard let t = now else { shown = ""; return }; shown = t.own ? t.title : (t.web.url?.scheme == "http" ? "Not secure: " : "") + (t.web.url?.host() ?? "") }
 
     func go(_ text: String) {
@@ -178,6 +188,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         let own = tabs.first { $0.web === w }?.own ?? false
         guard let url = a.request.url else { return .cancel }
         if own { // Thistle's pages never become a website: links open in a new tab
+            if url.absoluteString == "thistle:done" { if let t = tabs.first(where: { $0.web === w }) { close(t) }; return .cancel }
             if url.host == Pages.host || url.scheme == "about" || url.scheme == "blob" { return a.shouldPerformDownload ? .download : .allow }
             open(url); return .cancel
         }
@@ -198,7 +209,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {
         if tabs.first(where: { $0.web === w })?.own == true { if let u = a.request.url { open(u) }; return nil }
-        let t = make(own: false, from: c); show(t); return t.web
+        let t = make(own: false, from: c); t.from = tabs.first { $0.web === w }; show(t); return t.web
     }
     func webViewDidClose(_ w: WKWebView) { if let t = tabs.first(where: { $0.web === w }) { close(t) } }
     private func ask(_ q: Question) { if question != nil { q.done(nil) } else { question = q } }

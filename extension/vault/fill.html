@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fill password</title><link rel="stylesheet" href="../shared/ui.css">
+<style>body{padding:28px 20px;font-size:17px;max-width:34em;margin:auto}h1{font-size:1.5rem;margin:0 0 6px;overflow-wrap:anywhere}p{margin:0 0 20px}form,#list{display:grid;gap:12px;margin:0 0 20px}button{padding:14px 18px;border-radius:14px;text-align:left}button.main{text-align:center}small{display:block;color:var(--dim)}label{display:grid;gap:6px}#msg{min-height:1.5em;margin-top:20px}</style>
+<h1 id="title">Fill password</h1><p id="text"></p>
+<form id="gate" hidden><label>Master password<input id="pw" type="password" required autocomplete="off"></label><button class="main" id="go">Unlock</button></form>
+<div id="list"></div><button id="grab" hidden>Save what I typed on the page<small>Type your password there first</small></button><p id="msg" role="status"></p>
+<script src="fill.js"></script></html>
