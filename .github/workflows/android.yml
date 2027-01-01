@@ -37,7 +37,7 @@ jobs:
           timeout 1200 python3 -u tests/android.py apk/*.apk
       - if: always()
         run: |
-          cd shots && for f in *.png; do convert "$f" -resize 540x "${f%.png}.jpg" 2>/dev/null || true; done; rm -f *.png; git init -q . && git checkout -q -b phones-shots && git add -A && git -c user.name=t -c user.email=t@t commit -qm shots && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" phones-shots; cd ..
+          cd shots && git init -q . && git checkout -q -b phones-shots && git add -A && git -c user.name=t -c user.email=t@t commit -qm shots && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" phones-shots; cd ..
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'android-${{ matrix.api }}-pictures', path: shots, retention-days: 7 }
