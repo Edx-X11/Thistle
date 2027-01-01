@@ -26,6 +26,8 @@ final class Tab: ObservableObject, Identifiable {
     @Published var picture: UIImage?
     /// Ask websites for the version they give computers.
     @Published var desktop = false
+    /// Brought back from last time, and not loaded until someone looks at it.
+    var waiting: URL?
     var watching: [NSKeyValueObservation] = []
     init(web: WKWebView, own: Bool) { self.web = web; self.own = own }
 }
@@ -55,12 +57,38 @@ final class Browser: NSObject, ObservableObject {
     override init() {
         super.init()
         store.changed = { [weak self] in self?.scriptsChanged() }
-        open(Self.home)
+        if !comeBack() { open(Self.home) }
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "trackers", encodedContentRuleList: Pages.text("trackers.json") ?? "[]") { [weak self] list, _ in
             guard let self, let list else { return }
             self.blocker = list
             for t in self.tabs where !t.own { t.web.configuration.userContentController.add(list) }
         }
+    }
+
+    // MARK: tabs that are still there next time
+
+    private struct Kept: Codable { let url: String, title: String, now: Bool }
+    static var keeps: Bool { UserDefaults.standard.object(forKey: "keep") as? Bool ?? true }
+    private func place(_ t: Tab) -> URL? { t.waiting ?? t.web.url }
+    /// Thistle's own pages are kept by name, because they're made again rather than loaded.
+    func remember() {
+        guard Self.keeps else { return UserDefaults.standard.removeObject(forKey: "tabs") }
+        let l = tabs.compactMap { t -> Kept? in guard let u = place(t), ["http", "https"].contains(u.scheme ?? "") else { return nil }; return Kept(url: t.own ? "own:" + u.lastPathComponent : u.absoluteString, title: t.title, now: t.id == now?.id) }
+        UserDefaults.standard.set(try? JSONEncoder().encode(l), forKey: "tabs")
+    }
+    private func comeBack() -> Bool {
+        guard Self.keeps, let d = UserDefaults.standard.data(forKey: "tabs"), let l = try? JSONDecoder().decode([Kept].self, from: d) else { return false }
+        var front: Tab?
+        for k in l.suffix(200) {
+            let t: Tab
+            if k.url.hasPrefix("own:") {
+                let name = String(k.url.dropFirst(4)); guard Pages.menu.contains(where: { $0.path == name }), let html = Pages.text(name + ".html") else { continue }
+                t = make(own: true); t.web.loadHTMLString(html, baseURL: URL(string: "https://\(Pages.host)/\(name)")!)
+            } else { guard let u = URL(string: k.url) else { continue }; t = make(own: false); t.waiting = u }
+            t.title = k.title; if k.now || front == nil { front = t }
+        }
+        if let front { show(front) }
+        return front != nil
     }
 
     // MARK: tabs
@@ -78,7 +106,7 @@ final class Browser: NSObject, ObservableObject {
         web.navigationDelegate = self; web.uiDelegate = self; web.allowsBackForwardNavigationGestures = true; web.isFindInteractionEnabled = true
         let t = Tab(web: web, own: own)
         t.watching = [
-            web.observe(\.title) { [weak self, weak t] w, _ in Task { @MainActor in t?.title = w.title ?? ""; self?.refresh() } },
+            web.observe(\.title) { [weak self, weak t] w, _ in Task { @MainActor in if t?.waiting == nil { t?.title = w.title ?? "" }; self?.refresh() } },
             web.observe(\.url) { [weak self] _, _ in Task { @MainActor in self?.refresh() } },
             web.observe(\.canGoBack) { [weak self] _, _ in Task { @MainActor in self?.objectWillChange.send() } },
             web.observe(\.estimatedProgress) { [weak self, weak t] w, _ in Task { @MainActor in t?.progress = w.estimatedProgress; self?.objectWillChange.send() } },
@@ -101,7 +129,7 @@ final class Browser: NSObject, ObservableObject {
 
     func find() { now?.web.findInteraction?.presentFindNavigator(showingReplace: false) }
     func desktop(_ t: Tab) { t.desktop.toggle(); objectWillChange.send(); t.web.reload() }
-    func show(_ t: Tab) { if now?.id != t.id { snap() }; now = t; refresh() }
+    func show(_ t: Tab) { if now?.id != t.id { snap() }; now = t; if let u = t.waiting { t.waiting = nil; t.web.load(URLRequest(url: u)) }; refresh() }
     /// Keeps a picture of the page on screen.
     func snap(then done: @escaping () -> Void = {}) {
         guard let t = now, t.web.window != nil, t.web.bounds.width > 0 else { return done() }
@@ -163,8 +191,8 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
         let e = e as NSError
         if e.code == NSURLErrorCancelled || (e.domain == "WebKitErrorDomain" && e.code == 102) { return } // stopped on purpose, or became a download
-        let site = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL)?.host() ?? "that page"
-        ask(Question(text: "Can't open \(site). \(e.localizedDescription)", choice: false, field: false) { _ in })
+        guard let url = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? w.url, url.host != Pages.host else { return }
+        w.loadHTMLString(Oops.page(url, e), baseURL: url)
     }
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
 
@@ -183,6 +211,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
 final class Downloads: NSObject, WKDownloadDelegate {
     static let shared = Downloads()
     func download(_ d: WKDownload, decideDestinationUsing r: URLResponse, suggestedFilename name: String) async -> URL? {
+        Self.place(name)
+    }
+    static func place(_ name: String) -> URL? {
         guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return nil }
         let safe = (name as NSString).lastPathComponent; var to = dir.appendingPathComponent(safe), n = 2
         while FileManager.default.fileExists(atPath: to.path) { to = dir.appendingPathComponent("\((safe as NSString).deletingPathExtension) \(n).\((safe as NSString).pathExtension)"); n += 1 }

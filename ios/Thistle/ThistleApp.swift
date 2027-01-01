@@ -30,6 +30,10 @@ struct BrowserView: View {
     @State private var typed = ""
     @State private var showTabs = false
     @State private var showSettings = false
+    @State private var showMarks = false
+    @State private var said: String?
+    @Environment(\.scenePhase) private var phase
+    @ObservedObject private var marks = Bookmarks.shared
     @AppStorage("top") private var top = false
     @FocusState private var typing: Bool
 
@@ -44,6 +48,9 @@ struct BrowserView: View {
         .onChange(of: typing) { _, on in typed = on ? (browser.now?.web.url.map { $0.host == Pages.host ? "" : $0.absoluteString } ?? "") : browser.shown }
         .onChange(of: browser.shown) { _, s in if !typing { typed = s } }
         .fullScreenCover(isPresented: $showTabs) { TabGrid(browser: browser) { showTabs = false } }
+        .onChange(of: phase) { _, p in if p != .active { browser.remember() } }
+        .sheet(isPresented: $showMarks) { BookmarksView(browser: browser) { showMarks = false } }
+        .overlay(alignment: .bottom) { if let said { Text(said).font(.subheadline).padding(.horizontal, 18).padding(.vertical, 12).background(Color.panel, in: Capsule()).padding(.bottom, 76).padding(.horizontal, 20).transition(.opacity) } }
         .sheet(isPresented: $showSettings) { SettingsView(browser: browser) { showSettings = false } }
         .alert(browser.question?.text ?? "", isPresented: Binding(get: { browser.question != nil }, set: { if !$0 { browser.answer(nil) } })) {
             if browser.question?.field == true { TextField("", text: $browser.reply) }
@@ -51,6 +58,8 @@ struct BrowserView: View {
             if browser.question?.choice == true { Button("Cancel", role: .cancel) { browser.answer(nil) } }
         }
     }
+
+    private func say(_ s: String) { withAnimation { said = s }; UIAccessibility.post(notification: .announcement, argument: s); Task { try? await Task.sleep(for: .seconds(3)); withAnimation { if said == s { said = nil } } } }
 
     private var bar: some View {
             HStack(spacing: 10) {
@@ -67,11 +76,17 @@ struct BrowserView: View {
                 Button { typing = false; browser.snap { showTabs = true } } label: { Text("\(browser.tabs.count)").monospacedDigit().frame(minWidth: 26, minHeight: 26).overlay(RoundedRectangle(cornerRadius: 6).stroke(lineWidth: 1.5)) }.accessibilityLabel("Tabs")
                 Menu {
                     Button("New tab") { browser.open(Browser.home) }
+                    if browser.now?.web.canGoForward == true { Button("Forward") { browser.now?.web.goForward() } }
                     Button("Reload") { browser.now?.web.reload() }
                     if let u = browser.now?.web.url, u.host != Pages.host {
                         ShareLink(item: u)
-                        if let t = browser.now { Button(t.desktop ? "Phone version" : "Desktop version") { browser.desktop(t) } }
+                        if let t = browser.now {
+                            Button(marks.has(u) ? "Remove bookmark" : "Add bookmark") { let had = marks.has(u); marks.flip(u, t.title); say(had ? "Bookmark removed" : "Bookmark added") }
+                            Button(t.desktop ? "Phone version" : "Desktop version") { browser.desktop(t) }
+                            Button("Save as PDF") { say(PDF.save(t.web, t.title).map { "Saved \($0) in Files" } ?? "Couldn't make a PDF of this page.") }
+                        }
                     }
+                    Button("Bookmarks") { showMarks = true }
                     Button("Find in page") { browser.find() }
                     Divider()
                     ForEach(Pages.menu, id: \.path) { p in Button(p.name) { browser.page(p.path) } }
@@ -124,6 +139,7 @@ struct SettingsView: View {
     @AppStorage("theme") private var theme = "Same as the phone"
     @AppStorage("top") private var top = false
     @AppStorage("size") private var size = 100
+    @AppStorage("keep") private var keep = true
     @State private var sure = false
     @State private var cleared = false
     private func out(_ s: String) { browser.open(URL(string: s)!); done() }
@@ -135,8 +151,9 @@ struct SettingsView: View {
                     Picker("Address bar", selection: $top) { Text("At the bottom").tag(false); Text("At the top").tag(true) }
                     Picker("Text size on websites", selection: $size) { ForEach([80, 90, 100, 115, 130, 150], id: \.self) { Text("\($0)%") } }.onChange(of: size) { _, n in browser.size(n) }
                 }
+                Section("Tabs") { Toggle("Keep my tabs", isOn: $keep) }
                 Section("Search") { Picker("Search with", selection: $search) { ForEach(Search.all) { Text($0.id).tag($0.id) } } }
-                Section("Privacy") { Button(cleared ? "Cleared" : "Clear browsing data", role: .destructive) { sure = true }.disabled(cleared).confirmationDialog("Cookies, sign-ins and saved files from websites go. Your Vault and scripts stay.", isPresented: $sure, titleVisibility: .visible) { Button("Clear it", role: .destructive) { Task { await browser.forget(); cleared = true } } } }
+                Section("Privacy") { Button(cleared ? "Cleared" : "Clear browsing data", role: .destructive) { sure = true }.disabled(cleared).confirmationDialog("Cookies, sign-ins and saved files from websites go. Your bookmarks, Vault and scripts stay.", isPresented: $sure, titleVisibility: .visible) { Button("Clear it", role: .destructive) { Task { await browser.forget(); cleared = true } } } }
                 Section("Thistle") {
                     Button("Help") { out("https://edx-x11.github.io/Thistle/help.html") }
                     Button("Guide") { out("https://github.com/Edx-X11/Thistle/wiki") }

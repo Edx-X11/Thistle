@@ -1,0 +1,27 @@
+name: iPhone
+# Taps through the iPhone app on Apple's simulator
+on:
+  push: { paths: ['ios/**', 'tests/iphone/**', '.github/workflows/iphone.yml'] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: 'iphone-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  tour:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail; brew install xcodegen >/dev/null 2>&1; python3 tools/ios_pages.py; mkdir -p /tmp/tour /tmp/site
+          echo '<!doctype html><meta name=viewport content="width=device-width"><title>Test page</title><body style="font:24px sans-serif;margin:24px"><p><a href="two.html">Second page</a></p><p>heather heather heather</p><p id=w></p><script>w.textContent = /iPhone/.test(navigator.userAgent) ? "as a phone" : "as a computer"</script>' > /tmp/site/t.html
+          echo '<!doctype html><meta name=viewport content="width=device-width"><title>Number two</title><h1>Two</h1>' > /tmp/site/two.html
+          python3 -m http.server 8077 --bind 127.0.0.1 -d /tmp/site >/dev/null 2>&1 &
+          cd ios; printf '  Tour:\n    type: bundle.ui-testing\n    platform: iOS\n    sources: [../tests/iphone]\n    dependencies: [{ target: Thistle }]\n    settings: { base: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.10", PRODUCT_BUNDLE_IDENTIFIER: xyz.etworks.tour } }\nschemes:\n  Tour:\n    build: { targets: { Thistle: all, Tour: [test] } }\n    test: { targets: [Tour] }\n' >> project.yml
+          THISTLE_VERSION="$(cat ../VERSION)" xcodegen; ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']][-1])"); xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          xcodebuild build-for-testing -project Thistle.xcodeproj -scheme Tour -destination "id=$ID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO > /tmp/b.log 2>&1 || { grep -E "error:" /tmp/b.log | sort -u | head -30; tail -5 /tmp/b.log; exit 1; }
+          xcodebuild test-without-building -project Thistle.xcodeproj -scheme Tour -destination "id=$ID" -derivedDataPath dd 2>&1 | tee /tmp/t.log | grep -E "TOUR|error|passed|failed"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: iphone-pictures, path: /tmp/tour, retention-days: 7 }
+      - if: always()
+        run: cp -R /tmp/tour /tmp/pub && cd /tmp/pub && git init -q -b iphone-shots && git add -A && git -c user.name=t -c user.email=t@t commit -qm shots && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" iphone-shots
