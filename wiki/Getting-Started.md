@@ -67,6 +67,19 @@ Press the Thistle button on any website and look under **Keep this page**. You c
 
 In Markdown, menus, hidden parts and anything typed into a form are left out. Select some text first to keep only that. It all happens on your computer.
 
+## Bookmarks and finding words on a phone, from 0.1.8
+
+On Android, press the three dots beside the address bar:
+
+- **Add bookmark** keeps the page, and **Bookmarks** lists them. To bring yours from another browser, save its bookmarks as a file there, then open **Bookmarks**, press the three dots and choose **Bring in from a file**.
+- **Find in page** looks for words and counts them.
+- **Desktop version** asks a website for the version computers get.
+- **Save as PDF** puts the page in Downloads.
+
+Press and hold a link to open it behind the page you're on, copy it or share it.
+
+On iPhone, **Find in page** and **Desktop version** are in the same menu.
+
 ## On Android, from 0.1.6
 
 The number beside the address bar opens your tabs, each with a picture of its page. Press one to go to it, or its cross to close it. The three dots hold the Patch, Feeds, Weather, Vault, Page scripts and **Settings**:
