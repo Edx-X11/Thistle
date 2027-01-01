@@ -46,6 +46,7 @@ struct BrowserView: View {
         }
         .background(Color.night).foregroundStyle(Color.ink)
         .onChange(of: typing) { _, on in typed = on ? (browser.now?.web.url.map { $0.host == Pages.host ? "" : $0.absoluteString } ?? "") : browser.shown }
+        .onAppear { typed = browser.shown } // tabs that came back are there before this is
         .onChange(of: browser.shown) { _, s in if !typing { typed = s } }
         .fullScreenCover(isPresented: $showTabs) { TabGrid(browser: browser) { showTabs = false } }
         .onChange(of: phase) { _, p in if p != .active { browser.remember() } }
@@ -59,7 +60,7 @@ struct BrowserView: View {
         }
     }
 
-    private func say(_ s: String) { withAnimation { said = s }; UIAccessibility.post(notification: .announcement, argument: s); Task { try? await Task.sleep(for: .seconds(3)); withAnimation { if said == s { said = nil } } } }
+    private func say(_ s: String) { withAnimation { said = s }; UIAccessibility.post(notification: .announcement, argument: s); Task { try? await Task.sleep(for: .seconds(4)); withAnimation { if said == s { said = nil } } } }
 
     private var bar: some View {
             HStack(spacing: 10) {

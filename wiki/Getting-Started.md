@@ -78,7 +78,7 @@ On Android, press the three dots beside the address bar:
 
 Press and hold a link to open it behind the page you're on, copy it or share it.
 
-On iPhone, **Find in page** and **Desktop version** are in the same menu.
+The same things are in the menu on iPhone. PDFs go to the **Thistle** folder in the Files app, and you swipe a bookmark to the left to remove it.
 
 ## On Android, from 0.1.6
 
