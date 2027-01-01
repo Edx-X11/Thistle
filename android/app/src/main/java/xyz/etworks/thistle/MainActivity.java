@@ -224,7 +224,8 @@ public final class MainActivity extends Activity {
         field.setColor(getColor(R.color.panel)); field.setCornerRadius(dp(12));
         address.setBackground(field); address.setPadding(dp(14), dp(11), dp(14), dp(11));
         address.setOnEditorActionListener((v, a, e) -> { if (e == null || e.getAction() == android.view.KeyEvent.ACTION_DOWN) go(address.getText().toString()); return true; }); // a real Enter key also reports being let go
-        address.setOnFocusChangeListener((v, on) -> { if (now != null) address.setText(on ? now.url : shown(now)); if (on) address.post(address::selectAll); });
+        address.setOnFocusChangeListener((v, on) -> { if (now != null) address.setText(on ? now.url : shown(now)); if (!on) return;
+            String was = address.getText().toString(); address.selectAll(); address.post(() -> { if (address.hasFocus() && was.equals(address.getText().toString())) address.selectAll(); }); }); // not once typing has begun
         bar.addView(address, new LinearLayout.LayoutParams(0, -2, 1));
         count = button("1", "Tabs", v -> showTabs());
         count.setTextSize(14); count.setPadding(0, 0, 0, 0); count.setTypeface(null, android.graphics.Typeface.BOLD);

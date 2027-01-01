@@ -35,11 +35,11 @@ def tap(what, wait=1.5):
     if not n: ok(False, f"there is something called {what}", [x[0] or x[1] for x in nodes()][:30]); return
     sh("input", "tap", (n[3][0] + n[3][2]) // 2, (n[3][1] + n[3][3]) // 2); time.sleep(wait)
 def go(u, wait=8):
+    tap("bar", 1)
     for n in range(3): # a busy emulator sometimes drops or doubles a letter, so look before pressing Enter
-        tap("bar", 1); sh("input", "text", u); time.sleep(1); got = (find("bar") or ("",))[0]
+        sh("input", "text", u); time.sleep(1); got = (find("bar") or ("",))[0]
         if got == u.replace("%s", " ") or n == 2: break
-        print("     typed again, it said", got); sh("input", "keyevent", 111); time.sleep(1)
-        if not find("bar"): sh("input", "keyevent", 4); time.sleep(1)
+        print("     typed again, it said", got); sh("input", "keyevent", 123, *[67] * (len(got) + 2)); time.sleep(1)
     sh("input", "keyevent", 66); time.sleep(wait)
 address = lambda: (find("bar") or ("",))[0]
 start = lambda *a: sh("am", "start", "-W", "-n", PK + "/.MainActivity", *a, secs=90)
