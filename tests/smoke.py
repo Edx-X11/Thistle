@@ -178,6 +178,8 @@ try:
     m("Marionette:SetContext", value="content"); ok(until("document.getElementById('msg').textContent.includes('is installed')"), "it installs", text("document.getElementById('msg').textContent"))
     tab(SITE); ok(until("document.title === 'Chrome says baa!'"), "its background and page parts run", text("document.title"))
 
+    tab(base + "popup.html"); m("WebDriver:ExecuteScript", script="browser.runtime.getBackgroundPage().then(b => Promise.all(['maps-words', 'maps-link'].map(i => b.browser.menus.update(i, {})))).then(() => document.documentElement.dataset.maps = 'yes', e => document.documentElement.dataset.maps = String(e));", args=[])
+    ok(until("document.documentElement.dataset.maps === 'yes'"), "the map menus are there", text("document.documentElement.dataset.maps"))
     w = m.js("return WebExtensionPolicy.getByID('weather@thistle.etworks.xyz').getURL('panel.html')"); tab(w); ok(until("document.querySelectorAll('#places button').length >= 1", 25), "the weather panel loads live places", text("document.getElementById('msg').textContent")); m.picture("weather.png")
 finally:
     try: m('Marionette:SetContext', value='chrome'); m('Marionette:Quit', flags=['eForceQuit'])
