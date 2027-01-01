@@ -3,7 +3,7 @@ name: iPhone
 on:
   push: { paths: ['ios/**', 'tests/iphone/**', '.github/workflows/iphone.yml'] }
   workflow_dispatch:
-permissions: { contents: write }
+permissions: { contents: read }
 concurrency: { group: 'iphone-${{ github.ref }}', cancel-in-progress: true }
 jobs:
   tour:
@@ -25,5 +25,3 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: iphone-pictures, path: /tmp/tour, retention-days: 7 }
-      - if: always()
-        run: cp -R /tmp/tour /tmp/pub && cd /tmp/pub && git init -q -b iphone-shots && git add -A && git -c user.name=t -c user.email=t@t commit -qm shots && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" iphone-shots

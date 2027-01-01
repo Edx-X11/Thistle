@@ -75,7 +75,7 @@ if not find("nothing typed"): tap("Tabs", 2.5); tap("Sign in here", 2)
 field(0); sh("input", "text", "maddie"); field(1); sh("input", "text", "s3cret"); sh("input", "keyevent", 111); time.sleep(1); ok(find("right login", seen("right login")), "the login is typed")
 tap("Menu"); tap("Fill password", 4); shot("3i-empty"); tap("Save what I typed on the page Type your password there first" if find("Save what I typed on the page Type your password there first") else "Save what I typed on the page", 3); l = nodes(); shot("3j-saved"); ok(any("Saved localhost" in n[0] for n in l), "what was typed is saved", [n[0] for n in l]); sh("input", "keyevent", 4); time.sleep(2)
 if "Fill" in address(): print("     back again"); sh("input", "keyevent", 4); time.sleep(2)
-tap("Menu"); tap("Reload", 4); ok(find("nothing typed", seen("nothing typed")), "the page is empty again"); tap("Menu"); tap("Fill password", 4); shot("3k-pick"); l = nodes(); n = next((n for n in l if "maddie" in n[0] + n[1]), None); ok(n, "the login is offered", [n[0] for n in l])
+go("http://localhost:8077/t.html"); go("http://localhost:8077/in.html"); ok(find("nothing typed", seen("nothing typed")), "the page is empty again"); tap("Menu"); tap("Fill password", 4); shot("3k-pick"); l = nodes(); n = next((n for n in l if "maddie" in n[0] + n[1]), None); ok(n, "the login is offered", [n[0] for n in l])
 if n: sh("input", "tap", (n[3][0] + n[3][2]) // 2, (n[3][1] + n[3][3]) // 2); time.sleep(4)
 l = seen("right login"); shot("3l-filled"); ok(find("right login", l), "picking it goes back with the page filled in", [n[0] for n in l]); go("http://localhost:8077/t.html")
 tap("Menu"); tap("Save as PDF", 6); there = lambda: sh("ls", "-R", "/sdcard/Download", f"/sdcard/Android/data/{PK}/files")
@@ -83,7 +83,9 @@ for _ in range(10):
     if "Test page.pdf" in there(): break
     time.sleep(1)
 ok("Test page.pdf" in there(), "a page is saved as a PDF", there()[:300])
-go("https://nosuchsite.invalid"); l = seen("Can't find nosuchsite.invalid"); shot("3f-oops"); ok(any("find nosuchsite.invalid" in n[0] for n in l), "a page that isn't there says so", [n[0] for n in l]); go("example.com"); ok("example.com" in address(), "and the next page opens", address())
+go("https://nosuchsite.invalid"); time.sleep(3)
+if "hhttp" in str(nodes()): go("https://nosuchsite.invalid") # the emulator sometimes types a letter twice
+l = seen("Can't find nosuchsite.invalid"); shot("3f-oops"); ok(any("find nosuchsite.invalid" in n[0] for n in l), "a page that isn't there says so", [n[0] for n in l]); go("example.com"); ok("example.com" in address(), "and the next page opens", address())
 
 tap("Menu"); tap("Settings", 2); l = seen("Theme"); shot("4-settings"); ok(all(find(x, l) for x in ("Look", "Theme", "Address bar", "Text size on websites", "Keep my tabs")), "settings open", [n[0] for n in l])
 setting("Address bar", "At the top"); setting("Theme", "Light"); shot("5-light"); setting("Search with", "Bing"); ok(find("Bing"), "the search engine changes"); setting("Text size on websites", "130%")
